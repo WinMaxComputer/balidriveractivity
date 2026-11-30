@@ -1,7 +1,7 @@
 @extends('layouts.default')
 @section('meta')
     <title>{{ $title ?? 'Airport Transfer' }} - {{ config('app.name') }}</title>
-    <meta content="package tour bali withh private service, best package tour in bali" name="description">
+    <meta content="Private Bali airport transfers at fixed prices per vehicle. Compare one-way and return rates to Ubud, Seminyak, Canggu, Uluwatu and more." name="description">
     <meta content="tour bali, package tour, bali driver, private driver" name="keywords">
 @endsection
 @section('content')
@@ -10,7 +10,7 @@
     <div class="page-title dark-background" data-aos="fade" style="background-image: url(/assets/img/banner/{{ $banner ?? 'act.webp' }});">
       <div class="container position-relative">
         <h1>AIRPORT TRANSFER</h1>
-        <p>Esse dolorum voluptatum ullam est sint nemo et est ipsa porro placeat quibusdam quia assumenda numquam molestias.</p>
+        <p>Private airport transfers to the most popular areas in Bali, at fixed prices per vehicle.</p>
         <nav class="breadcrumbs">
           <ol>
             <li><a href="{{ route('home') }}">Home</a></li>
@@ -37,8 +37,9 @@
         <div class="row" data-aos="fade-up" data-aos-delay="300">
           <div class="col-lg-7 mb-4 mb-lg-0">
             <div class="table-responsive">
+              @php $currency = session('currency', 'USD'); @endphp
               <table class="table table-striped table-bordered align-middle">
-                <caption class="caption-top">Airport transfer prices (IDR per vehicle)</caption>
+                <caption class="caption-top">Airport transfer prices ({{ $currency }} per vehicle)</caption>
                 <thead class="table-light">
                   <tr>
                     <th scope="col">Destination</th>
@@ -47,12 +48,15 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td>Kuta</td><td>IDR 150,000</td><td>Please enquire</td></tr>
-                  <tr><td>Seminyak</td><td>IDR 200,000</td><td>Please enquire</td></tr>
-                  <tr><td>Canggu</td><td>IDR 250,000</td><td>Please enquire</td></tr>
-                  <tr><td>Sanur</td><td>IDR 200,000</td><td>Please enquire</td></tr>
-                  <tr><td>Nusa Dua</td><td>IDR 200,000</td><td>Please enquire</td></tr>
-                  <tr><td>Ubud</td><td>IDR 350,000</td><td>Please enquire</td></tr>
+                  @forelse (($transferAreas ?? collect()) as $area)
+                    <tr>
+                      <td>{{ ucwords($area->name) }}</td>
+                      <td>{{ $area->trf_oneway > 0 ? $currency.' '.number_format(convertPrice($area->trf_oneway, $currency), 0) : 'Please enquire' }}</td>
+                      <td>{{ $area->trf_return > 0 ? $currency.' '.number_format(convertPrice($area->trf_return, $currency), 0) : 'Please enquire' }}</td>
+                    </tr>
+                  @empty
+                    <tr><td colspan="3" class="text-center">Transfer prices are not available yet. Please enquire.</td></tr>
+                  @endforelse
                 </tbody>
               </table>
             </div>

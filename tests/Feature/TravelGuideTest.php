@@ -23,6 +23,8 @@ class TravelGuideTest extends TestCase
             $table->string('slug');
             $table->string('lang', 2);
             $table->longText('content');
+            $table->unsignedBigInteger('read_count')->default(0);
+            $table->json('tags')->nullable();
             $table->longText('photos')->nullable();
             $table->string('meta_title', 70)->nullable();
             $table->string('meta_description', 160)->nullable();
@@ -90,5 +92,40 @@ class TravelGuideTest extends TestCase
         ])->assertSessionHasErrors('slug');
 
         $this->assertDatabaseCount('travel_guides', 1);
+    }
+
+    public function test_public_travel_guide_shows_reading_time_and_increments_read_count(): void
+    {
+        DB::table('travel_guides')->insert([
+            'code' => 'GUIDE1', 'title' => 'Panduan Bali', 'slug' => 'panduan-bali', 'lang' => 'id',
+            'content' => '<p>'.str_repeat('kata ', 200).'</p>', 'read_count' => 5,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->get(route('travel_guides.detail', ['locale' => 'id', 'slug' => 'panduan-bali']))
+            ->assertOk()->assertSee('1 menit baca · 6 kali dibaca');
+        $this->assertDatabaseHas('travel_guides', ['slug' => 'panduan-bali', 'read_count' => 6]);
+
+        $this->get(route('travel_guides', ['locale' => 'id']))
+            ->assertOk()->assertSee('1 menit baca · 6 kali dibaca');
+    }
+
+    public function test_travel_guide_tags_can_filter_the_public_listing(): void
+    {
+        $this->post(route('travel-guide.store'), [
+            'title' => 'Panduan Pantai', 'slug' => 'panduan-pantai', 'lang' => 'id',
+            'content' => '<p>Tips pantai di Bali.</p>', 'tags' => 'Bali, Pantai',
+        ])->assertRedirect(route('pages.travel-guide'))->assertSessionHasNoErrors();
+        $this->post(route('travel-guide.store'), [
+            'title' => 'Panduan Gunung', 'slug' => 'panduan-gunung', 'lang' => 'id',
+            'content' => '<p>Tips gunung di Bali.</p>', 'tags' => 'Bali, Alam',
+        ])->assertRedirect(route('pages.travel-guide'))->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('travel_guides', [
+            'slug' => 'panduan-pantai', 'tags' => '["Bali","Pantai"]',
+        ]);
+        $this->get(route('travel_guides', ['locale' => 'id', 'tag' => 'Pantai']))
+            ->assertOk()->assertSee('Panduan Pantai')->assertDontSee('Panduan Gunung')
+            ->assertSee('Pantai')->assertSee('Semua');
     }
 }

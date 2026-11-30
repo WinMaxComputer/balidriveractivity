@@ -10,22 +10,16 @@
     <loc>https://baliscenic.com/en/transfer</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/events</loc>
-            </url>
-    <url>
     <loc>https://baliscenic.com/en/tour_packages</loc>
-            </url>
-    <url>
-    <loc>https://baliscenic.com/en/service</loc>
-            </url>
-    <url>
-    <loc>https://baliscenic.com/en/mix-packages</loc>
             </url>
     <url>
     <loc>https://baliscenic.com/en/destinations</loc>
             </url>
     <url>
     <loc>https://baliscenic.com/en/activities</loc>
+            </url>
+    <url>
+    <loc>https://baliscenic.com/en/travel-guide</loc>
             </url>
     <url>
     <loc>https://baliscenic.com/id</loc>
@@ -37,16 +31,7 @@
     <loc>https://baliscenic.com/id/transfer</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/events</loc>
-            </url>
-    <url>
     <loc>https://baliscenic.com/id/tour_packages</loc>
-            </url>
-    <url>
-    <loc>https://baliscenic.com/id/service</loc>
-            </url>
-    <url>
-    <loc>https://baliscenic.com/id/mix-packages</loc>
             </url>
     <url>
     <loc>https://baliscenic.com/id/destinations</loc>
@@ -55,40 +40,7 @@
     <loc>https://baliscenic.com/id/activities</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/tour_packages/Ubud-Bali-Tour</loc>
-            </url>
-    <url>
-    <loc>https://baliscenic.com/id/tour_packages/Ubud-Bali-Tur</loc>
-            </url>
-    <url>
-    <loc>https://baliscenic.com/en/tour_packages/South-Bali-Tour</loc>
-            </url>
-    <url>
-    <loc>https://baliscenic.com/id/tour_packages/Tour-Bali-Selatan-by-bali-scenic</loc>
-            </url>
-    <url>
-    <loc>https://baliscenic.com/en/tour_packages/full-day-tour-north-of-bali-by-bali-scenic</loc>
-            </url>
-    <url>
-    <loc>https://baliscenic.com/id/tour_packages/tur-sehari-ke-bali-utara-by-bali-scenic</loc>
-            </url>
-    <url>
-    <loc>https://baliscenic.com/en/tour_packages/east-of-bali-tour-with-us-bali-scenic</loc>
-            </url>
-    <url>
-    <loc>https://baliscenic.com/id/tour_packages/tur-bali-timur-bersama-kami-bali-scenic</loc>
-            </url>
-    <url>
-    <loc>https://baliscenic.com/en/tour_packages/west-of-bali-tour-by-bali-scenic</loc>
-            </url>
-    <url>
-    <loc>https://baliscenic.com/id/tour_packages/tur-menyenangkan-ke-daerah-bali-barat-bali-scenic</loc>
-            </url>
-    <url>
-    <loc>https://baliscenic.com/en/tour_packages/kintamani-tour-with-bali-scenic</loc>
-            </url>
-    <url>
-    <loc>https://baliscenic.com/id/tour_packages/tur-ke-kawasan-kintamani-bali-bersama-bali-scenic</loc>
+    <loc>https://baliscenic.com/id/travel-guide</loc>
             </url>
     <url>
     <loc>https://baliscenic.com/en/mix-detail/batur-trekking-from-ubud-area</loc>
@@ -134,6 +86,9 @@
             </url>
     <url>
     <loc>https://baliscenic.com/en/mix-detail/new-experience</loc>
+            </url>
+    <url>
+    <loc>https://baliscenic.com/id/mix-detail/pengalaman-baru</loc>
             </url>
     <url>
     <loc>https://baliscenic.com/en/destinations/barong-dance-on-bali</loc>
@@ -500,5 +455,17 @@
             </url>
     <url>
     <loc>https://baliscenic.com/id/activities/permainan-ayunan-di-bali</loc>
+            </url>
+    <url>
+    <loc>https://baliscenic.com/en/travel-guide/galungan-in-holy-bali-ceremony-day</loc>
+            </url>
+    <url>
+    <loc>https://baliscenic.com/id/travel-guide/nyepi-di-bali</loc>
+            </url>
+    <url>
+    <loc>https://baliscenic.com/id/travel-guide/salah-satu-hari-suci-besar-agama-hindu-yaitu-galungan</loc>
+            </url>
+    <url>
+    <loc>https://baliscenic.com/en/travel-guide/silent-day-of-nyepi</loc>
             </url>
 </urlset>

@@ -57,9 +57,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|id'])->group(function () {
     Route::get('/', [App\Http\Controllers\bookingController::class , 'home'])->name('home');
     Route::get('/about-us', function () { return view('pages.about'); })->name('about-us');
     Route::get('/transfer', [App\Http\Controllers\TransferOrderController::class, 'show'])->name('transfer');
-    Route::get('/events', [App\Http\Controllers\bookingController::class , 'event'])->name('events');
     Route::get('/tour_packages', [App\Http\Controllers\bookingController::class , 'tour'])->name('tour_packages');
-    Route::get('/tour_packages/{slug}', [App\Http\Controllers\bookingController::class , 'tourDetail'])->name('tour_packages.detail');
     Route::get('/mix-detail/{slug}', [App\Http\Controllers\bookingController::class , 'mixDetail'])->name('mix_packages.detail');
     Route::get('/destinations', [App\Http\Controllers\bookingController::class , 'destination'])->name('destinations');
     Route::get('/destinations/{slug}', [App\Http\Controllers\bookingController::class , 'destinationDetail'])->name('destinations.detail');
@@ -131,23 +129,20 @@ Route::group(['middleware' => ['auth', EnsureAdministrator::class]], function() 
     Route::get('rates', ['as' => 'pages.rates', 'uses' => 'App\Http\Controllers\PageController@rates']);
     Route::get('orders', [App\Http\Controllers\PageController::class, 'orders'])->name('pages.orders');
     Route::get('transfer-orders', [App\Http\Controllers\TransferOrderController::class, 'index'])->name('pages.transfer-order');
+    Route::get('transfer-areas', [App\Http\Controllers\TransferAreaController::class, 'index'])->name('pages.transfer-areas');
+    Route::get('transfer-areas/create', [App\Http\Controllers\TransferAreaController::class, 'create'])->name('pages.transfer-areas.create');
+    Route::get('transfer-areas/{id}/edit', [App\Http\Controllers\TransferAreaController::class, 'edit'])->whereNumber('id')->name('pages.transfer-areas.edit');
+    Route::post('transfer-areas', [App\Http\Controllers\TransferAreaController::class, 'store'])->name('pages.transfer-areas.store');
     Route::get('orders/data', [App\Http\Controllers\PageController::class, 'ordersData'])->name('pages.orders.data');
     Route::get('orders/{order}', [App\Http\Controllers\PageController::class, 'orderDetail'])->whereNumber('order')->name('pages.orders.detail');
     Route::put('orders/{order}', [App\Http\Controllers\PageController::class, 'orderUpdate'])->whereNumber('order')->name('pages.orders.update');
     Route::post('orders/{order}/review-link', [App\Http\Controllers\PageController::class, 'orderReviewLink'])->whereNumber('order')->name('pages.orders.review-link');
     Route::delete('orders/{order}/reviews/{review}', [App\Http\Controllers\PageController::class, 'orderReviewDelete'])->whereNumber('order')->whereNumber('review')->name('pages.orders.reviews.delete');
     Route::delete('orders/{order}', [App\Http\Controllers\PageController::class, 'orderDelete'])->whereNumber('order')->name('pages.orders.delete');
-    Route::get('tour', ['as' => 'pages.tour', 'uses' => 'App\Http\Controllers\PageController@tour']);
     Route::get('destinasi', ['as' => 'pages.destinasi', 'uses' => 'App\Http\Controllers\PageController@destinasi']);
     // Route::get('activity', ['as' => 'pages.activity', 'uses' => 'App\Http\Controllers\PageController@activity']);
     Route::get('activity/{slug}', [App\Http\Controllers\PageController::class, 'activity'])->name('pages.activity');
     Route::get('products/{slug}', ['as' => 'pages.products', 'uses' => 'App\Http\Controllers\PageController@products']);
-    //=========tour
-    Route::get('tour-add', ['as' => 'pages.tour_add', 'uses' => 'App\Http\Controllers\PageController@tourAdd']);
-    Route::post('tour/media', [App\Http\Controllers\backendController::class, 'storeMediaTour'])->name('tour.storeMedia');
-    Route::post('tour/media/delete', [App\Http\Controllers\backendController::class, 'deleteMediaTour'])->name('tour.deleteMedia');
-    Route::post('tour-store', [App\Http\Controllers\backendController::class, 'storeTour'])->name('tour.store');
-    Route::get('tour-edit/{tour_code}', [App\Http\Controllers\backendController::class, 'editTour'])->name('tour.edit');
     Route::get('tour-review-link/{slug}', [App\Http\Controllers\bookingController::class, 'tourReviewLinkForm'])->name('tour_reviews.link');
     Route::post('tour-review-link/{slug}', [App\Http\Controllers\bookingController::class, 'tourReviewLinkCreate'])->name('tour_reviews.link.create');
     //=========destinasi

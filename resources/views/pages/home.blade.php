@@ -1,8 +1,15 @@
 @extends('layouts.default')
 @section('meta')
-    <title>BALI SCENIC</title>
-    <meta name="description" content="Discover and book unique travel experiences in Bali with Hire Bali Driver. From cultural tours to adventure activities, find authentic local experiences at the best prices.">
+    <title>Bali Scenic - Private Driver, Airport Transfer & Tours in Bali</title>
+    <meta name="description" content="Discover and book unique travel experiences in Bali with bali scenic. From cultural tours to adventure activities, find authentic local experiences at the best prices.">
     <meta name="keywords" content="Bali tours, Indonesia travel, activities Bali, tour booking, travel experiences, adventure tours, cultural tours, Bali activities">
+    <script type="application/ld+json">{!! json_encode([
+        "\x40context" => 'https://schema.org',
+        '@graph' => [
+            ['@type' => 'TravelAgency', 'name' => 'Bali Scenic', 'url' => url('/'), 'logo' => asset('assets/img/logo.webp'), 'image' => asset('assets/img/travel/showcase-8.webp'), 'areaServed' => 'Bali, Indonesia'],
+            ['@type' => 'WebSite', 'name' => 'Bali Scenic', 'url' => url('/'), 'inLanguage' => app()->getLocale()],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 @endsection
 
 @section('content')
@@ -38,7 +45,7 @@
           </div>
           <div class="col-lg-6" data-aos="fade-left" data-aos-delay="300">
             <div class="about-image">
-              <img src="/assets/img/travel/showcase-8.webp" alt="Travel Experience" class="img-fluid rounded-4">
+              <img src="/assets/img/travel/showcase-8.webp" alt="Travel Experience" class="img-fluid rounded-4" loading="lazy" decoding="async">
               <div class="experience-badge">
                 <div class="experience-number">15+</div>
                 <div class="experience-text">Years of Excellence</div>
@@ -59,19 +66,19 @@
 
           <div class="container" data-aos="fade-up" data-aos-delay="100">
 
-            <div class="row gy-6">
+            <div class="row gy-6 row-cols-2 row-cols-md-3 row-cols-lg-5 product-row">
               @foreach ($product as $prd)
-              <div class="col-lg-3 col-md-3" data-aos="fade-up" data-aos-delay="200">
+              <div class="col" data-aos="fade-up" data-aos-delay="200">
                 <div class="tour-card">
                   <div class="tour-image">
                     @php $gmbr = explode(";",$prd->product_foto) ; @endphp
-                    <img src="{{asset('assets/img/products/'.$gmbr[0] ) }}" alt="Serene Beach Retreat" class="img-fluid" loading="lazy">
+                    <a href="{{ route('mix_packages.detail', $prd->slug) }}" class="tour-image-link" aria-label="{{ $prd->product_name }}"><img src="{{asset('assets/img/products/'.$gmbr[0] ) }}" alt="Serene Beach Retreat" class="img-fluid" loading="lazy"></a>
                     @include('includes.product-recommendation-badge', ['product' => $prd])
-                    <div class="tour-price">{{ session('currency', 'USD') }} {{ number_format(convertPrice($prd->price, session('currency', 'USD')), 0) }} / Pax</div>
+                    @include('includes.product-price', ['prd' => $prd])
                     
                   </div>
                   <div class="tour-content">
-                    <h5>{{ $prd->product_name }}</h5>
+                    <h5><a href="{{ route('mix_packages.detail', $prd->slug) }}" class="tour-title-link">{{ $prd->product_name }}</a></h5>
                     <div class="tour-meta">
                       @if (!empty($prd->tour_duration))
                         <span class="duration"><i class="bi bi-clock"></i> {{ $prd->tour_duration }}</span>
@@ -87,13 +94,12 @@
                       @foreach ($activities as $activity)
                       @php $parentTypes = explode(';', $prd->parent_type); @endphp
                         @if (in_array($activity->code, $parentTypes))
-                          <span>{{ $activity->name }}</span>
+                          <a href="{{ route('mix_packages.detail', $prd->slug) }}" ><span>{{ $activity->name }}</span></a>
                         @endif
                       @endforeach
                     </div>
                     <div class="tour-action">
                       <!-- <a href="booking.html" class="btn-book">Book Now</a> -->
-                      <a href="{{ route('mix_packages.detail', $prd->slug) }}" class="btn-book">View Tour</a>
                       @include('includes.rating-summary', ['rating' => $ratings->get($prd->code)])
                     </div>
                   </div>
@@ -190,81 +196,72 @@
 
     </section><!-- /Why Us Section -->
 
-    <!-- Featured Destinations Section -->
-    <section id="featured-destinations" class="featured-destinations section">
-
-      <!-- Section Title -->
-      <div class="container section-title" data-aos="fade-up">
-        <h2>Featured Destinations</h2>
-        <div><span>Check Our</span> <span class="description-title">Featured Destinations</span></div>
-      </div><!-- End Section Title -->
-
-      <div class="container" data-aos="fade-up" data-aos-delay="100">
-
-        <div class="row">
-
-          <div class="col-lg-6" data-aos="zoom-in" data-aos-delay="200">
-            <div class="featured-destination">
-              <div class="destination-overlay">
-                <img src="/assets/img/travel/destination-3.webp" alt="Tropical Paradise" class="img-fluid">
-                <div class="destination-info">
-                  <span class="destination-tag">Popular Choice</span>
-                  <h3>Tropical Paradise</h3>
-                  <p class="location"><i class="bi bi-geo-alt-fill"></i> Maldives</p>
-                  <p class="description">Pristine beaches, crystal-clear waters, and luxury overwater villas await in this tropical paradise destination.</p>
-                  <div class="destination-meta">
-                    <div class="tours-count">
-                      <i class="bi bi-collection"></i>
-                      <span>22 Packages</span>
-                    </div>
-                  </div>
-                  <div class="price-info">
-                    <span class="starting-from">Starting from</span>
-                    <span class="amount">$2,150</span>
-                  </div>
-                  <a href="destination-details.html" class="explore-btn">
-                    <span>Explore Now</span>
-                    <i class="bi bi-arrow-right"></i>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-lg-6">
-            <div class="row g-3">
-
-            @foreach ($destination as $dst)
-              <div class="col-12" data-aos="fade-left" data-aos-delay="300">
-                <div class="compact-destination">
-                  <div class="destination-image">
-                    @php $gmbr = explode(";",$dst->foto) ; @endphp
-                    <img src="/assets/img/destinasi/{{ $gmbr[0] }}" alt="Mountain Adventure" class="img-fluid">
-                    <div class="badge-offer">Best Value</div>
-                  </div>
-                  <div class="destination-details">
-                    <h4>{{ $dst->name }}</h4>
-                    <p class="location"><i class="bi bi-geo-alt"></i> {{ $dst->country }}</p>
-                    <p class="brief">{!! cutText($dst->deskripsi, 50, 3) !!}</p>
-                    <div class="stats-row">
-                      <span class="tour-count"><i class="bi bi-calendar-check"></i> 16 Tours</span>
-                      <span class="price">from $1,420</span>
-                    </div>
-                    <a href="destination-details.html" class="quick-link">View Details <i class="bi bi-chevron-right"></i></a>
-                  </div>
-                </div>
-              </div>
-            @endforeach
-              
-
-            </div>
-          </div>
-
+    @if ($featuredDestination || $destination->isNotEmpty())
+      <section id="featured-destinations" class="featured-destinations section">
+        <div class="container section-title" data-aos="fade-up">
+          <h2>{{ app()->getLocale() === 'id' ? 'Destinasi Unggulan' : 'Featured Destinations' }}</h2>
+          <div><span>{{ app()->getLocale() === 'id' ? 'Jelajahi' : 'Explore' }}</span> <span class="description-title">{{ app()->getLocale() === 'id' ? 'Destinasi Bali' : 'Bali Destinations' }}</span></div>
         </div>
 
-      </div>
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+          <div class="row">
+            @if ($featuredDestination)
+              @php $featuredPhotos = array_values(array_filter(explode(';', $featuredDestination->foto ?? ''), 'strlen')); @endphp
+              <div class="{{ $destination->isNotEmpty() ? 'col-lg-6' : 'col-12' }}" data-aos="zoom-in" data-aos-delay="200">
+                <div class="featured-destination">
+                  <div class="destination-overlay">
+                    @if ($featuredPhotos)
+                      <img src="{{ asset('assets/img/destinasi/'.$featuredPhotos[0]) }}" alt="{{ $featuredDestination->name }}" class="img-fluid" loading="lazy" decoding="async">
+                    @endif
+                    <div class="destination-info">
+                      <span class="destination-tag">{{ app()->getLocale() === 'id' ? 'Destinasi utama' : 'Main destination' }}</span>
+                      <h3>{{ $featuredDestination->name }}</h3>
+                      <p class="location"><i class="bi bi-geo-alt-fill"></i> {{ \App\Support\DestinationAreas::labels($featuredDestination->type, \App\Support\DestinationAreas::options()) }}</p>
+                      <p class="description">{{ \Illuminate\Support\Str::limit(strip_tags($featuredDestination->deskripsi ?? ''), 220) }}</p>
+                      <a href="{{ route('destinations.detail', ['slug' => $featuredDestination->slug]) }}" class="explore-btn">
+                        <span>{{ app()->getLocale() === 'id' ? 'Jelajahi' : ' View details' }}</span>
+                        <i class="bi bi-arrow-right"></i>
+                      </a>
+                      <a href="{{ route('destinations') }}" class="explore-btn">
+                        <span>{{ app()->getLocale() === 'id' ? 'Jelajahi' : 'Explore now' }}</span>
+                        <i class="bi bi-arrow-right"></i>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            @endif
 
-    </section><!-- /Featured Destinations Section -->
+            @if ($destination->isNotEmpty())
+              <div class="{{ $featuredDestination ? 'col-lg-6' : 'col-12' }}">
+                <div class="additional-destinations {{ $featuredDestination ? '' : 'no-featured' }}">
+                  @foreach ($destination as $dst)
+                    @php $destinationPhotos = array_values(array_filter(explode(';', $dst->foto ?? ''), 'strlen')); @endphp
+                    <div class="additional-destination-item" data-aos="fade-left" data-aos-delay="300">
+                      <div class="compact-destination">
+                        @if ($destinationPhotos)
+                          <div class="destination-image">
+                            <img src="{{ asset('assets/img/destinasi/'.$destinationPhotos[0]) }}" alt="{{ $dst->name }}" class="img-fluid" loading="lazy">
+                          </div>
+                        @endif
+                        <div class="destination-details">
+                          <h4>{{ $dst->name }}</h4>
+                          <p class="location"><i class="bi bi-geo-alt"></i> {{ \App\Support\DestinationAreas::labels($dst->type, \App\Support\DestinationAreas::options()) }}</p>
+                          <p class="brief">{{ \Illuminate\Support\Str::limit(strip_tags($dst->deskripsi ?? ''), 120) }}</p>
+                          <a href="{{ route('destinations.detail', ['slug' => $dst->slug]) }}" class="quick-link">
+                            {{ app()->getLocale() === 'id' ? 'Lihat detail' : 'View details' }} <i class="bi bi-chevron-right"></i>
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  @endforeach
+                </div>
+              </div>
+            @endif
+          </div>
+        </div>
+      </section>
+    @endif
 
     <section id="featured-activities" class="home-activities section">
       <div class="container">
@@ -410,7 +407,7 @@
                   <span>Proin iaculis purus consequat sem cure digni ssim donec porttitora entum suscipit rhoncus. Accusantium quam, ultricies eget id, aliquam eget nibh et. Maecen aliquam, risus at semper.</span>
                   <i class="bi bi-quote quote-icon-right"></i>
                 </p>
-                <img src="/assets/img/person/person-m-9.webp" class="testimonial-img" alt="">
+                <img src="/assets/img/person/person-m-9.webp" class="testimonial-img" alt="" loading="lazy" decoding="async">
                 <h3>Saul Goodman</h3>
                 <h4>Ceo &amp; Founder</h4>
               </div>
@@ -423,7 +420,7 @@
                   <span>Export tempor illum tamen malis malis eram quae irure esse labore quem cillum quid malis quorum velit fore eram velit sunt aliqua noster fugiat irure amet legam anim culpa.</span>
                   <i class="bi bi-quote quote-icon-right"></i>
                 </p>
-                <img src="/assets/img/person/person-f-5.webp" class="testimonial-img" alt="">
+                <img src="/assets/img/person/person-f-5.webp" class="testimonial-img" alt="" loading="lazy" decoding="async">
                 <h3>Sara Wilsson</h3>
                 <h4>Designer</h4>
               </div>
@@ -436,7 +433,7 @@
                   <span>Enim nisi quem export duis labore cillum quae magna enim sint quorum nulla quem veniam duis minim tempor labore quem eram duis noster aute amet eram fore quis sint minim.</span>
                   <i class="bi bi-quote quote-icon-right"></i>
                 </p>
-                <img src="/assets/img/person/person-f-12.webp" class="testimonial-img" alt="">
+                <img src="/assets/img/person/person-f-12.webp" class="testimonial-img" alt="" loading="lazy" decoding="async">
                 <h3>Jena Karlis</h3>
                 <h4>Store Owner</h4>
               </div>
@@ -449,7 +446,7 @@
                   <span>Fugiat enim eram quae cillum dolore dolor amet nulla culpa multos export minim fugiat dolor enim duis veniam ipsum anim magna sunt elit fore quem dolore labore illum veniam.</span>
                   <i class="bi bi-quote quote-icon-right"></i>
                 </p>
-                <img src="/assets/img/person/person-m-12.webp" class="testimonial-img" alt="">
+                <img src="/assets/img/person/person-m-12.webp" class="testimonial-img" alt="" loading="lazy" decoding="async">
                 <h3>Matt Brandon</h3>
                 <h4>Freelancer</h4>
               </div>
@@ -462,7 +459,7 @@
                   <span>Quis quorum aliqua sint quem legam fore sunt eram irure aliqua veniam tempor noster veniam sunt culpa nulla illum cillum fugiat legam esse veniam culpa fore nisi cillum quid.</span>
                   <i class="bi bi-quote quote-icon-right"></i>
                 </p>
-                <img src="/assets/img/person/person-m-13.webp" class="testimonial-img" alt="">
+                <img src="/assets/img/person/person-m-13.webp" class="testimonial-img" alt="" loading="lazy" decoding="async">
                 <h3>John Larson</h3>
                 <h4>Entrepreneur</h4>
               </div>

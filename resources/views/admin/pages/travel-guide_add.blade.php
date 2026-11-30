@@ -7,6 +7,8 @@
     ? old('photos', [])
     : $storedPhotos;
   $photoNames = is_array($photoNames) ? array_values(array_filter($photoNames, 'is_string')) : [];
+  $tagInput = old('tags', $guide->tags_list ?? []);
+  $tagInput = is_array($tagInput) ? implode(', ', array_filter($tagInput, 'is_string')) : $tagInput;
 @endphp
 <div class="row">
   <div class="col-md-12">
@@ -67,6 +69,12 @@
             <label for="guide-content">Article content</label>
             <textarea id="guide-content" name="content" class="form-control" rows="14" required>{{ old('content', $guide->content ?? '') }}</textarea>
             <small>Use the editor's link and image buttons to insert links or place photos within the article.</small>
+          </div>
+
+          <div class="form-group">
+            <label for="guide-tags">Tags</label>
+            <input id="guide-tags" name="tags" class="form-control" maxlength="1000" value="{{ $tagInput }}" placeholder="Bali, Beaches, Travel tips">
+            <small>Separate tags with commas. Add up to 20 tags, with a maximum of 40 characters each.</small>
           </div>
 
           <div class="card">

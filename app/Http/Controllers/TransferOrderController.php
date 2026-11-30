@@ -15,7 +15,7 @@ class TransferOrderController extends Controller
         $token = Str::random(64);
         $request->session()->put('transfer_tokens.'.$token, true);
 
-        return response()->view('pages.transfer', compact('token'))
+        return response()->view('pages.transfer', ['token' => $token, 'transferAreas' => \App\Support\TransferAreas::priced()])
             ->header('Cache-Control', 'private, no-store');
     }
 
@@ -43,6 +43,17 @@ class TransferOrderController extends Controller
                 'created_at' => now(),
                 'updated_at' => now(),
             ]));
+            \App\Support\OrderNotifier::send('New Transfer Order - '.$data['name'], 'New transfer order', [
+                'Name' => $data['name'],
+                'Email' => $data['email'],
+                'Mobile' => $data['mobile'],
+                'Type' => $data['booking_type'],
+                'Destination' => $data['destination'],
+                'Pickup date' => $data['pickup_date'],
+                'Flight number' => $data['flight_number'] ?? null,
+                'Arrival time' => $data['arrival_time'] ?? null,
+                'Passengers' => $data['passengers'],
+            ]);
         } catch (UniqueConstraintViolationException $exception) {
             if (!DB::table('transfer_orders')->where('request_token', $token)->exists()) {
                 throw $exception;

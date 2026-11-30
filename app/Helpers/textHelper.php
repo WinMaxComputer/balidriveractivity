@@ -38,6 +38,15 @@ if( !function_exists('convertPrice') )
     }
 }
 
+if( !function_exists('discountedPrice') )
+{
+    function discountedPrice($price, $percent)
+    {
+        $percent = max(0, min(100, (int) $percent));
+        return round((float) $price * (100 - $percent) / 100, 2);
+    }
+}
+
 function group_by($key, $data) {
     $result = array();
 

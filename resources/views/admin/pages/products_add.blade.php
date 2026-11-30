@@ -50,10 +50,25 @@
           </div>
         </div>
         <div class="row">
-          <div class="form-group col-lg-6">
+          <div class="form-group col-lg-3">
             <label>Price</label>
-            <input type="number" name="price" class="form-control" placeholder="Price" value="{{ old('price', $productsDetail->price ?? '') }}" required>
+            <input type="number" name="price" id="prodPrice" class="form-control" placeholder="Price" value="{{ old('price', $productsDetail->price ?? '') }}" required>
           </div>
+          <div class="form-group col-lg-3">
+            <label>Discount (%)</label>
+            <input type="number" name="discount_percent" id="prodDiscount" class="form-control" placeholder="0" min="0" max="90" value="{{ old('discount_percent', $productsDetail->discount_percent ?? 0) }}">
+            <small class="text-muted" id="prodDiscountResult"></small>
+          </div>
+          <script>
+            document.addEventListener('DOMContentLoaded', function () {
+              const p = document.getElementById('prodPrice'), d = document.getElementById('prodDiscount'), r = document.getElementById('prodDiscountResult');
+              const calc = () => {
+                const pct = Math.min(90, Math.max(0, parseInt(d.value, 10) || 0)), price = parseFloat(p.value) || 0;
+                r.textContent = pct > 0 && price > 0 ? 'Final price: USD ' + (price * (100 - pct) / 100).toFixed(2) : '';
+              };
+              p.addEventListener('input', calc); d.addEventListener('input', calc); calc();
+            });
+          </script>
           
           <div class="form-group col-lg-6">
               <label>Lang</label>
@@ -89,7 +104,8 @@
             </div>
             <div class="form-group col-lg-6">
               <label>Meta Description</label>
-              <input class="form-control" id="meta_description" name="meta_description" value="{{ old('meta_description', $productsDetail->meta_description ?? '') }}">
+              <input class="form-control" id="meta_description" name="meta_description" maxlength="160" value="{{ old('meta_description', $productsDetail->meta_description ?? '') }}">
+              <small class="text-muted" id="meta-description-count">0/160</small>
             </div>
           </div>
           <div class="form-group">
@@ -114,6 +130,17 @@
             </div>
             <small class="form-text text-muted">Add up to 6 keywords by pressing Enter or separating them with commas.</small>
           </div>
+        <div class="form-group">
+          <label for="meta-title">SEO title <span id="meta-title-count" class="text-muted">0/70</span></label>
+          <input id="meta-title" name="meta_title" class="form-control" maxlength="70" value="{{ old('meta_title', $productsDetail->meta_title ?? '') }}" placeholder="Leave empty to use the product name">
+        </div>
+        <div class="border rounded p-3 mb-3" id="seo-tool">
+          <h5 class="mb-2">SEO check</h5>
+          <small class="text-muted">Search result preview</small>
+          <div id="seo-preview-title" class="text-primary mt-1"></div>
+          <div id="seo-preview-url" class="text-success small"></div>
+          <div id="seo-preview-description" class="small mb-3"></div>
+          <ul id="seo-checklist" class="list-unstyled small mb-0"></ul>
         </div>
         <div class="form-group">
             <label>Des</label>
@@ -142,21 +169,24 @@
             @include('admin.includes.product-itinerary-row', ['index' => '__INDEX__', 'item' => ['reference' => '', 'note' => '']])
           </template>
           <button type="button" class="btn btn-sm btn-success" id="add-itinerary">+ Add Itinerary</button>
+          <script>
+            document.getElementById('add-itinerary').addEventListener('click', function () {
+              var container = document.getElementById('itinerary-container');
+              var next = 0;
+              container.querySelectorAll('[name^="itinerary["]').forEach(function (el) {
+                var m = el.name.match(/^itinerary\[(\d+)\]/);
+                if (m) next = Math.max(next, parseInt(m[1], 10) + 1);
+              });
+              container.insertAdjacentHTML('beforeend', document.getElementById('itinerary-template').innerHTML.replace(/__INDEX__/g, next));
+              container.querySelectorAll('.remove-itinerary').forEach(function (b) { b.style.display = ''; });
+            });
+          </script>
         </div>
         
         @push('js')
         <script>
           
         $(document).ready(function() {
-          if ($('#itinerary-container').data('initialized')) return;
-          $('#itinerary-container').data('initialized', true);
-          var nextIndex = {{ count($rows) }};
-          $('#add-itinerary').click(function() {
-            var newItem = $('#itinerary-template').html().replace(/__INDEX__/g, nextIndex++);
-            $('#itinerary-container').append(newItem);
-            updateRemoveButtons();
-          });
-
           function syncItineraryCategory(select) {
             var option = select.options[select.selectedIndex];
             var name = option.dataset.type === 'activity' ? 'parent_type[]' : 'destination[]';
@@ -299,6 +329,37 @@
     CKEDITOR.replace('product_des', options);
     CKEDITOR.replace('product_included', options);
     CKEDITOR.replace('product_excluded', options);
+
+    function updateSeoTool() {
+        var name = $('#product_name').val() || '';
+        var title = $('#meta-title').val() || (name ? name + ' | Bali Tour Packages - Bali Scenic' : '');
+        var desc = $('#meta_description').val();
+        var content = (CKEDITOR.instances.product_des ? CKEDITOR.instances.product_des.getData() : '');
+        var plain = $('<div>').html(content).text().replace(/\s+/g, ' ').trim();
+        var finalDesc = desc || plain.substring(0, 157);
+        var slug = $('#slug').val() || generateSlug(name);
+        var lang = $('select[name="lang"]').val() || 'en';
+        $('#meta-title-count').text(($('#meta-title').val() || '').length + '/70');
+        $('#meta-description-count').text((desc || '').length + '/160');
+        $('#seo-preview-title').text(title);
+        $('#seo-preview-url').text(window.location.origin + '/' + lang + '/mix-detail/' + slug);
+        $('#seo-preview-description').text(finalDesc);
+        var kw = $('input[name="meta_keyword[]"]').map(function () { return this.value; }).get();
+        var hay = (title + ' ' + finalDesc).toLowerCase();
+        var checks = [
+            [title.length >= 30 && title.length <= 70, 'SEO title 30-70 characters (' + title.length + ')'],
+            [finalDesc.length >= 70 && finalDesc.length <= 160, 'Meta description 70-160 characters (' + finalDesc.length + ')'],
+            [kw.length > 0, 'At least one keyword'],
+            [kw.length > 0 && kw.some(function (k) { return k && hay.indexOf(k.toLowerCase()) !== -1; }), 'Keyword appears in title or description']
+        ];
+        $('#seo-checklist').html(checks.map(function (c) {
+            return '<li class="' + (c[0] ? 'text-success' : 'text-danger') + '">' + (c[0] ? '✔ ' : '✖ ') + $('<span>').text(c[1]).html() + '</li>';
+        }).join(''));
+    }
+    $(document).on('input change keyup', '#product_name, #slug, #meta-title, #meta_description, select[name="lang"], #meta-keyword-tags', updateSeoTool);
+    CKEDITOR.instances.product_des.on('change', updateSeoTool);
+    CKEDITOR.instances.product_des.on('instanceReady', updateSeoTool);
+    setInterval(updateSeoTool, 2000);
 
     // Function to generate slug from name
     function generateSlug(text) {

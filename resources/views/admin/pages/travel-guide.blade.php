@@ -46,7 +46,9 @@
             </tbody>
           </table>
         </div>
-        {{ $guides->links() }}
+        @if ($guides->hasPages())
+          <div class="d-flex justify-content-center mt-3">{{ $guides->links('pagination::bootstrap-4') }}</div>
+        @endif
       </div>
     </div>
   </div>

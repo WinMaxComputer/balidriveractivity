@@ -16,6 +16,22 @@
     <meta name="keywords" content="{{ $guide->meta_keywords }}">
   @endif
   <link rel="canonical" href="{{ route('travel_guides.detail', ['slug' => $guide->slug]) }}">
+  @php $guideFirstPhoto = collect(explode(';', $guide->photos ?? ''))->filter()->first(); @endphp
+  @if ($guideFirstPhoto)
+    <meta property="og:image" content="{{ asset('assets/img/travel-guide/'.$guideFirstPhoto) }}">
+  @endif
+  <script type="application/ld+json">{!! json_encode(array_filter([
+      "\x40context" => 'https://schema.org',
+      '@type' => 'Article',
+      'headline' => \Illuminate\Support\Str::limit($guide->title, 110, ''),
+      'description' => $seoDescription,
+      'image' => $guideFirstPhoto ? asset('assets/img/travel-guide/'.$guideFirstPhoto) : null,
+      'datePublished' => optional($guide->created_at)->toAtomString(),
+      'dateModified' => optional($guide->updated_at)->toAtomString(),
+      'inLanguage' => $guide->lang ?? app()->getLocale(),
+      'mainEntityOfPage' => route('travel_guides.detail', ['slug' => $guide->slug]),
+      'publisher' => ['@type' => 'Organization', 'name' => 'Bali Scenic', 'logo' => ['@type' => 'ImageObject', 'url' => asset('assets/img/logo.webp')]],
+  ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
   @foreach (['en', 'id'] as $language)
     @if (isset($translationByLanguage[$language]))
       <link rel="alternate" hreflang="{{ $language }}" href="{{ route('travel_guides.detail', ['locale' => $language, 'slug' => $translationByLanguage[$language]->slug]) }}">
@@ -39,7 +55,17 @@
   </div>
   <article class="section">
     <div class="container" style="max-width: 900px;">
-      <h1 class="mb-4">{{ $guide->title }}</h1>
+      <h2 class="mb-4">{{ $guide->title }}</h2>
+      <p class="text-muted small mb-4">
+        {{ app()->getLocale() === 'id' ? $guide->reading_time_minutes.' menit baca · '.$guide->read_count.' kali dibaca' : $guide->reading_time_minutes.' min read · '.$guide->read_count.' reads' }}
+      </p>
+      @if ($guide->tags_list)
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          @foreach ($guide->tags_list as $tag)
+            <a href="{{ route('travel_guides', ['tag' => $tag]) }}" class="badge text-bg-light text-decoration-none">{{ $tag }}</a>
+          @endforeach
+        </div>
+      @endif
       @if ($guidePhotos)
         <div class="row g-3 mb-4">
           @foreach ($guidePhotos as $photo)

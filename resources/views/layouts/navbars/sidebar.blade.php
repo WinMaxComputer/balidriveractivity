@@ -19,12 +19,14 @@
                     <p>{{ __('Travel Guide & Tips') }}</p>
                 </a>
             </li>
-            <li @if ($pageSlug == 'tour') class="active " @endif>
-                <a href="{{ route('pages.tour') }}">
+            @if (auth()->user()->role === 'admin')
+            <li @if (in_array($pageSlug, ['transfer-area', 'transfer-area-add'], true)) class="active " @endif>
+                <a href="{{ route('pages.transfer-areas') }}">
                     <i class="tim-icons icon-chart-pie-36"></i>
-                    <p>{{ __('Tour') }}</p>
+                    <p>{{ __('Transfer') }}</p>
                 </a>
             </li>
+            @endif
             <li @if ($pageSlug == 'destinasi') class="active " @endif>
                 <a href="{{ route('pages.destinasi') }}">
                     <i class="tim-icons icon-chart-pie-36"></i>

@@ -1,7 +1,7 @@
 @extends('layouts.default')
 @section('meta')
     <title>Bali Scenic - Contact US</title>
-    <meta content="We are company that manage property and also rent for acomodation." name="description">
+    <meta content="Contact Bali Scenic to book a private driver, airport transfer or tour in Bali." name="description">
     <meta content="room booking, manage hotel, manage villa, transport, travel, tour" name="keywords">
 @endsection
 @section('content')
@@ -36,7 +36,7 @@
               <h4>{{ __('headmenu.about_book') }}</h4>
               
               <a href="https://api.whatsapp.com/send?phone=+6282340064488&text=Halo" target="_blank" class="btn-book-a-table">
-                  <img src="assets/img/wa.png" class="img-fluid">+62 8234 006 4488
+                  <img src="assets/img/wa.png" class="img-fluid" alt="WhatsApp" loading="lazy" decoding="async">+62 8234 006 4488
                 </a>
               
             </div>
@@ -44,7 +44,7 @@
           <div class="col-lg-5 d-flex align-items-end" data-aos="fade-up" data-aos-delay="300">
             <div class="content ps-0 ps-lg-5">
               <p class="fst-italic">
-                We are company that manage property and also rent for acomodation. 
+                Contact Bali Scenic to book a private driver, airport transfer or tour in Bali. 
               </p>
               <ul>
                 <li><i class="bi bi-check2-all"></i> As traveller : we are your friend, family and guide as you need.</li>
@@ -59,7 +59,7 @@
                 <li><i class="bi bi-check2-all"></i> As Property Owner : and also taking care all about the property.</li>
               </ul>
               <!-- <div class="position-relative mt-4">
-                <img src="assets/img/about-2.jpg" class="img-fluid" alt="">
+                <img src="assets/img/about-2.jpg" class="img-fluid" alt="" loading="lazy" decoding="async">
                 <a href="https://www.youtube.com/watch?v=LXb3EKWsInQ" class="glightbox play-btn"></a>
               </div> -->
             </div>

@@ -14,9 +14,9 @@
 --------------------------------------------------------------*/
 /* Fonts */
 :root {
-  --default-font: "Roboto",  system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --heading-font: "Raleway",  sans-serif;
-  --nav-font: "Poppins",  sans-serif;
+  --default-font: "Poppins", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --heading-font: "Poppins", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --nav-font: "Poppins", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 }
 
 /* Global Colors - The following color variables are used throughout the website. Updating them here will change the color scheme of the entire website */
@@ -210,7 +210,8 @@ h6 {
   margin-right: 8px;
 }
 
-.header .logo h1 {
+.header .logo h1,
+.header .logo .sitename {
   font-size: 19px;
   margin: 0;
   font-weight: 600;
@@ -1545,6 +1546,72 @@ section,
   }
 }
 
+.featured-destinations .additional-destinations {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(4, 1fr);
+  gap: 16px;
+  height: 600px;
+}
+
+.featured-destinations .additional-destinations.no-featured {
+  grid-template-rows: none;
+  height: auto;
+}
+
+.featured-destinations .additional-destinations .additional-destination-item {
+  min-height: 0;
+}
+
+.featured-destinations .additional-destinations .compact-destination {
+  height: 100%;
+  border-radius: 14px;
+}
+
+.featured-destinations {
+  padding-bottom: 70px;
+}
+
+.featured-destinations .additional-destinations .compact-destination .destination-image {
+  width: 150px;
+}
+
+.featured-destinations .additional-destinations .compact-destination .destination-details {
+  padding: 12px 18px;
+  justify-content: center;
+  min-height: 0;
+}
+
+.featured-destinations .additional-destinations .compact-destination .destination-details h4 {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.featured-destinations .additional-destinations .compact-destination .destination-details .location {
+  margin-bottom: 6px;
+}
+
+.featured-destinations .additional-destinations .compact-destination .destination-details .brief {
+  margin-bottom: 8px;
+  -webkit-line-clamp: 1;
+}
+
+.featured-destinations .additional-destinations.no-featured .compact-destination {
+  height: 150px;
+}
+
+@media (max-width: 991px) {
+  .featured-destinations .additional-destinations {
+    grid-template-rows: none;
+    height: auto;
+    margin-top: 24px;
+  }
+
+  .featured-destinations .additional-destinations .compact-destination {
+    height: 150px;
+  }
+}
+
 @media (max-width: 768px) {
   .featured-destinations .featured-destination {
     height: 450px;
@@ -1569,9 +1636,15 @@ section,
     height: auto;
   }
 
-  .featured-destinations .compact-destination .destination-image {
-    width: 100%;
-    height: 160px;
+  .featured-destinations .additional-destinations .compact-destination,
+  .featured-destinations .additional-destinations.no-featured .compact-destination {
+    flex-direction: row;
+    height: 150px;
+  }
+
+  .featured-destinations .additional-destinations .compact-destination .destination-image {
+    width: 120px;
+    height: auto;
   }
 
   .featured-destinations .compact-destination .destination-details {
@@ -8861,3 +8934,144 @@ section,
 .starter-section {
   /* Add your styles here */
 }
+/* Table of contents */
+.toc {
+  background: #f8f9fa;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 24px;
+}
+
+.toc summary {
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.toc summary::-webkit-details-marker {
+  display: none;
+}
+
+.toc summary::after {
+  content: "\25BE";
+  float: right;
+}
+
+.toc[open] summary::after {
+  content: "\25B4";
+}
+
+.toc-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.toc-list li {
+  margin: 4px 0;
+}
+
+.toc-list .toc-level-3 {
+  padding-left: 18px;
+  font-size: 0.92em;
+}
+
+.toc-list a {
+  color: inherit;
+  text-decoration: none;
+  display: block;
+  padding: 2px 0;
+}
+
+.toc-list a:hover,
+.toc-list a.active {
+  color: var(--accent-color);
+  font-weight: 600;
+}
+
+#travel-tour-details h2,
+#travel-tour-details h3 {
+  scroll-margin-top: 90px;
+}
+
+@media (max-width: 991px) {
+  .toc {
+    position: sticky;
+    top: 84px;
+    z-index: 990;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 6px 18px rgba(17, 24, 39, 0.12);
+  }
+
+  .toc .toc-body {
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+
+  #travel-tour-details h2,
+  #travel-tour-details h3 {
+    scroll-margin-top: 150px;
+  }
+}
+
+/* Product discount */
+.tour-price.has-discount{display:flex;flex-direction:column;align-items:flex-end;gap:2px;line-height:1.2;background:#dc3545!important;color:#fff!important}
+.tour-price .discount-badge{background:#ffc107;color:#222;font-size:11px;font-weight:700;padding:1px 6px;border-radius:10px}
+.tour-price .price-old,.price-old{text-decoration:line-through;opacity:.75;font-size:.8em;font-weight:400}
+.tour-price .price-new{font-weight:700}
+.price-breakdown .discount-badge{background:#dc3545;color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:10px}
+.mobile-booking-price .price-old{color:#999;margin-right:4px}
+.tour-price .price-from{font-size:10px;font-weight:400;opacity:.85;text-transform:none;margin-right:2px}
+.tour-image-link{display:block}
+.tour-title-link{color:inherit;text-decoration:none}
+.tour-title-link:hover{color:var(--accent-color)}
+.tour-categories .tour-category.active{background:var(--accent-color);color:var(--contrast-color);border-color:var(--accent-color)}
+
+/* Starburst discount badge */
+.tour-price .discount-badge,.price-breakdown .discount-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:46px;height:46px;padding:0;border-radius:0;
+  font-size:11px;font-weight:800;line-height:1;text-align:center;
+  background:#ffc107;color:#b30000;
+  clip-path:polygon(50% 0%,61% 12%,75% 7%,79% 21%,93% 25%,89% 39%,100% 50%,89% 61%,93% 75%,79% 79%,75% 93%,61% 88%,50% 100%,39% 88%,25% 93%,21% 79%,7% 75%,11% 61%,0% 50%,11% 39%,7% 25%,21% 21%,25% 7%,39% 12%);
+}
+.price-breakdown .discount-badge{width:38px;height:38px;font-size:10px;vertical-align:middle;margin:0 4px}
+.tour-price.has-discount{align-items:flex-end}
+.tour-price.has-discount .discount-badge{margin-bottom:2px}
+
+/* Compact 5-per-row product cards */
+@media (min-width:992px){
+  .product-row .tour-card .tour-content{padding:14px}
+  .product-row .tour-card .tour-content h5{font-size:15px}
+  .product-row .tour-price{padding:5px 8px!important;font-size:11px!important;right:8px!important;top:8px!important}
+  .product-row .tour-price .discount-badge{width:38px;height:38px;font-size:9px}
+}
+
+/* Home products: 6 items in a swipeable row on mobile, 5 on desktop */
+@media (min-width:992px){
+  .product-row>.col:nth-child(n+6){display:none}
+}
+@media (max-width:767px){
+  .product-row{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:12px;scrollbar-width:thin}
+  .product-row>.col{flex:0 0 68%;width:68%;max-width:68%;scroll-snap-align:start}
+}
+
+/* Always-visible airport transfer CTA */
+.header .navmenu a.nav-transfer-cta{background:var(--accent-color);color:var(--contrast-color)!important;border-radius:20px;padding:8px 16px;font-weight:600}
+.header .navmenu a.nav-transfer-cta:hover{filter:brightness(1.1)}
+.header-transfer-btn{display:inline-flex;align-items:center;gap:6px;margin:0 10px 0 auto;padding:6px 12px;border-radius:20px;background:var(--accent-color);color:var(--contrast-color);font-size:12px;font-weight:600;white-space:nowrap;text-decoration:none}
+.header-transfer-btn:hover{color:var(--contrast-color);filter:brightness(1.1)}
+@media (max-width:380px){.header-transfer-btn{padding:6px 9px;font-size:11px}.header .logo .sitename{display:none}}
+.header-transfer-btn{order:1}
+@media (max-width:991px){.header .logo{margin-right:0!important}}
+.header .header-container .header-transfer-btn{order:2}
+.header .header-container .navmenu{order:3}
+
+/* Currency and language quick switch on mobile */
+.header .header-container .header-quick{order:2;display:flex;gap:6px;margin-right:8px}
+.header-quick-btn{display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border-radius:16px;border:1px solid rgba(255,255,255,.55);color:var(--nav-color,#fff);font-size:11px;font-weight:600;text-decoration:none;white-space:nowrap}
+.header-quick-btn:hover{color:var(--accent-color)}
+@media (max-width:575px){.header .logo .sitename{display:none}.header-transfer-btn{margin-right:6px}}

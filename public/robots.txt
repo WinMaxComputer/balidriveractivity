@@ -1,4 +1,28 @@
 User-agent: *
-Disallow:
+Disallow: /dashboard
+Disallow: /login
+Disallow: /register
+Disallow: /password
+Disallow: /profile
+Disallow: /user
+Disallow: /orders
+Disallow: /notifications
+Disallow: /destinasi
+Disallow: /activity
+Disallow: /products
+Disallow: /transfer-areas
+Disallow: /transfer-orders
+Disallow: /travel-guide-
+Disallow: /rates
+Disallow: /maps
+Disallow: /laravel-filemanager
+Disallow: /customer
+Disallow: /track_booking
+Disallow: /checkout
+Disallow: /guest-
+Disallow: /tour-review-link
+Disallow: /lang
+Disallow: /currency
+Disallow: /api
 
 Sitemap: https://baliscenic.com/sitemap.xml

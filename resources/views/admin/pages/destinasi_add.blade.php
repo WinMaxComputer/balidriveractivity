@@ -4,20 +4,20 @@
 @php
   $isEditing = isset($destinasiDetail) && ($type ?? '') !== 'copy';
   $isCopying = isset($destinasiDetail) && ($type ?? '') === 'copy';
-  $destinationTypes = [
-    'ubud' => 'Ubud Bali',
-    'south' => 'South Bali',
-    'north' => 'North Bali',
-    'east' => 'East Bali',
-    'kintamani' => 'Kintamani Bali',
-    'west' => 'West Bali',
-  ];
-  if ($isEditing && !empty($destinasiDetail->type) && !isset($destinationTypes[$destinasiDetail->type])) {
-    $destinationTypes[$destinasiDetail->type] = $destinasiDetail->type.' (existing)';
+  $destinationTypes = $destinationTypes ?? \App\Support\DestinationAreas::options();
+  $selectedTypes = old('type', \App\Support\DestinationAreas::parse($destinasiDetail->type ?? null));
+  $selectedTypes = is_array($selectedTypes) ? $selectedTypes : \App\Support\DestinationAreas::parse($selectedTypes);
+  foreach ($selectedTypes as $selectedType) {
+    if (!isset($destinationTypes[$selectedType])) {
+      $destinationTypes[$selectedType] = $selectedType.' (existing)';
+    }
   }
   $storedPhotos = array_values(array_filter(explode(';', $destinasiDetail->foto ?? ''), 'strlen'));
   $photoNames = old('documents_present') ? old('document', []) : $storedPhotos;
   $photoNames = is_array($photoNames) ? array_values(array_filter($photoNames, 'is_string')) : [];
+  $storedHomeDisplay = $isEditing
+    ? (($destinasiDetail->is_home_featured ?? false) ? 'featured' : (($destinasiDetail->show_on_home ?? false) ? 'additional' : 'none'))
+    : 'none';
 @endphp
 <div class="row">
   <div class="col-md-12">
@@ -73,11 +73,21 @@
             </div>
             <div class="form-group col-lg-6">
               <label for="destination-type">Area</label>
-              <select id="destination-type" name="type" class="form-control" style="background-color: #000; color: #fff;" required>
+              <select id="destination-type" name="type[]" class="form-control" style="background-color: #000; color: #fff;" multiple size="{{ min(max(count($destinationTypes), 3), 7) }}" required aria-describedby="destination-type-help">
                 @foreach ($destinationTypes as $value => $label)
-                  <option value="{{ $value }}" @selected(old('type', $destinasiDetail->type ?? '') === $value)>{{ $label }}</option>
+                  <option value="{{ $value }}" @selected(in_array($value, $selectedTypes, true))>{{ $label }}</option>
                 @endforeach
               </select>
+              <small id="destination-type-help" class="text-muted">Hold Ctrl (Cmd on Mac) to select more than one area.</small>
+            </div>
+            <div class="form-group col-lg-6">
+              <label for="destination-home-display">Home display ({{ strtoupper(old('lang', $destinasiDetail->lang ?? 'en')) }})</label>
+              <select id="destination-home-display" name="home_display" class="form-control" style="background-color: #000; color: #fff;">
+                <option value="none" @selected(old('home_display', $storedHomeDisplay) === 'none')>Do not display on home</option>
+                <option value="additional" @selected(old('home_display', $storedHomeDisplay) === 'additional')>Additional destination</option>
+                <option value="featured" @selected(old('home_display', $storedHomeDisplay) === 'featured')>Main / featured destination</option>
+              </select>
+              <small>Choose one main destination per language. Other selected destinations appear alongside it.</small>
             </div>
           </div>
 

@@ -2,7 +2,8 @@
 
 @section('meta')
     <title>Bali Scenic - {{ $tourDetail[0]->tour_name }}</title>
-    <meta content="{!! $tourDetail[0]->itinerary !!}" name="description">
+    <meta name="description" content="{{ \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode($tourDetail[0]->itinerary ?? '')))), 160) }}">
+    <link rel="canonical" href="{{ route('tour_packages.detail', ['slug' => $tourDetail[0]->slug]) }}">
     <meta content="{{ $tourDetail[0]->slug }}" name="keywords">
 @endsection
 @section('content')
@@ -52,9 +53,9 @@
                         @else
                             <p>Contact us for booking and pricing.</p>
                         @endif
-                        <!-- <img src="/assets/img/about.jpg" class="img-fluid" alt=""> -->
+                        <!-- <img src="/assets/img/about.jpg" class="img-fluid" alt="" loading="lazy" decoding="async"> -->
                         <a href="https://api.whatsapp.com/send?phone=+6282340064488&text=Halo" target="_blank" class="btn-book-a-table">
-                            <img src="{{ asset('assets/img/wa.png')}}" class="img-fluid">+62 8234 006 4488
+                            <img src="{{ asset('assets/img/wa.png')}}" class="img-fluid" alt="WhatsApp" loading="lazy" decoding="async">+62 8234 006 4488
                         </a>
                     </div>
                     <div id="carouselExampleIndicators" class="carousel slide" data-ride="carousel">
@@ -75,7 +76,7 @@
                         @foreach($gmbr as $key => $slider)
                         <!-- {{ $key }} -->
                         <div class="carousel-item {{$key == 0 ? 'active' : ''}}">
-                            <img src="{{ asset('assets/img/tour/'. $slider) }}" class="d-block w-100" alt="$slider">
+                            <img src="{{ asset('assets/img/tour/'. $slider) }}" class="d-block w-100" alt="{{ $tourDetail[0]->tour_name }}">
                         </div>
                         @endforeach
                         
@@ -105,7 +106,7 @@
                                 <div class="chef-member">
                                     <a href="{{ route('destinations.detail', $desti->slug) }}">
                                         <div class="member-img">
-                                            <img src="{{ asset('assets/img/destinasi/'.$gmbr[0] )}}" class="img-fluid" alt="{{ $desti->name }}">
+                                            <img src="{{ asset('assets/img/destinasi/'.$gmbr[0] )}}" class="img-fluid" alt="{{ $desti->name }}" loading="lazy" decoding="async">
                                         </div>
                                         <div class="member-info">
                                             <small>{{$desti->name}}</small>
@@ -133,7 +134,7 @@
                                 <div class="chef-member">
                                     <a href="{{ route('activities.detail', $actv->slug) }}">
                                         <div class="member-img">
-                                            <img src="{{ asset('assets/img/activity/'.$gmbr[0] )}}" class="img-fluid" alt="{{ $actv->name }}">
+                                            <img src="{{ asset('assets/img/activity/'.$gmbr[0] )}}" class="img-fluid" alt="{{ $actv->name }}" loading="lazy" decoding="async">
                                         </div>
                                         <div class="member-info">
                                             <small>{{$actv->name}} </small>
@@ -152,7 +153,7 @@
                 <div class="content ps-0 ps-lg-5">
 
                 <div class="position-relative mt-4">
-                    <img src="/assets/img/about-2.jpg" class="img-fluid" alt="">
+                    <img src="/assets/img/about-2.jpg" class="img-fluid" alt="" loading="lazy" decoding="async">
                     <a href="https://www.youtube.com/watch?v=LXb3EKWsInQ" class="glightbox play-btn"></a>
                 </div>
 

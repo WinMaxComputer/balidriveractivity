@@ -65,6 +65,10 @@ class TourReviewTest extends TestCase
             $table->string('lang');
             $table->string('name')->nullable();
             $table->string('slug')->nullable();
+            $table->string('type')->nullable();
+            $table->text('deskripsi')->nullable();
+            $table->boolean('show_on_home')->default(false);
+            $table->boolean('is_home_featured')->default(false);
         });
         Schema::create('destination_fotos', function (Blueprint $table) {
             $table->string('code');
@@ -88,6 +92,8 @@ class TourReviewTest extends TestCase
             $table->string('slug');
             $table->string('lang');
             $table->text('content');
+            $table->unsignedBigInteger('read_count')->default(0);
+            $table->json('tags')->nullable();
             $table->string('meta_description')->nullable();
             $table->text('photos')->nullable();
             $table->timestamps();
@@ -319,6 +325,38 @@ class TourReviewTest extends TestCase
     {
         $this->get(route('tour_packages.detail', 'bali-tour'))->assertOk()
             ->assertSee('No reviews yet')->assertDontSee('Rated 0');
+    }
+
+    public function test_home_displays_selected_main_and_additional_destinations_only(): void
+    {
+        DB::table('destinations')->insert([
+            [
+                'code' => 'DST1', 'name' => 'Main Beach', 'slug' => 'main-beach', 'lang' => 'en',
+                'type' => 'south', 'deskripsi' => 'Featured beach.',
+                'show_on_home' => true, 'is_home_featured' => true,
+            ],
+            [
+                'code' => 'DST2', 'name' => 'Ubud Escape', 'slug' => 'ubud-escape', 'lang' => 'en',
+                'type' => 'ubud', 'deskripsi' => 'Additional destination.',
+                'show_on_home' => true, 'is_home_featured' => false,
+            ],
+            [
+                'code' => 'DST3', 'name' => 'Hidden Place', 'slug' => 'hidden-place', 'lang' => 'en',
+                'type' => 'north', 'deskripsi' => 'Not selected for home.',
+                'show_on_home' => false, 'is_home_featured' => false,
+            ],
+        ]);
+        DB::table('destination_fotos')->insert([
+            ['code' => 'DST1', 'foto' => 'main.webp;'],
+            ['code' => 'DST2', 'foto' => 'ubud.webp;'],
+            ['code' => 'DST3', 'foto' => 'hidden.webp;'],
+        ]);
+
+        $this->get(route('home', ['locale' => 'en']))
+            ->assertOk()->assertSee('Main Beach')->assertSee('Ubud Escape')
+            ->assertDontSee('Hidden Place')
+            ->assertSee(route('destinations.detail', ['slug' => 'main-beach']))
+            ->assertSee(route('destinations.detail', ['slug' => 'ubud-escape']));
     }
 
     public function test_signed_link_is_required_and_must_match_the_reservation(): void

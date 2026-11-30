@@ -6,7 +6,6 @@ use Illuminate\Http\Request;
 use App\Models\Booking;
 use App\Models\Facility;
 use App\Models\Transport;
-use App\Models\Destination;
 use App\Models\TourPackage;
 use App\Models\Package;
 use App\Models\Artikel;
@@ -24,6 +23,7 @@ use Illuminate\Validation\ValidationException;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class bookingController extends Controller
 {
@@ -55,6 +55,25 @@ class bookingController extends Controller
         };
 
         $productQuery = DB::table('products')->where('lang', $defaultLocale);
+
+        $tagIndex = [];
+        $tagMap = [];
+        foreach (DB::table('products')->where('lang', $defaultLocale)->get(['id', 'meta_keyword']) as $row) {
+            foreach (preg_split('/[,;]+/', (string) $row->meta_keyword, -1, PREG_SPLIT_NO_EMPTY) as $rawTag) {
+                $label = trim($rawTag);
+                if ($label === '') {
+                    continue;
+                }
+                $key = mb_strtolower($label);
+                $tagIndex[$key] ??= $label;
+                $tagMap[$key][] = $row->id;
+            }
+        }
+        $availableTags = collect($tagIndex)->sort()->values()->all();
+        $activeTag = trim((string) $request->query('tag', ''));
+        if ($activeTag !== '') {
+            $productQuery->whereIn('id', $tagMap[mb_strtolower($activeTag)] ?? [0]);
+        }
         $tourQuery = TourPackage::join('tour_fotos', 'tour_fotos.code', 'tour_packages.code')
             ->where('tour_packages.lang', $defaultLocale)
             ->select('tour_packages.*', 'tour_fotos.foto');
@@ -97,6 +116,8 @@ class bookingController extends Controller
             'product' => $products,
             'searchTerm' => $searchTerm,
             'ratings' => $ratings,
+            'availableTags' => $availableTags,
+            'activeTag' => $activeTag,
         ]);
     }
     public function mix(Request $request){
@@ -135,11 +156,21 @@ class bookingController extends Controller
         $date = Carbon::now()->format('Y-m-d');
         $fasilitas = Facility::all();
         $transport = Transport::where('transports.lang', $defaultLocale)->get();
-        $detinasi = Destination::where('destinations.lang', $defaultLocale)
-                        ->join('destination_fotos', 'destination_fotos.code', 'destinations.code')
-                        ->select('destinations.*', 'destination_fotos.foto')
-                        ->take(3)
-                        ->get();
+        $featuredDestination = DB::table('destinations')
+            ->leftJoin('destination_fotos', 'destination_fotos.code', 'destinations.code')
+            ->where('destinations.lang', $defaultLocale)
+            ->where('destinations.is_home_featured', true)
+            ->select('destinations.*', 'destination_fotos.foto')
+            ->first();
+        $detinasi = DB::table('destinations')
+            ->leftJoin('destination_fotos', 'destination_fotos.code', 'destinations.code')
+            ->where('destinations.lang', $defaultLocale)
+            ->where('destinations.show_on_home', true)
+            ->where('destinations.is_home_featured', false)
+            ->orderBy('destinations.name')
+            ->select('destinations.*', 'destination_fotos.foto')
+            ->limit(4)
+            ->get();
         $tur = TourPackage::join('tour_fotos', 'tour_fotos.code', 'tour_packages.code')
                         ->where('tour_packages.lang', $defaultLocale)
                         ->select('tour_packages.*', 'tour_fotos.foto')
@@ -148,7 +179,7 @@ class bookingController extends Controller
         $paket = Package::where('lang', $defaultLocale)->take(3)->get();
         $artikel = Artikel::where('lang', $defaultLocale)->get();
         $galeri = Gallery::where('lang', $defaultLocale)->take(3)->get();
-        $product = DB::table('products')->where('lang', $defaultLocale)->orderBy('id', 'desc')->take(4)->get();
+        $product = DB::table('products')->where('lang', $defaultLocale)->orderBy('id', 'desc')->take(6)->get();
         $activities = DB::table('activities')
                         ->leftJoin('activity_fotos', 'activity_fotos.code', 'activities.code')
                         ->where('activities.lang', $defaultLocale)
@@ -162,6 +193,7 @@ class bookingController extends Controller
         return view('pages.home',[
             'transport' => $transport,
             'destination' => $detinasi,
+            'featuredDestination' => $featuredDestination,
             'tour' => $tur,
             'paket' => $paket,
             'artikel' => $artikel,
@@ -189,7 +221,16 @@ class bookingController extends Controller
                         ->join('destination_fotos', 'destination_fotos.code', 'destinations.code')
                         ->select('destinations.*', 'destination_fotos.foto')
                         ->get();
-        return view('pages.destinations', compact('destination'));
+        $types = $destination->flatMap(fn ($row) => \App\Support\DestinationAreas::parse($row->type))->unique()->all();
+        $areas = DB::table('travel_area')->orderBy('id')->get()->map(function ($area) use ($types) {
+            $candidates = array_filter([Str::slug((string) $area->name), strtolower((string) ($area->code ?? ''))]);
+            $area->key = collect($candidates)->first(fn ($candidate) => in_array($candidate, $types, true)) ?? reset($candidates);
+
+            return $area;
+        })->filter(fn ($area) => $area->key)->values();
+        $areaNames = $areas->pluck('name', 'key');
+
+        return view('pages.destinations', compact('destination', 'areas', 'areaNames'));
     }
 
     public function destinationDetail($slug){
@@ -203,7 +244,21 @@ class bookingController extends Controller
             ->whereNotNull('slug')->where('slug', '!=', '')
             ->get(['lang', 'slug']);
                         // dd($destinationDetail);
-        return view('pages.destination-detail', compact('destinationDetail', 'destinationTranslations'));
+        $destinationCode = $destinationDetail[0]->code;
+        $productColumns = ['id', 'code', 'product_name', 'slug', 'price', 'discount_percent', 'product_foto', 'tour_duration', 'recommendation_badge'];
+        $relatedProducts = DB::table('products')->where('lang', app()->getLocale())
+            ->where('dst_type', 'like', '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $destinationCode).';%')
+            ->inRandomOrder()->limit(4)->get($productColumns);
+        if ($relatedProducts->count() < 4) {
+            $fillers = DB::table('products')->where('lang', app()->getLocale())
+                ->whereNotIn('id', $relatedProducts->pluck('id'))
+                ->inRandomOrder()->limit(4 - $relatedProducts->count())->get($productColumns);
+            $relatedProducts = $relatedProducts->concat($fillers);
+        }
+        $ratings = Review::ratingSummaries($relatedProducts->pluck('code'));
+        $areaNames = collect(\App\Support\DestinationAreas::options());
+
+        return view('pages.destination-detail', compact('destinationDetail', 'destinationTranslations', 'relatedProducts', 'ratings', 'areaNames'));
     }
 
     public function activity()
@@ -382,24 +437,14 @@ class bookingController extends Controller
     public function mixDetail(Request $request, $slug){
 
         $defaultLocale = app()->getLocale();
-        $tur = DB::table('tour_packages')->where('tour_packages.slug', $slug)
-                        ->join('tour_fotos', 'tour_fotos.code', 'tour_packages.code')
-                        ->select('tour_packages.*', 'tour_fotos.foto')
-                        ->get();
-        $destinasi = DB::table('destinations')->join('destination_fotos', 'destination_fotos.code', 'destinations.code')
-                        ->where('lang', $defaultLocale)
-                        ->select('destinations.*', 'destination_fotos.foto')
-                        ->get();
-        $activity = DB::table('activities')->where('lang', $defaultLocale)
-                        ->join('activity_fotos', 'activity_fotos.code', 'activities.code')
-                        ->select('activities.*', 'activity_fotos.foto')
-                        ->get();
-                        // dd($tur);
         $product = DB::table('products')->where('slug', $slug)
             ->when($request->routeIs('mix_packages.detail'), fn ($query) => $query->where('lang', app()->getLocale()))
             ->get();
         abort_if($product->isEmpty(), 404);
         $service = $product->first();
+        $mixTranslations = DB::table('products')->where('code', $service->code)
+            ->whereNotNull('slug')->where('slug', '!=', '')
+            ->get(['lang', 'slug'])->keyBy('lang');
         app()->setLocale($service->lang ?: app()->getLocale());
         $reviewReservation = $request->routeIs('product_reviews.form')
             ? $this->reviewReservation($request->query(), $service->code)
@@ -407,10 +452,8 @@ class bookingController extends Controller
         $reviews = Review::where('product_code', $service->code)
             ->where('status', 'active')->orderByDesc('created_at')->limit(5)->get();
         $response = response()->view('pages.mix-detail',[
-            'tourDetail' => $tur,
-            'destinasi' => $destinasi,
-            'activities' => $activity,
             'mixDetail' => $product,
+            'mixTranslations' => $mixTranslations,
             'itineraryItems' => ProductItinerary::resolve($service->itinerary),
             'reviews' => $reviews,
             'reviewReservation' => $reviewReservation,
@@ -472,9 +515,7 @@ class bookingController extends Controller
         $defaultLocale = app()->getLocale();
         // $hotel = Booking::where('bookings.lang', $defaultLocale)->get();
 
-        return view('pages.transfer',[
-            // 'hotelDetail' => $hotel,
-            ] );
+        return view('pages.transfer', ['transferAreas' => \App\Support\TransferAreas::priced()]);
 
     }
 

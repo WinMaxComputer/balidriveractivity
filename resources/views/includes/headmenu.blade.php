@@ -3,9 +3,16 @@
 
       <a href="{{ route('home') }}" class="logo d-flex align-items-center me-auto me-xl-0">
         <!-- Uncomment the line below if you also wish to use an image logo -->
-        <img src="{{ asset('assets/img/logo.webp') }}" alt="">
-        <h1 class="sitename">BALI SCENIC</h1>
+        <img src="{{ asset('assets/img/logo.webp') }}" alt="Bali Scenic" width="61" height="52" fetchpriority="high">
+        <span class="sitename">BALI SCENIC</span>
       </a>
+      
+      <a href="{{ route('transfer') }}" class="header-transfer-btn d-xl-none"><i class="bi bi-airplane-fill" aria-hidden="true"></i> Transfer</a>
+      
+      <div class="header-quick d-xl-none">
+        <a href="{!! route('currency', ['currency' => session('currency', 'USD') === 'IDR' ? 'USD' : 'IDR']) !!}" class="header-quick-btn" aria-label="Change currency"><i class="bi bi-currency-exchange" aria-hidden="true"></i> {{ session('currency', 'USD') }}</a>
+        <a href="{{ \App\Support\LocalizedRoutes::languageUrl(request(), app()->getLocale() === 'id' ? 'en' : 'id') }}" class="header-quick-btn" aria-label="Change language"><i class="bi bi-translate" aria-hidden="true"></i> {{ strtoupper(Lang::locale()) }}</a>
+      </div>
       
       <nav id="navmenu" class="navmenu">
         <ul>
@@ -13,16 +20,16 @@
           <li><a href="{{ route('travel_guides') }}">{{ __('Travel Guide & Tips') }}</a></li>
           <!-- <li><a href="/activities">{{ __('headmenu.tour_activity') }}</a></li>
           <li><a href="/destinations">{{ __('headmenu.destinations') }}</a></li> -->
-          <li><a href="{{ route('transfer') }}">BOOK AIRPORT TRANSFER</a></li>
+          <li class="d-none d-xl-block"><a href="{{ route('transfer') }}" class="nav-transfer-cta">Transfer</a></li>
           <li><a href="{{ route('tracking.form') }}">Track Booking</a></li>
-          <li class="dropdown">
+          <li class="dropdown d-none d-xl-block">
             <a href="#"><span>{{ session('currency', 'USD') }}</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
               <li><a href="{!! route('currency', ['currency'=>'USD']) !!}">USD</a></li>
               <li><a href="{!! route('currency', ['currency'=>'IDR']) !!}">IDR</a></li>
             </ul>
           </li>
-          <li class="dropdown">
+          <li class="dropdown d-none d-xl-block">
             <a href="#"><span>{{ strtoupper(Lang::locale()) }}</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
               <li><a href="{{ \App\Support\LocalizedRoutes::languageUrl(request(), 'en') }}">English</a></li>
@@ -87,14 +94,6 @@
                       <div class="destination-suggestion-group" data-suggestion-group>
                         <p class="destination-suggestion-category">Mix</p>
                         <div class="destination-suggestions-list" role="listbox" aria-label="Popular mix packages">
-                          @foreach (($product ?? collect())->take(5) as $item)
-                            <button type="button" role="option">{{ $item->product_name }}</button>
-                          @endforeach
-                        </div>
-                      </div>
-                      <div class="destination-suggestion-group" data-suggestion-group>
-                        <p class="destination-suggestion-category">Products</p>
-                        <div class="destination-suggestions-list" role="listbox" aria-label="Popular products">
                           @foreach (($product ?? collect())->take(5) as $item)
                             <button type="button" role="option">{{ $item->product_name }}</button>
                           @endforeach

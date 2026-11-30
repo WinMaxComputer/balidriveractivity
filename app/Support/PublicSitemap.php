@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Spatie\Sitemap\Sitemap;
 use Spatie\Sitemap\Tags\Url;
 
@@ -16,8 +17,8 @@ class PublicSitemap
         }
 
         $sitemap = Sitemap::create();
-        $static = ['home', 'about-us', 'transfer', 'events', 'tour_packages',
-            'mix_packages', 'destinations', 'activities', 'travel_guides'];
+        $static = ['home', 'about-us', 'transfer', 'tour_packages',
+            'destinations', 'activities', 'travel_guides'];
         foreach (LocalizedRoutes::LOCALES as $locale) {
             foreach ($static as $name) {
                 $sitemap->add(Url::create($base.route($name, ['locale' => $locale], false)));
@@ -25,6 +26,9 @@ class PublicSitemap
         }
 
         foreach (LocalizedRoutes::DETAILS as $name => $table) {
+            if (!Route::has($name)) {
+                continue;
+            }
             $query = DB::table($table)->whereIn($table.'.lang', LocalizedRoutes::LOCALES)
                 ->whereNotNull($table.'.slug')->where($table.'.slug', '!=', '');
             $photos = [

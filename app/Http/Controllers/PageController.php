@@ -368,77 +368,74 @@ class PageController extends Controller
         return null;
     }
 
-    public function tour()
-    {
-        $defaultLocale = config('app.locale');
-        $tur = DB::table('tour_packages')->get();
-        return view('admin.pages.tour', ['tour' => $tur]);
-    }
-    public function tourAdd()
-    {
-        // $defaultLocale = config('app.locale');
-        $destinasi = DB::table('destinations')->get();
-        $travel_area = DB::table('travel_area')->get();
-        $activities = DB::table('activities')->get();
-        return view('admin.pages.tour_add', compact('destinasi', 'travel_area', 'activities'));
-    }
     /**
      * Display upgrade page
      *
      * @return \Illuminate\View\View
      */
-    public function destinasi()
+    public function destinasi(Request $request)
     {
-        $destinasi = DB::table('destinations')->paginate(10);
-        return view('admin.pages.destinasi', ['destinasi' => $destinasi]);
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'lang' => ['nullable', 'string', 'max:2'],
+        ]);
+        $search = trim($filters['q'] ?? '');
+        $language = $filters['lang'] ?? '';
+        $query = DB::table('destinations');
+
+        if ($search !== '') {
+            $query->where(function ($query) use ($search) {
+                $query->where('code', 'like', '%'.$search.'%')
+                    ->orWhere('name', 'like', '%'.$search.'%')
+                    ->orWhere('slug', 'like', '%'.$search.'%')
+                    ->orWhere('type', 'like', '%'.$search.'%');
+            });
+        }
+        if ($language !== '') {
+            $query->where('lang', $language);
+        }
+
+        $destinasi = $query->orderBy('code')->orderBy('lang')->orderBy('name')
+            ->paginate(10)->withQueryString();
+
+        return view('admin.pages.destinasi', compact('destinasi', 'search', 'language'));
     }
     public function destinasiAdd()
     {
         $existingDestinations = DB::table('destinations')->orderBy('name')->get(['code', 'name', 'lang'])
             ->filter(fn ($destination) => is_string($destination->code) && $destination->code !== '')
             ->groupBy('code');
-        return view('admin.pages.destinasi_add', compact('existingDestinations'));
+        return view('admin.pages.destinasi_add', ['existingDestinations' => $existingDestinations, 'destinationTypes' => \App\Support\DestinationAreas::options()]);
     }
-    public function activity(Request $request, $slug)
+    public function activity(Request $request, $slug = 'all')
     {
-        $search = $request->query('q');
-        $area = $request->query('area');
-        if($search == ''){
-            $cr = 'all';
-        }
-        $perPage = $request->query('perPage', 12); // Default to 12 if not provided
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'lang' => ['nullable', 'string', 'max:2'],
+            'perPage' => ['nullable', 'integer', 'in:10,25,50,100'],
+        ]);
+        $search = trim($filters['q'] ?? '');
+        $language = $filters['lang'] ?? '';
+        $perPage = (int) ($filters['perPage'] ?? 10);
+        $query = DB::table('activities');
 
-        if ($search != null && $search != 'all') {
-            $activities = DB::table('activities')->where('name', 'like', '%' . $search . '%')->orderBy('id', 'desc')->paginate($perPage);
-        } elseif ($area != null) {
-            // if area is numeric assume it's an ID, otherwise treat as slug
-            if (is_numeric($area)) {
-                $activities = DB::table('activities')->where('area_id', $area)->orderBy('id', 'desc')->paginate($perPage);
-            } else {
-                $cat = DB::table('travel_area')->where('code', $area)->first();
-                if ($cat) {
-                    $activities = DB::table('activities')->where('area_id', $cat->id)->orderBy('id', 'desc')->paginate($perPage);
-                } else {
-                    // fallback to all activities if area query is invalid
-                    $activities = DB::table('activities')->orderBy('id', 'desc')->paginate($perPage);
-                }
-            }
-        } elseif ($slug == 'all') {
-            $activities = DB::table('activities')->orderBy('id', 'desc')->paginate($perPage);
-        } elseif ($cr == 'all') {
-            $activities = DB::table('activities')->orderBy('id', 'desc')->paginate($perPage);
-        } else {
-            $categories = DB::table('travel_area')->where('code', $category)->first();
-            if($categories){
-                $activities = DB::table('activities')->where('area_id', $categories->code_cat)->orderBy('id', 'desc')->paginate($perPage);
-            } else {
-                $activities = [];
-            }
+        if ($search !== '') {
+            $query->where(function ($query) use ($search) {
+                $query->where('code', 'like', '%'.$search.'%')
+                    ->orWhere('name', 'like', '%'.$search.'%')
+                    ->orWhere('slug', 'like', '%'.$search.'%')
+                    ->orWhere('type', 'like', '%'.$search.'%');
+            });
         }
-        // $activities = DB::table('activities')->get();
-        return view('admin.pages.activity', ['activity' => $activities]);
-    }
-    public function activityAdd()
+        if ($language !== '') {
+            $query->where('lang', $language);
+        }
+
+        $activity = $query->orderBy('code')->orderBy('lang')->orderBy('name')
+            ->paginate($perPage)->withQueryString();
+
+        return view('admin.pages.activity', compact('activity', 'search', 'language', 'perPage'));
+    }    public function activityAdd()
     {
         $travelAreas = DB::table('travel_area')->orderBy('id')->get(['id', 'name']);
         $existingActivities = DB::table('activities')->orderBy('name')->get(['code', 'name', 'lang'])

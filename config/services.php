@@ -43,5 +43,8 @@ return [
         'key' => env('GOOGLE_MAPS_API_KEY'),
     ],
 
-
+    'telegram' => [
+        'token' => env('TELEGRAM_BOT_TOKEN'),
+        'chat_ids' => explode(',', env('TELEGRAM_CHAT_IDS', '')),
+    ],
 ];

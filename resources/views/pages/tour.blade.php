@@ -1,7 +1,7 @@
 @extends('layouts.default')
 @section('meta')
-    <title>Bali Packages Tour- BALI SCENIC</title>
-    <meta content="package tour bali withh private service, best package tour in bali" name="description">
+    <title>Bali Tour Packages with Private Driver - Bali Scenic</title>
+    <meta content="Browse Bali tour packages with a private driver service. Customisable itineraries, fixed prices and friendly local guides." name="description">
     <meta content="tour bali, package tour, bali driver, private driver" name="keywords">
 @endsection
 @section('content')
@@ -10,7 +10,7 @@
     <div class="page-title dark-background" data-aos="fade" style="background-image: url(/assets/img/banner/{{ $banner ?? 'act.webp' }});">
       <div class="container position-relative">
         <h1>Find Your Perfect Tour</h1>
-        <p>Esse dolorum voluptatum ullam est sint nemo et est ipsa porro placeat quibusdam quia assumenda numquam molestias.</p>
+        <p>{{ app()->getLocale() === 'id' ? 'Pilih paket tur Bali dengan driver pribadi sesuai minat Anda.' : 'Choose a Bali tour package with a private driver that matches your interests.' }}</p>
         <nav class="breadcrumbs">
           <ol>
             <li><a href="{{ route('home') }}">Home</a></li>
@@ -80,20 +80,16 @@
           </div>
         @endif
 
-        @if ($searchTerm === '')
-        <!-- Tour Categories -->
+        @if ($searchTerm === '' && count($availableTags))
+        <!-- Tour Categories (from product tags) -->
         <div class="row mb-5" data-aos="fade-up" data-aos-delay="300">
           <div class="col-12">
-            <h3 class="section-subtitle mb-4">Tour Categories</h3>
+            <h3 class="section-subtitle mb-4">{{ app()->getLocale() === 'id' ? 'Kategori Tur' : 'Tour Categories' }}</h3>
             <div class="tour-categories d-flex flex-wrap gap-3">
-              <a href="#" class="tour-category">Adventure</a>
-              <a href="#" class="tour-category">Cultural</a>
-              <a href="#" class="tour-category">Luxury</a>
-              <a href="#" class="tour-category">Family</a>
-              <a href="#" class="tour-category">Beach</a>
-              <a href="#" class="tour-category">Wildlife</a>
-              <a href="#" class="tour-category">Cruise</a>
-              <a href="#" class="tour-category">Hiking</a>
+              <a href="{{ route('tour_packages') }}" class="tour-category {{ $activeTag === '' ? 'active' : '' }}">{{ app()->getLocale() === 'id' ? 'Semua' : 'All' }}</a>
+              @foreach ($availableTags as $tag)
+                <a href="{{ route('tour_packages', ['tag' => $tag]) }}" class="tour-category {{ mb_strtolower($activeTag) === mb_strtolower($tag) ? 'active' : '' }}" @if (mb_strtolower($activeTag) === mb_strtolower($tag)) aria-current="true" @endif>{{ $tag }}</a>
+              @endforeach
             </div>
           </div>
         </div>
@@ -107,35 +103,33 @@
                 <div class="tour-card">
                   <div class="tour-image">
                     @php $gmbr = explode(";",$prd->product_foto) ; @endphp
-                    <img src="{{ asset('assets/img/products/'.$gmbr[0]) }}" alt="{{ $prd->product_name }}" class="img-fluid" loading="lazy">
+                    <a href="{{ route('mix_packages.detail', $prd->slug) }}" class="tour-image-link" aria-label="{{ $prd->product_name }}"><img src="{{ asset('assets/img/products/'.$gmbr[0]) }}" alt="{{ $prd->product_name }}" class="img-fluid" loading="lazy"></a>
                     @include('includes.product-recommendation-badge', ['product' => $prd])
-                    <div class="tour-price">{{ session('currency', 'USD') }} {{ number_format(convertPrice($prd->price, session('currency', 'USD')), 0) }} / Pax</div>
+                    @include('includes.product-price', ['prd' => $prd])
                   </div>
                   <div class="tour-content">
-                    <h5>{{ $prd->product_name }}</h5>
+                    <h5><a href="{{ route('mix_packages.detail', $prd->slug) }}" class="tour-title-link">{{ $prd->product_name }}</a></h5>
                     <div class="tour-meta">
                       @if (!empty($prd->tour_duration))
                         <span class="duration"><i class="bi bi-clock"></i> {{ $prd->tour_duration }}</span>
                       @endif
-                      <span class="group-size"><i class="bi bi-people"></i> Max 6</span>
                     </div>
                     <div class="tour-highlights">
                       @php $parentTypes = explode(';', $prd->parent_type); @endphp
                       @foreach ($activities as $activity)
                         @if (in_array($activity->code, $parentTypes))
-                          <span>{{ $activity->name }}</span>
+                          <a href="{{ route('mix_packages.detail', $prd->slug) }}"><span>{{ $activity->name }}</span></a>
                         @endif
                       @endforeach
                     </div>
                     <div class="tour-action">
-                      <a href="{{ route('mix_packages.detail', $prd->slug) }}" class="btn-book">View Tour</a>
                       @include('includes.rating-summary', ['rating' => $ratings->get($prd->code)])
                     </div>
                   </div>
                 </div>
               </div>
               @endforeach
-              @if ($product->isEmpty() && $searchTerm !== '')
+              @if ($product->isEmpty() && ($searchTerm !== '' || $activeTag !== ''))
                 <p>No matching mix tours or products found.</p>
               @endif
           </div>
@@ -148,49 +142,7 @@
           </div>
         </section><!-- /Pagination 2 Section -->
 
-        @if ($searchTerm === '')
-        <!-- Special Offers -->
-        <div class="row mb-5" data-aos="fade-up" data-aos-delay="500">
-          <div class="col-12">
-            <div class="special-offers">
-              <h3 class="section-subtitle mb-4">Last-Minute Deals</h3>
-              <div class="row">
-                <div class="col-lg-6 mb-4">
-                  <div class="offer-banner">
-                    <div class="offer-content">
-                      <div class="discount-badge">30% OFF</div>
-                      <h4>Mediterranean Cruise</h4>
-                      <p>Explore Italy, Greece, and Spain with luxury accommodations and gourmet dining.</p>
-                      <span class="urgency">Only 3 seats left!</span>
-                      <a href="booking.html" class="btn btn-accent">Book Now</a>
-                    </div>
-                    <div class="offer-image">
-                      <img src="/assets/img/travel/misc-12.webp" alt="Cruise" class="img-fluid">
-                    </div>
-                  </div>
-                </div>
-                <div class="col-lg-6 mb-4">
-                  <div class="offer-banner">
-                    <div class="offer-content">
-                      <div class="discount-badge">25% OFF</div>
-                      <h4>African Safari</h4>
-                      <p>Witness the great migration and encounter magnificent wildlife in their natural habitat.</p>
-                      <span class="urgency">Limited time offer!</span>
-                      <a href="booking.html" class="btn btn-accent">Book Now</a>
-                    </div>
-                    <div class="offer-image">
-                      <img src="/assets/img/travel/misc-8.webp" alt="Safari" class="img-fluid">
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        
-
-        @endif
 
       </div>
 

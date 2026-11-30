@@ -220,24 +220,6 @@ class TourCheckoutTest extends TestCase
         $this->assertSame(0, DB::table('reservations')->count());
     }
 
-    public function test_admin_can_save_a_numeric_tour_price(): void
-    {
-        $user = new User();
-        $user->id = 1;
-        $user->role = 'admin';
-        $data = [
-            'id' => 1, 'code' => 'TOUR1', 'tour_name' => 'Tour', 'type' => 'Tour',
-            'slug' => 'tour', 'area_tour' => '1', 'itinerary' => 'Itinerary',
-            'price' => 'Contact us', 'price_usd' => '100', 'lang' => 'en',
-            'payment' => 'Payment', 'note' => 'Note', 'pickup' => 'Pickup',
-        ];
-        $this->actingAs($user)->post(route('tour.store'), $data)->assertRedirect(route('pages.tour'));
-        $this->assertDatabaseHas('tour_packages', ['id' => 1, 'price' => 'Contact us', 'price_usd' => 100]);
-        $this->post(route('tour.store'), array_merge($data, ['price_usd' => '1.999']))
-            ->assertSessionHasErrors('price_usd');
-        $this->assertDatabaseHas('tour_packages', ['id' => 1, 'price_usd' => 100]);
-    }
-
     public function test_usd_product_display_does_not_apply_an_exchange_rate(): void
     {
         session(['currency_rate' => 16000]);

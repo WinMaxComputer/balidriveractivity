@@ -1,7 +1,18 @@
 @extends('layouts.default')
 @section('meta')
-    <title>Bali Best Activity - Bali Driver Activity</title>
-    <meta content="bali destinations, visit bali interesting place" name="description">
+    @php
+        $mixSeoDescription = ($mixDetail[0]->meta_description ?? '') ?: \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode($mixDetail[0]->product_des ?? '')))), 160);
+    @endphp
+    <title>{{ ($mixDetail[0]->meta_title ?? '') ?: $mixDetail[0]->product_name.' | Bali Tour Packages - Bali Scenic' }}</title>
+    <meta name="description" content="{{ $mixSeoDescription }}">
+    <meta property="og:title" content="{{ ($mixDetail[0]->meta_title ?? '') ?: $mixDetail[0]->product_name.' | Bali Tour Packages - Bali Scenic' }}">
+    <meta property="og:description" content="{{ $mixSeoDescription }}">
+    <link rel="canonical" href="{{ route('mix_packages.detail', ['slug' => $mixDetail[0]->slug]) }}">
+    @foreach (['en', 'id'] as $language)
+      @if (isset($mixTranslations) && isset($mixTranslations[$language]))
+        <link rel="alternate" hreflang="{{ $language }}" href="{{ route('mix_packages.detail', ['locale' => $language, 'slug' => $mixTranslations[$language]->slug]) }}">
+      @endif
+    @endforeach
     <meta content="{{ $mixDetail[0]->meta_keyword ?: 'bali good tour, car rental bali, ubud tour, bali tour '.$mixDetail[0]->slug }}" name="keywords">
 
 @endsection
@@ -157,14 +168,26 @@
 
             @media (max-width: 768px) {
               .gallery-showcase {
-                grid-template-columns: 1fr 1fr;
+                grid-template-columns: repeat(4, 1fr);
                 grid-template-rows: auto;
+                gap: 8px;
+              }
+
+              .gallery-showcase-item {
+                border-radius: 12px;
+                aspect-ratio: 1 / 1;
+                box-shadow: 0 6px 14px rgba(17, 24, 39, 0.12);
               }
 
               .gallery-showcase-item.featured {
-                grid-column: span 2;
+                grid-column: 1 / -1;
                 grid-row: auto;
-                min-height: 260px;
+                aspect-ratio: 16 / 10;
+                border-radius: 16px;
+              }
+
+              .gallery-overlay {
+                font-size: 0.85rem;
               }
 
               .gallery-nav-btn {
@@ -274,6 +297,11 @@
 
       <div class="container">
 
+        <details class="toc" id="pageToc" data-toc-scope="#travel-tour-details" data-toc-exclude=".booking-sidebar, .tour-pricing" hidden open>
+          <summary>{{ app()->getLocale() === 'id' ? 'Daftar Isi' : 'Table of Contents' }}</summary>
+          <div class="toc-body"></div>
+        </details>
+
       
 
 
@@ -284,7 +312,6 @@
 
 
             <div class="col-lg-8">
-              <h2>Tour Overview</h2>
               @include('includes.rating-summary', ['rating' => $ratings->get($mixDetail[0]->code)])
               {!! $mixDetail[0]->product_des !!}
               <div class="tour-pricing" data-aos="fade-up" data-aos-delay="500">
@@ -327,38 +354,55 @@
                       <i class="bi bi-calendar2-check-fill booking-card-icon" aria-hidden="true"></i>
                     </div>
 
+                    @php
+                      $bookingIsId = app()->getLocale() === 'id';
+                      $bookingCurrency = session('currency', 'USD');
+                      $bookingPercent = max(0, min(100, (int) ($mixDetail[0]->discount_percent ?? 0)));
+                      $bookingOriginalPrice = convertPrice($mixDetail[0]->price, $bookingCurrency);
+                      $bookingUnitPrice = convertPrice(discountedPrice($mixDetail[0]->price, $bookingPercent), $bookingCurrency);
+                    @endphp
                     <div class="mobile-booking-price">
                       <span>Starting from</span>
-                      <strong>{{ session('currency', 'USD') }} {{ number_format(convertPrice($mixDetail[0]->price, session('currency', 'USD')), 0) }}</strong>
+                      <strong>@if ($bookingPercent > 0)<s class="price-old">{{ number_format($bookingOriginalPrice, 0) }}</s> @endif{{ $bookingCurrency }} {{ number_format($bookingUnitPrice, 0) }}</strong>
                     </div>
-
-                    <form class="booking-form-compact" id="mixBookingForm" method="GET" action="{{ route('checkout.show', ['type' => 'product', 'id' => $mixDetail[0]->id]) }}">
+                    <form class="booking-form-compact" id="mixBookingForm" method="GET" action="{{ route('checkout.show', ['type' => 'product', 'id' => $mixDetail[0]->id]) }}" data-unit-price="{{ $bookingUnitPrice }}" data-currency="{{ $bookingCurrency }}">
                       @if ($errors->any())
                         <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
                       @endif
                       <div class="form-group mb-3">
-                        <label class="form-label small" for="mix-travel-date">Travel Date</label>
+                        <label class="form-label small" for="mix-travel-date">{{ $bookingIsId ? 'Tanggal Perjalanan' : 'Travel Date' }}</label>
+
                         <div class="date-picker-field">
                           <i class="bi bi-calendar-heart-fill date-picker-icon" aria-hidden="true"></i>
-                          <input type="text" name="travel_date" id="mix-travel-date" class="form-control form-control-sm" data-datepicker placeholder="Choose a date" autocomplete="off" required>
+                          <input type="text" name="travel_date" id="mix-travel-date" class="form-control form-control-sm" data-datepicker placeholder="{{ $bookingIsId ? 'Pilih tanggal' : 'Choose a date' }}" autocomplete="off" required>
                         </div>
                       </div>
                       <div class="form-group mb-3">
-                        <label class="form-label small" for="mix-travelers">Travelers</label>
-                        <input type="number" id="mix-travelers" name="travelers" class="form-control form-control-sm" min="1" max="99999" value="1" required>
+                        <label class="form-label small" for="mix-travelers">{{ $bookingIsId ? 'Jumlah Peserta' : 'Travelers' }}</label>
+                        <div class="traveler-stepper">
+                          <button type="button" class="traveler-step" data-step="-1" aria-label="{{ $bookingIsId ? 'Kurangi peserta' : 'Decrease travelers' }}">&minus;</button>
+                          <input type="number" id="mix-travelers" name="travelers" class="form-control form-control-sm" min="1" max="99" value="1" inputmode="numeric" required>
+                          <button type="button" class="traveler-step" data-step="1" aria-label="{{ $bookingIsId ? 'Tambah peserta' : 'Increase travelers' }}">+</button>
+                        </div>
                       </div>
-                      <div class="price-display mb-3">
-                        <span>Starting from</span>
-                        <strong>{{ session('currency', 'USD') }} {{ number_format(convertPrice($mixDetail[0]->price, session('currency', 'USD')), 0) }}</strong>
+                      <div class="price-display price-breakdown mb-3">
+                        <div>
+                          <span>{{ $bookingIsId ? 'Harga per orang' : 'Price per person' }}</span>
+                          <b>@if ($bookingPercent > 0)<s class="price-old">{{ number_format($bookingOriginalPrice, 0) }}</s> <span class="discount-badge">-{{ $bookingPercent }}%</span> @endif{{ $bookingCurrency }} {{ number_format($bookingUnitPrice, 0) }}</b>
+                        </div>
+                        <div class="price-total">
+                          <span>{{ $bookingIsId ? 'Perkiraan total' : 'Estimated total' }}</span>
+                          <strong id="mix-total">{{ $bookingCurrency }} {{ number_format($bookingUnitPrice, 0) }}</strong>
+                        </div>
                       </div>
                       <button type="submit" class="btn booking-check-btn btn-sm w-100">
-                        <i class="bi bi-search me-1" aria-hidden="true"></i> Check Availability
+                        <i class="bi bi-search me-1" aria-hidden="true"></i> {{ $bookingIsId ? 'Cek Ketersediaan' : 'Check Availability' }}
                       </button>
                     </form>
 
                     <button type="button" class="booking-mobile-toggle" id="bookingMobileToggle" aria-controls="mixBookingForm" aria-expanded="false">
                       <i class="bi bi-calendar-check me-2" aria-hidden="true"></i>
-                      Check Availability
+                      Check Availability · From {{ $bookingCurrency }} {{ number_format($bookingUnitPrice, 0) }}
                     </button>
 
                     <a href="https://api.whatsapp.com/send?phone=62818688114&text=Hello%20Bali%20Driver%20Activity" class="booking-whatsapp-btn" target="_blank" rel="noopener">
@@ -369,10 +413,10 @@
                 </div>
                 <div class="booking-card-heading">
                   <div>
-                    <span class="booking-eyebrow">Plan your trip</span>
+                    <span class="booking-eyebrow">Explore</span>
                     <h4>Things to do in Bali</h4>
                   </div>
-                  <i class="bi bi-calendar2-check-fill booking-card-icon" aria-hidden="true"></i>
+                  <i class="bi bi-compass-fill booking-card-icon" aria-hidden="true"></i>
                 </div>
                 <!-- <h3 class="tour-keyword-title">Things to do in Bali</h3> -->
                 <div class="tour-keyword-tags" aria-label="Things to do in Bali">
@@ -504,6 +548,41 @@
           });
         </script>
 
+        <style>
+          .traveler-stepper{display:flex;align-items:stretch;gap:6px}
+          .traveler-stepper input{text-align:center;flex:1;min-width:0;-moz-appearance:textfield}
+          .traveler-stepper input::-webkit-outer-spin-button,.traveler-stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+          .traveler-step{width:38px;border:1px solid #e5d9cf;background:#fff;border-radius:8px;font-size:18px;line-height:1;color:#e8742a;cursor:pointer}
+          .traveler-step:hover{background:#fff3ea}
+          .price-breakdown{display:block}
+          .price-breakdown>div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+          .price-breakdown .price-total{margin-top:6px;padding-top:6px;border-top:1px dashed #f0d9c6}
+          .price-breakdown b{font-size:13px;font-weight:600;color:#555}
+        </style>
+        <script>
+          document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('mixBookingForm');
+            if (!form) return;
+            const input = document.getElementById('mix-travelers');
+            const total = document.getElementById('mix-total');
+            const unit = parseFloat(form.dataset.unitPrice) || 0;
+            const render = () => {
+              let n = parseInt(input.value, 10);
+              if (isNaN(n) || n < 1) n = 1;
+              if (n > 99) n = 99;
+              total.textContent = form.dataset.currency + ' ' + Math.round(unit * n).toLocaleString('en-US');
+            };
+            form.querySelectorAll('.traveler-step').forEach(function (b) {
+              b.addEventListener('click', function () {
+                const n = Math.min(99, Math.max(1, (parseInt(input.value, 10) || 1) + parseInt(b.dataset.step, 10)));
+                input.value = n;
+                render();
+              });
+            });
+            input.addEventListener('input', render);
+          });
+        </script>
+
         <script>
           
           document.addEventListener('DOMContentLoaded', function () {
@@ -549,6 +628,7 @@
       </div>
 
     </section><!-- /Travel Tour Details Section --><!-- Page Title -->
+    <script src="{{ asset('assets/js/toc.js') }}?v={{ filemtime(public_path('assets/js/toc.js')) }}"></script>
 
     @include('includes.service-reviews')
 

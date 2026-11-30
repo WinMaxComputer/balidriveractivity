@@ -3,8 +3,9 @@
 
 <head>
 @include('includes.head')
-@yield('meta')
-<meta name="csrf-token" content="{{ csrf_token() }}">
+@php $metaHtml = $__env->yieldContent('meta'); @endphp
+{!! $metaHtml !!}
+@include('includes.seo-fallback', ['metaHtml' => $metaHtml])
 @yield('media')
 </head>
 

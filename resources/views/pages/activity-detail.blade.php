@@ -184,14 +184,22 @@ $desk = explode("</p>", $des) ;
 
                         @media (max-width: 768px) {
                             .activity-gallery-showcase {
-                                grid-template-columns: 1fr 1fr;
+                                grid-template-columns: repeat(4, 1fr);
                                 grid-template-rows: auto;
+                                gap: 8px;
+                            }
+
+                            .activity-gallery-item {
+                                border-radius: 12px;
+                                aspect-ratio: 1 / 1;
                             }
 
                             .activity-gallery-item.featured {
-                                grid-column: span 2;
+                                grid-column: 1 / -1;
                                 grid-row: auto;
-                                min-height: 260px;
+                                aspect-ratio: 16 / 10;
+                                min-height: 0;
+                                border-radius: 16px;
                             }
 
                             .activity-gallery-nav-btn {
@@ -361,7 +369,7 @@ $desk = explode("</p>", $des) ;
                         <div class="member-img">
                             @php $gmbr = explode(";",$prod->product_foto) ; @endphp
                             @php $desa = explode("</p>", $prod->product_des) ; @endphp
-                            <img src="{{ asset('assets/img/products/'.$gmbr[0]) }}" class="img-fluid" alt="">
+                            <img src="{{ asset('assets/img/products/'.$gmbr[0]) }}" class="img-fluid" alt="" loading="lazy" decoding="async">
                             @include('includes.product-recommendation-badge', ['product' => $prod])
                             <div class="social">
                             </div>

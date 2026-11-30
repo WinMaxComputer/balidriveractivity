@@ -24,6 +24,8 @@ class DestinationFormTest extends TestCase
             $table->string('lang');
             $table->string('type');
             $table->text('deskripsi')->nullable();
+            $table->boolean('show_on_home')->default(false);
+            $table->boolean('is_home_featured')->default(false);
             $table->string('meta_title', 70)->nullable();
             $table->string('meta_keyword', 500)->nullable();
             $table->string('meta_description', 160)->nullable();
@@ -31,10 +33,30 @@ class DestinationFormTest extends TestCase
             $table->unique(['code', 'lang']);
             $table->unique(['slug', 'lang']);
         });
+        Schema::create('products', function (Blueprint $table) {
+            $table->id();
+            $table->string('code');
+            $table->string('product_name');
+            $table->string('slug');
+            $table->string('lang');
+            $table->decimal('price', 12, 2)->default(0);
+            $table->text('product_foto')->nullable();
+            $table->text('dst_type')->nullable();
+            $table->string('tour_duration')->nullable();
+            $table->string('recommendation_badge')->nullable();
+            $table->timestamps();
+        });
         Schema::create('destination_fotos', function (Blueprint $table) {
             $table->string('code')->unique();
             $table->text('foto');
             $table->timestamps();
+        });
+
+        Schema::create('review_ratings', function (Blueprint $table) {
+            $table->id();
+            $table->string('product_code');
+            $table->integer('star_rating');
+            $table->string('status');
         });
 
         $admin = new User();
@@ -46,7 +68,8 @@ class DestinationFormTest extends TestCase
     public function test_destination_form_supports_translation_codes_and_seo_metadata(): void
     {
         $this->get(route('pages.destinasi_add'))->assertOk()
-            ->assertSee('SEO settings')->assertSee('Generate a new code automatically');
+            ->assertSee('SEO settings')->assertSee('Generate a new code automatically')
+            ->assertSee('Home display');
 
         $this->post(route('destinasi.store'), [
             'name' => 'Bali Beach', 'slug' => '', 'lang' => 'en', 'type' => 'south',
@@ -61,6 +84,7 @@ class DestinationFormTest extends TestCase
         $this->assertStringStartsWith('DST-', $english->code);
         $this->assertDatabaseHas('destinations', [
             'code' => $english->code, 'meta_title' => 'Best Bali Beaches',
+            'meta_keyword' => 'Bali beach, Bali travel',
             'meta_description' => 'Discover beautiful beaches in Bali.',
         ]);
 
@@ -101,6 +125,31 @@ class DestinationFormTest extends TestCase
             ->assertSee('hreflang="id"')->assertSee('/id/destinations/pantai-bali');
     }
 
+    public function test_destination_detail_suggests_related_products_first_then_others(): void
+    {
+        DB::table('destinations')->insert([
+            'code' => 'DST1', 'name' => 'Bali Beach', 'slug' => 'bali-beach', 'lang' => 'en',
+            'type' => 'south;ubud', 'deskripsi' => '<p>Sunny beach.</p>', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('destination_fotos')->insert([
+            'code' => 'DST1', 'foto' => 'beach.webp;', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        foreach ([
+            ['P1', 'Beach Tour', 'DST1;'],
+            ['P2', 'Other Tour', 'DST2;'],
+        ] as [$code, $name, $destinations]) {
+            DB::table('products')->insert([
+                'code' => $code, 'product_name' => $name, 'slug' => strtolower($code), 'lang' => 'en',
+                'price' => 100, 'product_foto' => 'p.webp;', 'dst_type' => $destinations,
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+
+        $this->get(route('destinations.detail', ['locale' => 'en', 'slug' => 'bali-beach']))
+            ->assertOk()->assertSee('You Might Also Like')
+            ->assertSee('Beach Tour')->assertSee('Other Tour')->assertSee('South Bali');
+    }
+
     public function test_destination_rejects_duplicate_translation_language(): void
     {
         DB::table('destinations')->insert([
@@ -115,5 +164,54 @@ class DestinationFormTest extends TestCase
         ])->assertSessionHasErrors('code');
 
         $this->assertDatabaseCount('destinations', 1);
+    }
+
+    public function test_admin_can_choose_one_featured_and_multiple_additional_destinations_per_language(): void
+    {
+        $this->post(route('destinasi.store'), [
+            'name' => 'Pantai Selatan', 'slug' => 'pantai-selatan', 'lang' => 'id',
+            'type' => 'south', 'home_display' => 'featured',
+        ])->assertRedirect(route('pages.destinasi'))->assertSessionHasNoErrors();
+        $first = DB::table('destinations')->where('slug', 'pantai-selatan')->first();
+
+        $this->post(route('destinasi.store'), [
+            'name' => 'Ubud', 'slug' => 'ubud', 'lang' => 'id',
+            'type' => 'ubud', 'home_display' => 'featured',
+        ])->assertRedirect(route('pages.destinasi'))->assertSessionHasNoErrors();
+        $second = DB::table('destinations')->where('slug', 'ubud')->first();
+
+        $this->post(route('destinasi.store'), [
+            'name' => 'Kintamani', 'slug' => 'kintamani', 'lang' => 'id',
+            'type' => 'kintamani', 'home_display' => 'additional',
+        ])->assertRedirect(route('pages.destinasi'))->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('destinations', [
+            'id' => $first->id, 'show_on_home' => true, 'is_home_featured' => false,
+        ]);
+        $this->assertDatabaseHas('destinations', [
+            'id' => $second->id, 'show_on_home' => true, 'is_home_featured' => true,
+        ]);
+        $this->assertDatabaseHas('destinations', [
+            'slug' => 'kintamani', 'show_on_home' => true, 'is_home_featured' => false,
+        ]);
+        $this->assertDatabaseCount('destinations', 3);
+    }
+
+    public function test_admin_destination_table_searches_and_filters_by_language(): void
+    {
+        foreach ([
+            ['code' => 'DST1', 'name' => 'Bali Beach', 'slug' => 'bali-beach', 'lang' => 'en'],
+            ['code' => 'DST1', 'name' => 'Pantai Bali', 'slug' => 'pantai-bali', 'lang' => 'id'],
+        ] as $destination) {
+            DB::table('destinations')->insert($destination + [
+                'type' => 'south', 'deskripsi' => 'Beach destination',
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+
+        $this->get(route('pages.destinasi', ['q' => 'Pantai', 'lang' => 'id']))
+            ->assertOk()->assertSee('Pantai Bali')->assertDontSee('Bali Beach')
+            ->assertSee('name="q"', false)->assertSee('value="Pantai"', false)
+            ->assertSee('name="lang"', false);
     }
 }

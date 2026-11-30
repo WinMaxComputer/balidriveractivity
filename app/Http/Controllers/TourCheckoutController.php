@@ -18,7 +18,7 @@ class TourCheckoutController extends Controller
             : DB::table('products')->where('id', $id)->first();
         abort_unless($service, 404);
 
-        $price = $type === 'tour' ? $service->price_usd : $service->price;
+        $price = $type === 'tour' ? $service->price_usd : discountedPrice($service->price, $service->discount_percent ?? 0);
         if ($price === null || !is_numeric($price) || $price <= 0 || strlen($service->code) > 50 || trim($service->code) === '') {
             throw ValidationException::withMessages([
                 'service' => 'This service is not currently available for online booking. Please contact us.',
@@ -109,6 +109,17 @@ class TourCheckoutController extends Controller
                     'room_no' => '',
                     'created_at' => now(),
                     'updated_at' => now(),
+                ]);
+                \App\Support\OrderNotifier::send('New Order '.$number.' - '.$data['name'], 'New tour order', [
+                    'Order number' => $number,
+                    'Product' => ($service->product_name ?? $service->name ?? '').' ('.$service->code.')',
+                    'Name' => $data['name'],
+                    'Email' => $data['email'],
+                    'Travel date' => $data['travel_date'],
+                    'Travelers' => $data['travelers'],
+                    'Unit price' => $service->price,
+                    'Total' => sprintf('%d.%02d', intdiv($cents, 100), $cents % 100),
+                    'Status' => 'PENDING / Unpaid',
                 ]);
                 break;
             } catch (UniqueConstraintViolationException $exception) {

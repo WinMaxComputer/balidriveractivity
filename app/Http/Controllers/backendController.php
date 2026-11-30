@@ -27,6 +27,7 @@ class backendController extends Controller
         $file = $request->file('file');
         $name = uniqid() . '_' . trim($file->getClientOriginalName());
         $file->move($path, $name);
+        \App\Support\ImageOptimizer::optimize(rtrim($path, '/\\').DIRECTORY_SEPARATOR.$name);
         return response()->json([
             'name'          => $name,
             'original_name' => $file->getClientOriginalName(),
@@ -129,114 +130,6 @@ class backendController extends Controller
         return view('admin.pages.room_add', compact('roomDetail', 'fasilitas'));
     }
 
-    public function storeMediaTour(Request $request)
-    {
-        $path = public_path('assets/img/tour/'); //storage_path('tmp/uploads');
-        if (!file_exists($path)) {
-            mkdir($path, 0777, true);
-        }
-        $file = $request->file('file');
-        $name = uniqid() . '_' . trim($file->getClientOriginalName());
-        $file->move($path, $name);
-        return response()->json([
-            'name'          => $name,
-            'original_name' => $file->getClientOriginalName(),
-        ]);
-    }
-    public function deleteMediaTour(Request $request)
-    {
-        $toDelete= $request->filetodelete ;
-        unlink(public_path('assets/img/tour/'.$toDelete));
-    }
-
-    public function storeTour(Request $request)
-    {
-        $request->validate([
-            'price_usd' => ['nullable', 'numeric', 'gt:0', 'max:99999999.99', 'regex:/^\d+(\.\d{1,2})?$/'],
-        ]);
-        try{
-            $exception = DB::transaction(function() use ($request){ 
-            
-                $data = $request->all();
-                $data['document'] = $data['document'] ?? [];
-                $data['parent_type'] = $data['parent_type'] ?? [];
-                $data['destination'] = $data['destination'] ?? [];
-                $data['activity'] = $data['activity'] ?? [];
-
-                $gmbr = "";
-                $foto = $data['document'];
-                foreach($foto as $ft){
-                    $gmbr = $gmbr.$ft.";" ;
-                }
-                $desti = implode(';', $data['destination']);
-                $acti = implode(';', $data['activity']);
-                $project = DB::table('tour_packages')->upsert([
-                    'id' => $data['id'],
-                    'code' => $data['code'],
-                    'type' => $data['type'],
-                    'tour_name' => $data['tour_name'],
-                    'slug' => $data['slug'],
-                    'area_tour' => $data['area_tour'],
-                    'itinerary' => $data['itinerary'],
-                    'price' => $data['price'],
-                    'price_usd' => $data['price_usd'] ?? null,
-                    'destination' => $desti.';',
-                    'activity' => $acti.';',
-                    'lang' => $data['lang'],
-                    'payment' => $data['payment'],
-                    'note' => $data['note'],
-                    'pickup' => $data['pickup'],
-                    'created_at' => \Carbon\Carbon::now()->toDateTimeString(),
-                    'updated_at' => \Carbon\Carbon::now()->toDateTimeString()
-                ], 'id');
-                DB::table('tour_fotos')->upsert([
-                    'code' => $data['code'],
-                    'foto' => $gmbr,
-                    'created_at' => \Carbon\Carbon::now()->toDateTimeString(),
-                    'updated_at' => \Carbon\Carbon::now()->toDateTimeString()
-                ], 'code');
-
-                DB::commit();
-            });
-            if(is_null($exception)) {
-                // return response()->json([
-                //     'success' => true,
-                //     'message' => 'Post Berhasil Diupdate!',
-                // ], 200);
-                return redirect()->route('pages.tour');
-            } else {
-                DB::rollback();
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Post Gagal Diupdate!',
-                ], 500);
-                // return redirect()->route('pages.room_add');
-            }
-        } catch (\Exception $e) {
-            DB::rollback();
-            // something went wrong
-            return response()->json([
-             'success' => false,
-             'message' => 'exception'.$e,
-         ], 400);
-            // return redirect()->route('pages.room_add');
-        }
-
-        // return redirect()->route('pages.rooms');
-    }
-
-    public function editTour($room_code){
-        $tourDetail = DB::table('tour_packages')->where('tour_packages.id', $room_code)
-                    ->join('tour_fotos', 'tour_fotos.code', 'tour_packages.code')
-                    ->select('tour_packages.*', 'tour_fotos.foto')
-                    ->first();
-        // return redirect()->route('pages.room_add');
-        $destinasi = DB::table('destinations')->get();
-        $activities = DB::table('activities')->get();
-        return view('admin.pages.tour_add', compact('tourDetail', 'destinasi', 'activities'));
-
-    }
-
     public function storeMediaDestinasi(Request $request)
     {
         $file = $request->validate([
@@ -248,6 +141,7 @@ class backendController extends Controller
         }
         $name = Str::uuid().'.'.$file->extension();
         $file->move($path, $name);
+        \App\Support\ImageOptimizer::optimize(rtrim($path, '/\\').DIRECTORY_SEPARATOR.$name);
         return response()->json([
             'name'          => $name,
             'original_name' => $file->getClientOriginalName(),
@@ -284,7 +178,10 @@ class backendController extends Controller
             $request->merge(['slug' => Str::slug($slug)]);
         }
 
-        $types = ['ubud', 'south', 'north', 'east', 'kintamani', 'west'];
+        $types = array_keys(\App\Support\DestinationAreas::options());
+        if (is_string($request->input('type'))) {
+            $request->merge(['type' => \App\Support\DestinationAreas::parse($request->input('type'))]);
+        }
         $languages = array_filter([...LocalizedRoutes::LOCALES, $previous->lang ?? null], fn ($value) => is_string($value) && $value !== '');
         $data = $request->validate([
             'code' => [$id ? 'required' : 'nullable', 'string', 'max:100', ...(!$id ? [Rule::exists('destinations', 'code')] : [])],
@@ -294,11 +191,13 @@ class backendController extends Controller
                 Rule::unique('destinations', 'slug')->where('lang', $request->input('lang'))->ignore($id),
             ],
             'lang' => ['required', 'string', Rule::in($languages)],
-            'type' => ['required', 'string', Rule::in(array_filter([...$types, $previous->type ?? null]))],
+            'type' => ['required', 'array', 'min:1'],
+            'type.*' => ['required', 'string', 'distinct', Rule::in(array_filter([...$types, ...\App\Support\DestinationAreas::parse($previous->type ?? null)]))],
             'deskripsi' => ['nullable', 'string'],
             'meta_title' => ['nullable', 'string', 'max:70'],
             'meta_keyword' => ['nullable', 'string', 'max:500'],
             'meta_description' => ['nullable', 'string', 'max:160'],
+            'home_display' => ['nullable', Rule::in(['none', 'additional', 'featured'])],
             'document' => ['nullable', 'array'],
             'document.*' => ['required', 'string', 'max:255', 'distinct'],
         ]);
@@ -350,16 +249,23 @@ class backendController extends Controller
             'deskripsi' => $data['deskripsi'] ?? '',
             'name' => $data['name'],
             'slug' => $data['slug'],
-            'type' => $data['type'],
+            'type' => implode(';', $data['type']),
             'lang' => $data['lang'],
             'meta_title' => $data['meta_title'] ?? '',
             'meta_keyword' => $data['meta_keyword'] ?? '',
             'meta_description' => $data['meta_description'] ?? '',
+            'show_on_home' => ($data['home_display'] ?? 'none') !== 'none',
+            'is_home_featured' => ($data['home_display'] ?? 'none') === 'featured',
             'updated_at' => $now,
         ];
 
         try {
             DB::transaction(function () use ($id, $attributes, $now, $code, $photos, $shouldUpdateGallery) {
+                if ($attributes['is_home_featured']) {
+                    DB::table('destinations')->where('lang', $attributes['lang'])
+                        ->when($id, fn ($query) => $query->where('id', '!=', $id))
+                        ->update(['is_home_featured' => false]);
+                }
                 if ($id) {
                     DB::table('destinations')->where('id', $id)->update($attributes);
                 } else {
@@ -405,7 +311,7 @@ class backendController extends Controller
         }else{
             $data = 'edit';
         }
-        return view('admin.pages.destinasi_add', compact('destinasiDetail', 'existingDestinations') + ['type' => $data]);
+        return view('admin.pages.destinasi_add', compact('destinasiDetail', 'existingDestinations') + ['type' => $data, 'destinationTypes' => \App\Support\DestinationAreas::options()]);
 
     }
 
@@ -431,6 +337,7 @@ class backendController extends Controller
         $file = $request->file('file');
         $name = uniqid() . '_' . trim($file->getClientOriginalName());
         $file->move($path, $name);
+        \App\Support\ImageOptimizer::optimize(rtrim($path, '/\\').DIRECTORY_SEPARATOR.$name);
         return response()->json([
             'name'          => $name,
             'original_name' => $file->getClientOriginalName(),
@@ -557,6 +464,7 @@ class backendController extends Controller
         $file = $request->file('file');
         $name = uniqid() . '_' . trim($file->getClientOriginalName());
         $file->move($path, $name);
+        \App\Support\ImageOptimizer::optimize(rtrim($path, '/\\').DIRECTORY_SEPARATOR.$name);
         return response()->json([
             'name'          => $name,
             'original_name' => $file->getClientOriginalName(),
@@ -582,6 +490,7 @@ class backendController extends Controller
             'product_name' => ['required', 'string', 'max:255'],
             'lang' => ['required', 'string', Rule::in($languages)],
             'price' => ['required', 'integer', 'min:0', 'max:2147483647'],
+            'discount_percent' => ['nullable', 'integer', 'min:0', 'max:90'],
             'product_des' => ['nullable', 'string'],
             'product_included' => ['nullable', 'string'],
             'product_excluded' => ['nullable', 'string'],
@@ -590,6 +499,7 @@ class backendController extends Controller
             'meta_keyword' => ['nullable', 'array', 'max:6'],
             'meta_keyword.*' => ['string', 'max:40'],
             'meta_description' => ['nullable', 'string'],
+            'meta_title' => ['nullable', 'string', 'max:70'],
             'document' => ['nullable', 'array'],
             'document.*' => ['string'],
             'parent_type' => ['nullable', 'array'],
@@ -681,10 +591,12 @@ class backendController extends Controller
             'lang' => $data['lang'],
             'meta_keyword' => implode(', ', array_unique(array_map('trim', $data['meta_keyword'] ?? []))),
             'meta_description' => $data['meta_description'] ?? '',
+            'meta_title' => $data['meta_title'] ?? null,
             'tour_duration' => $data['tour_duration'] ?? '',
             'recommendation_badge' => $data['recommendation_badge'] ?? '',
             'product_foto' => implode('', array_map(fn ($file) => $file.';', $data['document'] ?? [])),
             'price' => $data['price'],
+            'discount_percent' => $data['discount_percent'] ?? 0,
             'updated_at' => now(),
         ];
 

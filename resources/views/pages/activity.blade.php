@@ -1,7 +1,7 @@
 @extends('layouts.default')
 @section('meta')
-    <title>Bali Best Activity - Bali Driver Activity</title>
-    <meta content="bali destinations, visit bali interesting place" name="description">
+    <title>Best Bali Activities & Tours - Bali Scenic</title>
+    <meta content="Explore the best activities in Bali, from adventure to culture, and book them with a private driver." name="description">
     <meta content="bali good tour, car rental bali, ubud tour, bali tour" name="keywords">
 @endsection
 @section('content')
