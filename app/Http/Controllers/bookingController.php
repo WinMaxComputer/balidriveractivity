@@ -245,7 +245,7 @@ class bookingController extends Controller
             ->get(['lang', 'slug']);
                         // dd($destinationDetail);
         $destinationCode = $destinationDetail[0]->code;
-        $productColumns = ['id', 'code', 'product_name', 'slug', 'price', 'discount_percent', 'product_foto', 'tour_duration', 'recommendation_badge'];
+        $productColumns = ['id', 'code', 'product_name', 'slug', 'price', 'discount_percent', 'discount_percent_2_3', 'discount_percent_4_plus', 'product_foto', 'tour_duration', 'recommendation_badge'];
         $relatedProducts = DB::table('products')->where('lang', app()->getLocale())
             ->where('dst_type', 'like', '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $destinationCode).';%')
             ->inRandomOrder()->limit(4)->get($productColumns);

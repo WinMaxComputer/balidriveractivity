@@ -360,12 +360,16 @@
                       $bookingPercent = max(0, min(100, (int) ($mixDetail[0]->discount_percent ?? 0)));
                       $bookingOriginalPrice = convertPrice($mixDetail[0]->price, $bookingCurrency);
                       $bookingUnitPrice = convertPrice(discountedPrice($mixDetail[0]->price, $bookingPercent), $bookingCurrency);
+                      $bookingPercent2 = max(0, min(100, (int) ($mixDetail[0]->discount_percent_2_3 ?? 0)));
+                      $bookingPercent4 = max(0, min(100, (int) ($mixDetail[0]->discount_percent_4_plus ?? 0)));
+                      $bookingUnitPrice2 = convertPrice(discountedPrice($mixDetail[0]->price, $bookingPercent2), $bookingCurrency);
+                      $bookingUnitPrice4 = convertPrice(discountedPrice($mixDetail[0]->price, $bookingPercent4), $bookingCurrency);
                     @endphp
                     <div class="mobile-booking-price">
                       <span>Starting from</span>
-                      <strong>@if ($bookingPercent > 0)<s class="price-old">{{ number_format($bookingOriginalPrice, 0) }}</s> @endif{{ $bookingCurrency }} {{ number_format($bookingUnitPrice, 0) }}</strong>
+                      <strong id="mix-mobile-price">@if ($bookingPercent > 0)<s class="price-old">{{ number_format($bookingOriginalPrice, 0) }}</s> @endif{{ $bookingCurrency }} {{ number_format($bookingUnitPrice, 0) }}</strong>
                     </div>
-                    <form class="booking-form-compact" id="mixBookingForm" method="GET" action="{{ route('checkout.show', ['type' => 'product', 'id' => $mixDetail[0]->id]) }}" data-unit-price="{{ $bookingUnitPrice }}" data-currency="{{ $bookingCurrency }}">
+                    <form class="booking-form-compact" id="mixBookingForm" method="GET" action="{{ route('checkout.show', ['type' => 'product', 'id' => $mixDetail[0]->id]) }}">
                       @if ($errors->any())
                         <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
                       @endif
@@ -388,7 +392,7 @@
                       <div class="price-display price-breakdown mb-3">
                         <div>
                           <span>{{ $bookingIsId ? 'Harga per orang' : 'Price per person' }}</span>
-                          <b>@if ($bookingPercent > 0)<s class="price-old">{{ number_format($bookingOriginalPrice, 0) }}</s> <span class="discount-badge">-{{ $bookingPercent }}%</span> @endif{{ $bookingCurrency }} {{ number_format($bookingUnitPrice, 0) }}</b>
+                          <b id="mix-unit-price">@if ($bookingPercent > 0)<s class="price-old">{{ number_format($bookingOriginalPrice, 0) }}</s> <span class="discount-badge">-{{ $bookingPercent }}%</span> @endif{{ $bookingCurrency }} {{ number_format($bookingUnitPrice, 0) }}</b>
                         </div>
                         <div class="price-total">
                           <span>{{ $bookingIsId ? 'Perkiraan total' : 'Estimated total' }}</span>
@@ -402,7 +406,7 @@
 
                     <button type="button" class="booking-mobile-toggle" id="bookingMobileToggle" aria-controls="mixBookingForm" aria-expanded="false">
                       <i class="bi bi-calendar-check me-2" aria-hidden="true"></i>
-                      Check Availability · From {{ $bookingCurrency }} {{ number_format($bookingUnitPrice, 0) }}
+                      Check Availability · From <span id="mix-mobile-cta-price">{{ $bookingCurrency }} {{ number_format($bookingUnitPrice, 0) }}</span>
                     </button>
 
                     <a href="https://api.whatsapp.com/send?phone=62818688114&text=Hello%20Bali%20Driver%20Activity" class="booking-whatsapp-btn" target="_blank" rel="noopener">
@@ -565,12 +569,31 @@
             if (!form) return;
             const input = document.getElementById('mix-travelers');
             const total = document.getElementById('mix-total');
-            const unit = parseFloat(form.dataset.unitPrice) || 0;
+            const unitPrice = document.getElementById('mix-unit-price');
+            const mobilePrice = document.getElementById('mix-mobile-price');
+            const mobileCtaPrice = document.getElementById('mix-mobile-cta-price');
+            const currency = @json($bookingCurrency);
+            const originalPrice = @json($bookingOriginalPrice);
+            const prices = {
+              1: { price: @json($bookingUnitPrice), discount: @json($bookingPercent) },
+              2: { price: @json($bookingUnitPrice2), discount: @json($bookingPercent2) },
+              4: { price: @json($bookingUnitPrice4), discount: @json($bookingPercent4) }
+            };
             const render = () => {
               let n = parseInt(input.value, 10);
               if (isNaN(n) || n < 1) n = 1;
               if (n > 99) n = 99;
-              total.textContent = form.dataset.currency + ' ' + Math.round(unit * n).toLocaleString('en-US');
+              const tier = n >= 4 ? 4 : n >= 2 ? 2 : 1;
+              const unit = Number(prices[tier].price) || 0;
+              const discount = Number(prices[tier].discount) || 0;
+              unitPrice.innerHTML = (discount > 0
+                ? '<s class="price-old">' + Math.round(originalPrice).toLocaleString('en-US') + '</s> <span class="discount-badge">-' + discount + '%</span> '
+                : '') + currency + ' ' + Math.round(unit).toLocaleString('en-US');
+              mobilePrice.innerHTML = (discount > 0
+                ? '<s class="price-old">' + Math.round(originalPrice).toLocaleString('en-US') + '</s> '
+                : '') + currency + ' ' + Math.round(unit).toLocaleString('en-US');
+              mobileCtaPrice.textContent = currency + ' ' + Math.round(unit).toLocaleString('en-US');
+              total.textContent = currency + ' ' + Math.round(unit * n).toLocaleString('en-US');
             };
             form.querySelectorAll('.traveler-step').forEach(function (b) {
               b.addEventListener('click', function () {
@@ -580,6 +603,8 @@
               });
             });
             input.addEventListener('input', render);
+            input.addEventListener('change', render);
+            render();
           });
         </script>
 

@@ -45,6 +45,13 @@ return [
 
     'telegram' => [
         'token' => env('TELEGRAM_BOT_TOKEN'),
-        'chat_ids' => explode(',', env('TELEGRAM_CHAT_IDS', '')),
+        'chat_ids' => array_values(array_filter(array_map('trim', explode(',', env('TELEGRAM_CHAT_IDS', ''))))),
+    ],
+
+    'order_notifications' => [
+        'emails' => array_values(array_filter(array_map('trim', explode(',', env(
+            'ORDER_NOTIFICATION_EMAILS',
+            'info@baliscenic.com,rian.adjust@gmail.com'
+        ))))),
     ],
 ];

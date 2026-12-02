@@ -8,8 +8,6 @@ use Illuminate\Support\Facades\Http;
 
 class OrderNotifier
 {
-    public const RECIPIENTS = ['info@baliscenic.com', 'rian.adjust@gmail.com'];
-
     public static function send(string $subject, string $title, array $details): void
     {
         $lines = [$title, str_repeat('-', 40)];
@@ -18,12 +16,15 @@ class OrderNotifier
         }
         $body = implode("\n", $lines)."\n";
 
-        try {
-            Mail::raw($body, function ($message) use ($subject) {
-                $message->to(self::RECIPIENTS)->subject($subject);
-            });
-        } catch (\Throwable $e) {
-            Log::error('Order notification failed: '.$e->getMessage());
+        $recipients = config('services.order_notifications.emails', []);
+        if ($recipients !== []) {
+            try {
+                Mail::raw($body, function ($message) use ($subject, $recipients) {
+                    $message->to($recipients)->subject($subject);
+                });
+            } catch (\Throwable $e) {
+                Log::error('Order notification failed: '.$e->getMessage());
+            }
         }
 
         $token = config('services.telegram.token');

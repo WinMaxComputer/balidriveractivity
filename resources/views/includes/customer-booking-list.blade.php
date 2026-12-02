@@ -8,8 +8,13 @@
         <dl class="row mb-0">
           @foreach ([
             'Booking number' => $booking->no_reservasi,
+            'Guest name' => $booking->guest_name,
+            'Phone / WhatsApp' => $booking->guest_phone ?? '-',
+            'Nationality' => $booking->nationality ?? '-',
             'Travel date' => $booking->cek_in,
             'Travelers' => $booking->adult,
+            'Pickup location' => $booking->pickup_location ?? '-',
+            'Special requests' => $booking->customer_notes ?? '-',
             'Booking status' => $booking->book_status,
             'Payment status' => $booking->status,
             'Total' => ($booking->checkout_token ?? null) ? 'USD '.$booking->total : $booking->total,

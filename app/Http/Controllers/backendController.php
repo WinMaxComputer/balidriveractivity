@@ -491,6 +491,8 @@ class backendController extends Controller
             'lang' => ['required', 'string', Rule::in($languages)],
             'price' => ['required', 'integer', 'min:0', 'max:2147483647'],
             'discount_percent' => ['nullable', 'integer', 'min:0', 'max:90'],
+            'discount_percent_2_3' => ['nullable', 'integer', 'min:0', 'max:90'],
+            'discount_percent_4_plus' => ['nullable', 'integer', 'min:0', 'max:90'],
             'product_des' => ['nullable', 'string'],
             'product_included' => ['nullable', 'string'],
             'product_excluded' => ['nullable', 'string'],
@@ -597,6 +599,8 @@ class backendController extends Controller
             'product_foto' => implode('', array_map(fn ($file) => $file.';', $data['document'] ?? [])),
             'price' => $data['price'],
             'discount_percent' => $data['discount_percent'] ?? 0,
+            'discount_percent_2_3' => $data['discount_percent_2_3'] ?? 0,
+            'discount_percent_4_plus' => $data['discount_percent_4_plus'] ?? 0,
             'updated_at' => now(),
         ];
 

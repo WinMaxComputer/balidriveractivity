@@ -25,6 +25,9 @@ class TourCheckoutTest extends TestCase
             $table->string('code');
             $table->string('product_name');
             $table->integer('price');
+            $table->unsignedTinyInteger('discount_percent')->default(0);
+            $table->unsignedTinyInteger('discount_percent_2_3')->default(0);
+            $table->unsignedTinyInteger('discount_percent_4_plus')->default(0);
         });
         Schema::create('tour_packages', function (Blueprint $table) {
             $table->id();
@@ -58,8 +61,12 @@ class TourCheckoutTest extends TestCase
             $table->dateTime('tgl_reservasi');
             $table->string('guest_email', 100);
             $table->string('guest_name');
+            $table->string('guest_phone', 30)->nullable();
+            $table->string('nationality', 100)->nullable();
             $table->string('payment_type');
             $table->string('adult', 5);
+            $table->string('pickup_location')->nullable();
+            $table->text('customer_notes')->nullable();
             $table->decimal('total', 13, 2);
             $table->decimal('guest_paid', 10, 2);
             $table->dateTime('cek_in');
@@ -96,8 +103,12 @@ class TourCheckoutTest extends TestCase
             'token' => $matches[1],
             'name' => 'Test Guest',
             'email' => 'guest@example.test',
+            'phone' => '+62 812 3456 7890',
+            'nationality' => 'Indonesian',
             'travel_date' => now()->addDay()->toDateString(),
             'travelers' => 3,
+            'pickup_location' => 'Ubud Hotel',
+            'customer_notes' => 'Vegetarian meal',
             'unit_price' => $price,
         ];
     }
@@ -112,6 +123,8 @@ class TourCheckoutTest extends TestCase
         $this->assertDatabaseHas('reservations', [
             'no_reservasi' => $number, 'code_service' => 'MIX1', 'total' => 75,
             'adult' => '3', 'guest_paid' => 0, 'payment_type' => 'Unpaid',
+            'guest_phone' => '+62 812 3456 7890', 'nationality' => 'Indonesian',
+            'pickup_location' => 'Ubud Hotel', 'customer_notes' => 'Vegetarian meal',
             'status' => 'PENDING', 'book_status' => 'New', 'room_no' => '',
             'cek_in' => $data['travel_date'].' 00:00:00', 'cek_out' => $data['travel_date'].' 00:00:00',
         ]);
@@ -119,6 +132,39 @@ class TourCheckoutTest extends TestCase
             ->assertSee('id="navmenu"', false);
         $this->post($route, $data)->assertRedirect(route('checkout.confirmation'));
         $this->assertSame(1, DB::table('reservations')->count());
+    }
+
+    public function test_product_checkout_applies_discount_for_traveler_count(): void
+    {
+        DB::table('products')->where('id', 1)->update([
+            'discount_percent' => 5,
+            'discount_percent_2_3' => 10,
+            'discount_percent_4_plus' => 20,
+        ]);
+
+        foreach ([1 => '23.75', 2 => '22.50', 3 => '22.50', 4 => '20.00'] as $travelers => $unitPrice) {
+            $this->get(route('checkout.show', [
+                'type' => 'product', 'id' => 1, 'travelers' => $travelers,
+            ]))->assertOk()->assertSee("USD $unitPrice per person")
+                ->assertSee('name="unit_price" value="'.$unitPrice.'"', false);
+        }
+
+        $response = $this->get(route('checkout.show', [
+            'type' => 'product', 'id' => 1, 'travelers' => 4,
+        ]))->assertOk()->assertSee('USD 80.00');
+        preg_match('/name="token" value="([^"]+)"/', $response->getContent(), $matches);
+
+        $this->post(route('checkout.store', ['type' => 'product', 'id' => 1]), [
+            'token' => $matches[1],
+            'name' => 'Discount Guest',
+            'email' => 'discount@example.test',
+            'phone' => '081234567890',
+            'travel_date' => now()->addDay()->toDateString(),
+            'travelers' => 4,
+            'unit_price' => '20.00',
+        ])->assertRedirect(route('checkout.confirmation'));
+
+        $this->assertDatabaseHas('reservations', ['code_service' => 'MIX1', 'total' => 80.00, 'adult' => '4']);
     }
 
     public function test_checkout_retries_a_duplicate_booking_number(): void
@@ -175,6 +221,7 @@ class TourCheckoutTest extends TestCase
         $this->assertArrayHasKey(1, $matches);
         $this->post(route('checkout.store', ['type' => 'tour', 'id' => 1]), [
             'token' => $matches[1], 'name' => 'Guest', 'email' => 'guest@example.test',
+            'phone' => '+62 812 3456 7890',
             'travel_date' => now()->addDay()->toDateString(), 'travelers' => 3, 'unit_price' => '32.50',
         ])->assertRedirect(route('checkout.confirmation'));
         $this->assertDatabaseHas('reservations', ['code_service' => 'TOUR1', 'total' => 97.50]);

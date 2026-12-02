@@ -54,6 +54,9 @@ class TourReviewTest extends TestCase
             $table->string('tour_duration', 100)->nullable();
             $table->string('recommendation_badge', 30)->nullable();
             $table->decimal('price', 10, 2);
+            $table->unsignedTinyInteger('discount_percent')->default(0);
+            $table->unsignedTinyInteger('discount_percent_2_3')->default(0);
+            $table->unsignedTinyInteger('discount_percent_4_plus')->default(0);
             $table->text('itinerary')->nullable();
             $table->text('product_included')->nullable();
             $table->text('product_excluded')->nullable();
@@ -521,6 +524,7 @@ class TourReviewTest extends TestCase
         $this->actingAs($admin)->post(route('products.store'), [
             'code' => '', 'product_name' => 'Bali Product', 'lang' => 'en', 'price' => 25,
             'tour_duration' => '3 hours', 'recommendation_badge' => 'popular',
+            'discount_percent' => 5, 'discount_percent_2_3' => 10, 'discount_percent_4_plus' => 20,
             'meta_keyword' => ['Bali rafting', 'Ubud tour'],
             'parent_type' => ['EXISTING'], 'itinerary' => [
                 ['reference' => 'activity:1', 'note' => 'Bring shoes; towel'],
@@ -529,6 +533,9 @@ class TourReviewTest extends TestCase
         ])->assertRedirect(route('pages.products', 'all'));
 
         $product = DB::table('products')->where('slug', 'bali-product')->first();
+        $this->assertSame(5, $product->discount_percent);
+        $this->assertSame(10, $product->discount_percent_2_3);
+        $this->assertSame(20, $product->discount_percent_4_plus);
         $items = json_decode($product->itinerary, true)['items'];
         $this->assertSame('activity:1', $items[0]['reference']);
         $this->assertSame('Bring shoes; towel', $items[0]['note']);

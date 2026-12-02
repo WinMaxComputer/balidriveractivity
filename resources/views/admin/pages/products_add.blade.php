@@ -55,22 +55,42 @@
             <input type="number" name="price" id="prodPrice" class="form-control" placeholder="Price" value="{{ old('price', $productsDetail->price ?? '') }}" required>
           </div>
           <div class="form-group col-lg-3">
-            <label>Discount (%)</label>
-            <input type="number" name="discount_percent" id="prodDiscount" class="form-control" placeholder="0" min="0" max="90" value="{{ old('discount_percent', $productsDetail->discount_percent ?? 0) }}">
-            <small class="text-muted" id="prodDiscountResult"></small>
+            <label>Discount 1 traveler (%)</label>
+            <input type="number" name="discount_percent" id="prodDiscount1" class="form-control" placeholder="0" min="0" max="90" value="{{ old('discount_percent', $productsDetail->discount_percent ?? 0) }}">
+            <small class="text-muted" data-discount-result="prodDiscount1"></small>
+          </div>
+          <div class="form-group col-lg-3">
+            <label>Discount 2–3 travelers (%)</label>
+            <input type="number" name="discount_percent_2_3" id="prodDiscount23" class="form-control" placeholder="0" min="0" max="90" value="{{ old('discount_percent_2_3', $productsDetail->discount_percent_2_3 ?? 0) }}">
+            <small class="text-muted" data-discount-result="prodDiscount23"></small>
+          </div>
+          <div class="form-group col-lg-3">
+            <label>Discount 4+ travelers (%)</label>
+            <input type="number" name="discount_percent_4_plus" id="prodDiscount4" class="form-control" placeholder="0" min="0" max="90" value="{{ old('discount_percent_4_plus', $productsDetail->discount_percent_4_plus ?? 0) }}">
+            <small class="text-muted" data-discount-result="prodDiscount4"></small>
           </div>
           <script>
             document.addEventListener('DOMContentLoaded', function () {
-              const p = document.getElementById('prodPrice'), d = document.getElementById('prodDiscount'), r = document.getElementById('prodDiscountResult');
+              const p = document.getElementById('prodPrice');
+              const discounts = Array.from(document.querySelectorAll('[data-discount-result]'));
               const calc = () => {
-                const pct = Math.min(90, Math.max(0, parseInt(d.value, 10) || 0)), price = parseFloat(p.value) || 0;
-                r.textContent = pct > 0 && price > 0 ? 'Final price: USD ' + (price * (100 - pct) / 100).toFixed(2) : '';
+                const price = parseFloat(p.value) || 0;
+                discounts.forEach(function (result) {
+                  const input = document.getElementById(result.dataset.discountResult);
+                  const pct = Math.min(90, Math.max(0, parseInt(input.value, 10) || 0));
+                  result.textContent = price > 0 ? 'Per person: USD ' + (price * (100 - pct) / 100).toFixed(2) : '';
+                });
               };
-              p.addEventListener('input', calc); d.addEventListener('input', calc); calc();
+              p.addEventListener('input', calc);
+              discounts.forEach(function (result) {
+                document.getElementById(result.dataset.discountResult).addEventListener('input', calc);
+              });
+              calc();
             });
           </script>
-          
-          <div class="form-group col-lg-6">
+        </div>
+        <div class="row">
+          <div class="form-group col-lg-12">
               <label>Lang</label>
               <select name="lang" class="form-control" style="background-color: #000; color: #fff;" required>
 

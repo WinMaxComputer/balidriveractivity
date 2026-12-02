@@ -1,6 +1,11 @@
 @php
   $priceCurrency = session('currency', 'USD');
-  $pricePercent = max(0, min(100, (int) ($prd->discount_percent ?? 0)));
+  $pricePercent = max(
+    0,
+    min(100, (int) ($prd->discount_percent ?? 0)),
+    min(100, (int) ($prd->discount_percent_2_3 ?? 0)),
+    min(100, (int) ($prd->discount_percent_4_plus ?? 0))
+  );
   $priceFrom = app()->getLocale() === 'id' ? 'Mulai' : 'From';
 @endphp
 <div class="tour-price {{ $pricePercent > 0 ? 'has-discount' : '' }}">

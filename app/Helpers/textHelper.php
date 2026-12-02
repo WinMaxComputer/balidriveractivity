@@ -47,6 +47,21 @@ if( !function_exists('discountedPrice') )
     }
 }
 
+if (!function_exists('travelerDiscountPercent')) {
+    function travelerDiscountPercent($service, int $travelers = 1): int
+    {
+        if ($travelers >= 4) {
+            return max(0, min(100, (int) ($service->discount_percent_4_plus ?? 0)));
+        }
+
+        if ($travelers >= 2) {
+            return max(0, min(100, (int) ($service->discount_percent_2_3 ?? 0)));
+        }
+
+        return max(0, min(100, (int) ($service->discount_percent ?? 0)));
+    }
+}
+
 function group_by($key, $data) {
     $result = array();
 
