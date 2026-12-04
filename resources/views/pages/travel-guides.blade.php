@@ -50,7 +50,7 @@
           <article class="col-lg-4 col-md-6">
             <div class="card h-100 shadow-sm">
               @if ($guidePhotos)
-                <img src="{{ asset('assets/img/travel-guide/'.$guidePhotos[0]) }}" class="card-img-top" alt="{{ $guide->title }}" loading="lazy">
+                <img src="{{ mediaPhotoUrl('travel-guide', $guidePhotos[0]) }}" class="card-img-top" alt="{{ $guide->title }}" loading="lazy">
               @endif
               <div class="card-body">
                 <h2 class="h4"><a href="{{ route('travel_guides.detail', ['slug' => $guide->slug]) }}">{{ $guide->title }}</a></h2>

@@ -96,7 +96,7 @@
           </div>
           <div class="form-group">
             <label for="deskripsi">Description</label>
-            <textarea class="form-control" id="deskripsi" name="deskripsi">{{ old('deskripsi', $activityDetail->deskripsi ?? '') }}</textarea>
+            <textarea class="form-control" id="deskripsi" name="deskripsi">{{ mediaContentUrls(old('deskripsi', $activityDetail->deskripsi ?? '')) }}</textarea>
           </div>
           <div class="form-group">
             <label>Activity photos</label>
@@ -209,17 +209,12 @@
         'X-CSRF-TOKEN': "{{ csrf_token() }}"
       },
       success: function (file, response) {
+        file.activityPhotoName = response.name;
         $('<input>', { type: 'hidden', name: 'document[]', value: response.name }).appendTo('#activity-form');
       },
       removedfile: function (file) {
-        var nama;
-        if(file.xhr === undefined){
-          nama = file.name ;
-        }else{
-          var response = JSON.parse(file.xhr.response);
-          nama = response.name ;
-        }
-        $.ajax({
+        var nama = file.activityPhotoName;
+        if (nama && !file.existingPhoto) $.ajax({
             headers: { 'X-CSRF-TOKEN': "{{ csrf_token() }}" },
             type:'POST',
             url: '{{ route('activity.deleteMedia') }}',
@@ -237,9 +232,9 @@
       init: function () {
         var files = @json($documents);
         for (var i = 0; i < files.length; i++) {
-          var mockFile = { name: files[i], size: 12345, type: 'image/jpg', accepted: true };
+          var mockFile = { name: files[i], size: 12345, type: 'image/jpg', accepted: true, activityPhotoName: files[i], existingPhoto: true };
           this.emit('addedfile', mockFile);
-          this.emit('thumbnail', mockFile, "{{ asset('assets/img/activity') }}/" + encodeURIComponent(files[i]));
+          this.emit('thumbnail', mockFile, @json(mediaPhotoUrl('activity', '')) + encodeURIComponent(files[i]));
           this.emit('complete', mockFile);
           this.files.push(mockFile);
           $('<input>', { type: 'hidden', name: 'document[]', value: files[i] }).appendTo('#activity-form');

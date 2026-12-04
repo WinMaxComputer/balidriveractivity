@@ -103,7 +103,7 @@
                 <div class="tour-card">
                   <div class="tour-image">
                     @php $gmbr = explode(";",$prd->product_foto) ; @endphp
-                    <a href="{{ route('mix_packages.detail', $prd->slug) }}" class="tour-image-link" aria-label="{{ $prd->product_name }}"><img src="{{ asset('assets/img/products/'.$gmbr[0]) }}" alt="{{ $prd->product_name }}" class="img-fluid" loading="lazy"></a>
+                    <a href="{{ route('mix_packages.detail', $prd->slug) }}" class="tour-image-link" aria-label="{{ $prd->product_name }}"><img src="{{ mediaPhotoUrl('products', $gmbr[0]) }}" alt="{{ $prd->product_name }}" class="img-fluid" loading="lazy"></a>
                     @include('includes.product-recommendation-badge', ['product' => $prd])
                     @include('includes.product-price', ['prd' => $prd])
                   </div>

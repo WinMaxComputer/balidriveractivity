@@ -164,7 +164,7 @@
         </div>
         <div class="form-group">
             <label>Des</label>
-            <textarea class="form-control" id="product_des" name="product_des" >{{ old('product_des', $productsDetail->product_des ?? '') }}</textarea>
+            <textarea class="form-control" id="product_des" name="product_des" >{{ mediaContentUrls(old('product_des', $productsDetail->product_des ?? '')) }}</textarea>
         </div>
         <div class="form-group">
           <label>Itinerary</label>
@@ -288,11 +288,11 @@
         <div class="row">
           <div class="form-group col-lg-6">
               <label>Included</label>
-              <textarea class="form-control" id="product_included" name="product_included" >{{ old('product_included', $productsDetail->product_included ?? '') }}</textarea>
+              <textarea class="form-control" id="product_included" name="product_included" >{{ mediaContentUrls(old('product_included', $productsDetail->product_included ?? '')) }}</textarea>
           </div>
           <div class="form-group col-lg-6">
               <label>Excluded</label>
-              <textarea class="form-control" id="product_excluded" name="product_excluded" >{{ old('product_excluded', $productsDetail->product_excluded ?? '') }}</textarea>
+              <textarea class="form-control" id="product_excluded" name="product_excluded" >{{ mediaContentUrls(old('product_excluded', $productsDetail->product_excluded ?? '')) }}</textarea>
           </div>
         </div>
         <div class="form-group">
@@ -401,7 +401,6 @@
     });
 
 
-    var uploadedDocumentMap = {}
     Dropzone.options.documentDropzone = {
       url: '{{ route('products.storeMedia') }}',
       maxFilesize: 10, // MB
@@ -411,29 +410,20 @@
         'X-CSRF-TOKEN': "{{ csrf_token() }}"
       },
       success: function (file, response) {
-        console.log(file);
+        file.productPhotoName = response.name;
         $('form').append('<input type="hidden" name="document[]" value="' + response.name + '">')
-        uploadedDocumentMap[file.name] = response.name
       },
       removedfile: function (file) {
-        $.ajax({
+        var name = file.productPhotoName;
+        if (name && !file.existingPhoto) $.ajax({
             headers: { 'X-CSRF-TOKEN': "{{ csrf_token() }}" },
             type:'POST',
-            url:'/products/media/delete',
-            data : {"filetodelete" : file.name},
-            success : function (data) {
-            }
+            url: '{{ route('products.deleteMedia') }}',
+            data : {"filetodelete" : name},
+            error: function () { alert('Could not delete the product photo. Please try again.'); }
         });
-        // console.log(file);
         file.previewElement.remove()
-        var name = ''
-        
-        if (typeof file.name !== 'undefined') {
-          name = file.name
-        } else {
-          name = uploadedDocumentMap[file.name]
-        }
-        $('form').find('input[name="document[]"][value="' + name + '"]').remove()
+        $('form').find('input[name="document[]"]').filter(function () { return this.value === name; }).remove()
       },
       init: function () {
         // console.log('onload dropzone');
@@ -451,9 +441,9 @@
             // file.previewElement.classList.add('dz-complete')
 
             // var principal = '@Model.Article.Image'; 
-            let mockFile = { name: file.file_name, size: 12345, type: 'image/jpg', accepted: true };
+            let mockFile = { name: file.file_name, size: 12345, type: 'image/jpg', accepted: true, productPhotoName: file.file_name, existingPhoto: true };
             this.emit("addedfile", mockFile);
-            this.emit("thumbnail", mockFile, "/assets/img/products/" + file.file_name)
+            this.emit("thumbnail", mockFile, @json(mediaPhotoUrl('products', '')) + encodeURIComponent(file.file_name))
             {
                 $('[data-dz-thumbnail]').css('height', '120');
                 $('[data-dz-thumbnail]').css('width', '120');

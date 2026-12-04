@@ -18,14 +18,14 @@
   <link rel="canonical" href="{{ route('travel_guides.detail', ['slug' => $guide->slug]) }}">
   @php $guideFirstPhoto = collect(explode(';', $guide->photos ?? ''))->filter()->first(); @endphp
   @if ($guideFirstPhoto)
-    <meta property="og:image" content="{{ asset('assets/img/travel-guide/'.$guideFirstPhoto) }}">
+    <meta property="og:image" content="{{ mediaPhotoUrl('travel-guide', $guideFirstPhoto) }}">
   @endif
   <script type="application/ld+json">{!! json_encode(array_filter([
       "\x40context" => 'https://schema.org',
       '@type' => 'Article',
       'headline' => \Illuminate\Support\Str::limit($guide->title, 110, ''),
       'description' => $seoDescription,
-      'image' => $guideFirstPhoto ? asset('assets/img/travel-guide/'.$guideFirstPhoto) : null,
+      'image' => $guideFirstPhoto ? mediaPhotoUrl('travel-guide', $guideFirstPhoto) : null,
       'datePublished' => optional($guide->created_at)->toAtomString(),
       'dateModified' => optional($guide->updated_at)->toAtomString(),
       'inLanguage' => $guide->lang ?? app()->getLocale(),
@@ -70,12 +70,12 @@
         <div class="row g-3 mb-4">
           @foreach ($guidePhotos as $photo)
             <div class="col-md-6">
-              <img src="{{ asset('assets/img/travel-guide/'.$photo) }}" alt="{{ $guide->title }}" class="img-fluid rounded" loading="lazy">
+              <img src="{{ mediaPhotoUrl('travel-guide', $photo) }}" alt="{{ $guide->title }}" class="img-fluid rounded" loading="lazy">
             </div>
           @endforeach
         </div>
       @endif
-      <div class="travel-guide-content">{!! $guide->content !!}</div>
+      <div class="travel-guide-content">{!! mediaContentUrls($guide->content) !!}</div>
     </div>
   </article>
 @endsection

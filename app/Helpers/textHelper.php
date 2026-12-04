@@ -1,6 +1,16 @@
 <?php
 use Illuminate\Support\Facades\Session;
 
+function mediaPhotoUrl(string $directory, string $name): string
+{
+    return \App\Support\MediaPhotos::url($directory, $name);
+}
+
+function mediaContentUrls(?string $content): string
+{
+    return \App\Support\MediaPhotos::contentUrls($content);
+}
+
 if( !function_exists('cutText') )
 {
     function cutText($text, $length, $mode = 2)

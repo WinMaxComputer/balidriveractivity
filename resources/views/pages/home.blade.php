@@ -72,7 +72,7 @@
                 <div class="tour-card">
                   <div class="tour-image">
                     @php $gmbr = explode(";",$prd->product_foto) ; @endphp
-                    <a href="{{ route('mix_packages.detail', $prd->slug) }}" class="tour-image-link" aria-label="{{ $prd->product_name }}"><img src="{{asset('assets/img/products/'.$gmbr[0] ) }}" alt="Serene Beach Retreat" class="img-fluid" loading="lazy"></a>
+                    <a href="{{ route('mix_packages.detail', $prd->slug) }}" class="tour-image-link" aria-label="{{ $prd->product_name }}"><img src="{{ mediaPhotoUrl('products', $gmbr[0]) }}" alt="Serene Beach Retreat" class="img-fluid" loading="lazy"></a>
                     @include('includes.product-recommendation-badge', ['product' => $prd])
                     @include('includes.product-price', ['prd' => $prd])
                     
@@ -211,7 +211,7 @@
                 <div class="featured-destination">
                   <div class="destination-overlay">
                     @if ($featuredPhotos)
-                      <img src="{{ asset('assets/img/destinasi/'.$featuredPhotos[0]) }}" alt="{{ $featuredDestination->name }}" class="img-fluid" loading="lazy" decoding="async">
+                      <img src="{{ mediaPhotoUrl('destinasi', $featuredPhotos[0]) }}" alt="{{ $featuredDestination->name }}" class="img-fluid" loading="lazy" decoding="async">
                     @endif
                     <div class="destination-info">
                       <span class="destination-tag">{{ app()->getLocale() === 'id' ? 'Destinasi utama' : 'Main destination' }}</span>
@@ -241,7 +241,7 @@
                       <div class="compact-destination">
                         @if ($destinationPhotos)
                           <div class="destination-image">
-                            <img src="{{ asset('assets/img/destinasi/'.$destinationPhotos[0]) }}" alt="{{ $dst->name }}" class="img-fluid" loading="lazy">
+                            <img src="{{ mediaPhotoUrl('destinasi', $destinationPhotos[0]) }}" alt="{{ $dst->name }}" class="img-fluid" loading="lazy">
                           </div>
                         @endif
                         <div class="destination-details">
@@ -283,7 +283,7 @@
             <div class="col-lg-2 col-md-4 col-6" data-aos="fade-up" data-aos-delay="{{ 100 + ($loop->index * 100) }}">
               <a href="{{ route('activities.detail', $activity->slug) }}" class="home-activity-card">
                 <img
-                  src="{{ $activityImage !== '' ? asset('assets/img/activity/'.$activityImage) : asset('assets/img/banner/act.webp') }}"
+                  src="{{ $activityImage !== '' ? mediaPhotoUrl('activity', $activityImage) : asset('assets/img/banner/act.webp') }}"
                   alt="{{ $activity->name }}"
                   class="home-activity-image"
                   loading="lazy">
@@ -338,7 +338,7 @@
                 </div>
                 <a href="{{ route('travel_guides.detail', ['slug' => $guide->slug]) }}" class="offer-image">
                   <img
-                    src="{{ $guideImage ? asset('assets/img/travel-guide/'.$guideImage) : asset('assets/img/travel/showcase-8.webp') }}"
+                    src="{{ $guideImage ? mediaPhotoUrl('travel-guide', $guideImage) : asset('assets/img/travel/showcase-8.webp') }}"
                     alt="{{ $guide->title }}"
                     loading="lazy">
                 </a>

@@ -67,7 +67,7 @@
 
           <div class="form-group">
             <label for="guide-content">Article content</label>
-            <textarea id="guide-content" name="content" class="form-control" rows="14" required>{{ old('content', $guide->content ?? '') }}</textarea>
+            <textarea id="guide-content" name="content" class="form-control" rows="14" required>{{ mediaContentUrls(old('content', $guide->content ?? '')) }}</textarea>
             <small>Use the editor's link and image buttons to insert links or place photos within the article.</small>
           </div>
 
@@ -204,7 +204,7 @@
             existingPhoto: savedPhotos.indexOf(name) !== -1
           };
           this.emit('addedfile', mockFile);
-          this.emit('thumbnail', mockFile, '/assets/img/travel-guide/' + encodeURIComponent(name));
+          this.emit('thumbnail', mockFile, @json(mediaPhotoUrl('travel-guide', '')) + encodeURIComponent(name));
           this.emit('complete', mockFile);
           this.files.push(mockFile);
           $('<input>', { type: 'hidden', name: 'photos[]', value: name }).appendTo('#travel-guide-form');

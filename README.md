@@ -67,6 +67,18 @@ Each itinerary stop can reference an activity or destination and include an opti
 
 The activity form uses selectable languages, activity types, and multiple travel areas. New activities receive an automatic code; select an existing activity when adding its translation. Translations share a code and photo gallery, and adding a translation without photos keeps the existing gallery.
 
+## Destination, activity, product and travel guide photos
+
+These galleries use `MEDIA_DISK=media-local` by default, independently of `FILESYSTEM_DISK`. The editor's shared file manager uses the local `public` disk until the cutover. To move them to an S3-compatible service:
+
+1. Back up the database and local photo directories. Configure `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `AWS_BUCKET`, `AWS_ENDPOINT`, `AWS_USE_PATH_STYLE_ENDPOINT`, and, if needed, `AWS_URL` privately in the deployment environment. `AWS_URL` must be the public base URL for the bucket, without a gallery directory. Configure public read access for the gallery objects through the provider's bucket policy or public URL; the installed S3 adapter sends a private ACL on upload, so the provider must support that ACL.
+2. Keep `MEDIA_DISK=media-local` and pause photo uploads and edits during the copy and cutover, including every user of the shared file manager. Clear cached configuration with `php artisan config:clear`, then run `php artisan images:copy-to-s3`. It checks that database gallery references exist locally, copies the four gallery directories and the file manager's `photos` and `files` directories, verifies each object by SHA-256, skips identical objects, and stops on conflicting objects without overwriting them. It does not delete local files or change database content. Resolve missing references or other errors and rerun before continuing.
+3. Check that representative object URLs are publicly accessible, then set `MEDIA_DISK=s3` and clear/rebuild the configuration cache as appropriate. This also switches the shared file manager, including uploads used outside these four categories, to S3. Verify uploads, editor browsing, admin previews, and public pages before resuming edits. Keep the local backup; switching back to `media-local` later requires copying any newer S3 uploads back first.
+
+If missing local references cannot be restored yet, `php artisan images:copy-to-s3 --allow-missing` copies available files, lists missing references, and exits with an error to mark the migration incomplete. Missing photos still need to be restored and copied; this option is not a successful cutover.
+
+In the four categories, legacy relative `/storage/photos/` and `/storage/files/` URLs and absolute URLs using the current `APP_URL` are rewritten when displayed or edited. URLs using a different old domain, other manually embedded paths, and previously saved signed URLs must be updated separately. Other gallery folders such as rooms, tours and banners are not moved. `images:optimize` operates on local files only; new gallery uploads are optimized before writing to the selected disk. If content is saved with S3 URLs, rolling back storage does not rewrite those URLs.
+
 ## Public language URLs and sitemap
 
 Indexable public pages use `/en` or `/id` prefixes. The site default (`locale` in `config/app.php`) is used on the first visit; subsequent visits use the selected language. Old public URLs redirect to the appropriate prefixed URL. Admin, checkout, customer pages, OAuth callbacks, and existing signed review links keep their original URLs.

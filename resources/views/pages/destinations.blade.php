@@ -53,7 +53,7 @@
               <a href="{{ route('destinations.detail', ['slug' => $dst->slug]) }}" class="destination-tile">
                 <div class="tile-image">
                   @if ($gmbr)
-                    <img src="{{ asset('assets/img/destinasi/'.$gmbr[0]) }}" alt="{{ $dst->name }}" class="img-fluid" loading="lazy">
+                    <img src="{{ mediaPhotoUrl('destinasi', $gmbr[0]) }}" alt="{{ $dst->name }}" class="img-fluid" loading="lazy">
                   @endif
                   <div class="overlay-content">
                     <span class="destination-tag luxury">{{ strtoupper($typeKeys ? ($areaNames[$typeKeys[0]] ?? $typeKeys[0]) : '') }}</span>

@@ -99,7 +99,7 @@
 
           <div class="form-group">
             <label for="destination-description">Description</label>
-            <textarea id="destination-description" class="form-control" name="deskripsi" rows="12">{{ old('deskripsi', $destinasiDetail->deskripsi ?? '') }}</textarea>
+            <textarea id="destination-description" class="form-control" name="deskripsi" rows="12">{{ mediaContentUrls(old('deskripsi', $destinasiDetail->deskripsi ?? '')) }}</textarea>
           </div>
 
           <div class="card">
@@ -227,7 +227,7 @@
             existingPhoto: savedPhotos.indexOf(photoName) !== -1
           };
           this.emit('addedfile', mockFile);
-          this.emit('thumbnail', mockFile, '/assets/img/destinasi/' + encodeURIComponent(photoName));
+          this.emit('thumbnail', mockFile, @json(mediaPhotoUrl('destinasi', '')) + encodeURIComponent(photoName));
           this.emit('complete', mockFile);
           this.files.push(mockFile);
           $('<input>', { type: 'hidden', name: 'document[]', value: photoName }).appendTo('#destination-form');

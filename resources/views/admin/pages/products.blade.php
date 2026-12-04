@@ -60,7 +60,7 @@
                   @endforeach
                 </td>
                 <td>{{$tur->price}}</td>
-                <td>{!! substr($tur->product_des, 0, 60) !!}</td>
+                <td>{!! substr(mediaContentUrls($tur->product_des), 0, 60) !!}</td>
                 <td>{{$tur->lang}}</td>
                 <td>
                   <a href="{{ route('products.edit',['product_code' => $tur->id]) }}"><i class="tim-icons icon-pencil"></i></a>

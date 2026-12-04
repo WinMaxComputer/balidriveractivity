@@ -25,7 +25,7 @@
 
 
 @php 
-$des = $activityDetail[0]->deskripsi ?? '';
+$des = mediaContentUrls($activityDetail[0]->deskripsi ?? '');
 $desk = explode("</p>", $des) ;
 @endphp
 @section('content')   
@@ -213,7 +213,7 @@ $desk = explode("</p>", $des) ;
                     <div class="activity-gallery-showcase" id="activityGalleryShowcase">
                         @foreach($featuredActivityPhotos as $index => $photo)
                             @php
-                                $photoPath = asset('assets/img/activity/' . $photo);
+                                $photoPath = mediaPhotoUrl('activity', $photo);
                                 $showOverlay = $index === 4 && count($activityPhotos) > 5;
                             @endphp
 
@@ -368,8 +368,8 @@ $desk = explode("</p>", $des) ;
                         <div class="chef-member activity-product-card">
                         <div class="member-img">
                             @php $gmbr = explode(";",$prod->product_foto) ; @endphp
-                            @php $desa = explode("</p>", $prod->product_des) ; @endphp
-                            <img src="{{ asset('assets/img/products/'.$gmbr[0]) }}" class="img-fluid" alt="" loading="lazy" decoding="async">
+                            @php $desa = explode("</p>", mediaContentUrls($prod->product_des)) ; @endphp
+                            <img src="{{ mediaPhotoUrl('products', $gmbr[0]) }}" class="img-fluid" alt="" loading="lazy" decoding="async">
                             @include('includes.product-recommendation-badge', ['product' => $prod])
                             <div class="social">
                             </div>

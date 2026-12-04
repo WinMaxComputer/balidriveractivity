@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use App\Support\ProductItinerary;
 use App\Support\LocalizedRoutes;
+use App\Support\MediaPhotos;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Validator;
@@ -135,13 +136,7 @@ class backendController extends Controller
         $file = $request->validate([
             'file' => ['required', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:10240'],
         ])['file'];
-        $path = public_path('assets/img/destinasi');
-        if (!is_dir($path) && !mkdir($path, 0755, true) && !is_dir($path)) {
-            throw new \RuntimeException('Unable to create the destination photo directory.');
-        }
-        $name = Str::uuid().'.'.$file->extension();
-        $file->move($path, $name);
-        \App\Support\ImageOptimizer::optimize(rtrim($path, '/\\').DIRECTORY_SEPARATOR.$name);
+        $name = MediaPhotos::upload('destinasi', $file);
         return response()->json([
             'name'          => $name,
             'original_name' => $file->getClientOriginalName(),
@@ -155,11 +150,8 @@ class backendController extends Controller
             return in_array($name, array_filter(explode(';', $row->foto ?? ''), 'strlen'), true);
         });
         abort_if($referenced, 409, 'This photo is attached to a saved destination.');
-        $path = public_path('assets/img/destinasi/'.$name);
-        abort_unless(is_file($path), 404);
-        if (!unlink($path)) {
-            throw new \RuntimeException('Unable to delete the destination photo.');
-        }
+        abort_unless(MediaPhotos::exists('destinasi', $name), 404);
+        MediaPhotos::delete('destinasi', $name);
     }
 
     public function storeDestinasi(Request $request)
@@ -228,7 +220,7 @@ class backendController extends Controller
         $photos = array_values($data['document'] ?? []);
         foreach ($photos as $index => $photo) {
             if (str_contains($photo, '/') || str_contains($photo, '\\') || str_contains($photo, ';')
-                || !is_file(public_path('assets/img/destinasi/'.$photo))) {
+                || !MediaPhotos::exists('destinasi', $photo)) {
                 throw ValidationException::withMessages(["document.$index" => 'The selected photo is invalid or unavailable. Upload it again.']);
             }
         }
@@ -321,23 +313,18 @@ class backendController extends Controller
             $stillReferenced = DB::table('destination_fotos')->get(['foto'])->contains(function ($row) use ($photo) {
                 return in_array($photo, array_filter(explode(';', $row->foto ?? ''), 'strlen'), true);
             });
-            $path = public_path('assets/img/destinasi/'.$photo);
-            if (!$stillReferenced && is_file($path) && !unlink($path)) {
-                throw new \RuntimeException('Unable to remove an unused destination photo.');
+            if (!$stillReferenced && MediaPhotos::exists('destinasi', $photo)) {
+                MediaPhotos::delete('destinasi', $photo);
             }
         }
     }
 
     public function storeMediaActivity(Request $request)
     {
-        $path = public_path('assets/img/activity/'); //storage_path('tmp/uploads');
-        if (!file_exists($path)) {
-            mkdir($path, 0777, true);
-        }
-        $file = $request->file('file');
-        $name = uniqid() . '_' . trim($file->getClientOriginalName());
-        $file->move($path, $name);
-        \App\Support\ImageOptimizer::optimize(rtrim($path, '/\\').DIRECTORY_SEPARATOR.$name);
+        $file = $request->validate([
+            'file' => ['required', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:10240'],
+        ])['file'];
+        $name = MediaPhotos::upload('activity', $file);
         return response()->json([
             'name'          => $name,
             'original_name' => $file->getClientOriginalName(),
@@ -345,8 +332,13 @@ class backendController extends Controller
     }
     public function deleteMediaActivity(Request $request)
     {
-        $toDelete= $request->filetodelete ;
-        unlink(public_path('assets/img/activity/'.$toDelete));
+        $name = $request->validate(['filetodelete' => ['required', 'string', 'max:255']])['filetodelete'];
+        abort_if(str_contains($name, '/') || str_contains($name, '\\') || str_contains($name, ';'), 422);
+        $referenced = DB::table('activity_fotos')->get(['foto'])->contains(fn ($row) =>
+            in_array($name, array_filter(explode(';', $row->foto ?? ''), 'strlen'), true));
+        abort_if($referenced, 409, 'This photo is attached to a saved activity.');
+        abort_unless(MediaPhotos::exists('activity', $name), 404);
+        MediaPhotos::delete('activity', $name);
     }
 
     public function storeActivity(Request $request)
@@ -457,14 +449,10 @@ class backendController extends Controller
 
     public function storeMediaProducts(Request $request)
     {
-        $path = public_path('assets/img/products/'); //storage_path('tmp/uploads');
-        if (!file_exists($path)) {
-            mkdir($path, 0777, true);
-        }
-        $file = $request->file('file');
-        $name = uniqid() . '_' . trim($file->getClientOriginalName());
-        $file->move($path, $name);
-        \App\Support\ImageOptimizer::optimize(rtrim($path, '/\\').DIRECTORY_SEPARATOR.$name);
+        $file = $request->validate([
+            'file' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+        ])['file'];
+        $name = MediaPhotos::upload('products', $file);
         return response()->json([
             'name'          => $name,
             'original_name' => $file->getClientOriginalName(),
@@ -472,8 +460,13 @@ class backendController extends Controller
     }
     public function deleteMediaProducts(Request $request)
     {
-        $toDelete= $request->filetodelete ;
-        unlink(public_path('assets/img/products/'.$toDelete));
+        $name = $request->validate(['filetodelete' => ['required', 'string', 'max:255']])['filetodelete'];
+        abort_if(str_contains($name, '/') || str_contains($name, '\\') || str_contains($name, ';'), 422);
+        $referenced = DB::table('products')->get(['product_foto'])->contains(fn ($row) =>
+            in_array($name, array_filter(explode(';', $row->product_foto ?? ''), 'strlen'), true));
+        abort_if($referenced, 409, 'This photo is attached to a saved product.');
+        abort_unless(MediaPhotos::exists('products', $name), 404);
+        MediaPhotos::delete('products', $name);
     }
 
     public function storeProducts(Request $request)

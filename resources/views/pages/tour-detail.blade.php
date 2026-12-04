@@ -106,7 +106,7 @@
                                 <div class="chef-member">
                                     <a href="{{ route('destinations.detail', $desti->slug) }}">
                                         <div class="member-img">
-                                            <img src="{{ asset('assets/img/destinasi/'.$gmbr[0] )}}" class="img-fluid" alt="{{ $desti->name }}" loading="lazy" decoding="async">
+                                            <img src="{{ mediaPhotoUrl('destinasi', $gmbr[0]) }}" class="img-fluid" alt="{{ $desti->name }}" loading="lazy" decoding="async">
                                         </div>
                                         <div class="member-info">
                                             <small>{{$desti->name}}</small>
@@ -134,7 +134,7 @@
                                 <div class="chef-member">
                                     <a href="{{ route('activities.detail', $actv->slug) }}">
                                         <div class="member-img">
-                                            <img src="{{ asset('assets/img/activity/'.$gmbr[0] )}}" class="img-fluid" alt="{{ $actv->name }}" loading="lazy" decoding="async">
+                                            <img src="{{ mediaPhotoUrl('activity', $gmbr[0]) }}" class="img-fluid" alt="{{ $actv->name }}" loading="lazy" decoding="async">
                                         </div>
                                         <div class="member-info">
                                             <small>{{$actv->name}} </small>

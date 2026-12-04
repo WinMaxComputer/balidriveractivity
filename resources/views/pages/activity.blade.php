@@ -48,12 +48,12 @@
               <a href="{{ route('activities.detail', $act->slug) }}" class="destination-tile">
                 <div class="tile-image">
                   @php $gmbr = explode(";",$act->foto) ; @endphp
-                  <img src="{{asset('assets/img/activity/'.$gmbr[0] ) }}" alt="{{ $act->name }}" class="img-fluid" loading="lazy">
+                  <img src="{{ mediaPhotoUrl('activity', $gmbr[0]) }}" alt="{{ $act->name }}" class="img-fluid" loading="lazy">
                   <div class="overlay-content">
                     <span class="destination-tag luxury">{{ strtoupper($act->type) }}</span>
                     <div class="destination-info">
                       <h4>{{ $act->name }}</h4>
-                      <p>{!! cutText($act->deskripsi, 100, 3) !!}</p>
+                      <p>{!! cutText(mediaContentUrls($act->deskripsi), 100, 3) !!}</p>
                       <div class="destination-stats">
                         <span class="tours-available"><i class="bi bi-map"></i> 15 Escapes</span>
                         <span class="starting-price">From $2,450</span>

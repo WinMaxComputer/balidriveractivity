@@ -201,7 +201,7 @@
           <div class="gallery-showcase" id="galleryShowcase">
             @foreach ($featuredPhotos as $index => $photo)
               @php
-                $photoPath = asset('assets/img/products/' . $photo);
+                $photoPath = mediaPhotoUrl('products', $photo);
                 $isFeatured = $index === 0;
                 $showOverlay = $index === 4 && count($galleryPhotos) > 5;
               @endphp
@@ -313,7 +313,7 @@
 
             <div class="col-lg-8">
               @include('includes.rating-summary', ['rating' => $ratings->get($mixDetail[0]->code)])
-              {!! $mixDetail[0]->product_des !!}
+              {!! mediaContentUrls($mixDetail[0]->product_des) !!}
               <div class="tour-pricing" data-aos="fade-up" data-aos-delay="500">
                   <div class="available-dates">
                     <h3></h3>
@@ -458,7 +458,7 @@
                           @if ($item['photos'])
                             <div class="itinerary-gallery">
                               @foreach ($item['photos'] as $photo)
-                                @php $photoUrl = asset('assets/img/'.($item['type'] === 'activity' ? 'activity' : 'destinasi').'/'.$photo); @endphp
+                                @php $photoUrl = mediaPhotoUrl($item['type'] === 'activity' ? 'activity' : 'destinasi', $photo); @endphp
                                 <a href="{{ $photoUrl }}" class="glightbox" data-gallery="itinerary-{{ $key }}" aria-label="View photo {{ $loop->iteration }} of {{ $item['place']->name }}">
                                   <img src="{{ $photoUrl }}" alt="{{ $item['place']->name }}" loading="lazy">
                                 </a>
@@ -468,7 +468,7 @@
                         @endif
                         @if ($item['note'] !== '')
                           @if ($item['legacy_html'])
-                            <div>{!! $item['note'] !!}</div>
+                            <div>{!! mediaContentUrls($item['note']) !!}</div>
                           @else
                             <p>{!! nl2br(e($item['note'])) !!}</p>
                           @endif
@@ -486,13 +486,13 @@
                   <div class="col-lg-6">
                     <div class="included-section inclusion-panel">
                       <h3><i class="bi bi-check-circle-fill"></i> What's Included</h3>
-                      <div class="inclusion-content">{!! $mixDetail[0]->product_included !!}</div>
+                      <div class="inclusion-content">{!! mediaContentUrls($mixDetail[0]->product_included) !!}</div>
                     </div>
                   </div>
                   <div class="col-lg-6">
                     <div class="excluded-section inclusion-panel">
                       <h3><i class="bi bi-x-circle-fill"></i> What's Not Included</h3>
-                      <div class="inclusion-content">{!! $mixDetail[0]->product_excluded !!}</div>
+                      <div class="inclusion-content">{!! mediaContentUrls($mixDetail[0]->product_excluded) !!}</div>
                         
                     </div>
                   </div>

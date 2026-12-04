@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\LocalizedRoutes;
+use App\Support\MediaPhotos;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -77,7 +78,7 @@ class TravelGuideController extends Controller
         ]);
         $photos = array_values($data['photos'] ?? []);
         foreach ($photos as $index => $photo) {
-            if (!is_file(public_path('assets/img/travel-guide/'.$photo))) {
+            if (!MediaPhotos::exists('travel-guide', $photo)) {
                 throw ValidationException::withMessages(["photos.$index" => 'The selected photo is no longer available. Upload it again.']);
             }
         }
@@ -145,13 +146,7 @@ class TravelGuideController extends Controller
         $file = $request->validate([
             'file' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ])['file'];
-        $path = public_path('assets/img/travel-guide');
-        if (!is_dir($path) && !mkdir($path, 0755, true) && !is_dir($path)) {
-            throw new \RuntimeException('Unable to create the travel guide photo directory.');
-        }
-        $name = Str::uuid().'.'.$file->extension();
-        $file->move($path, $name);
-        \App\Support\ImageOptimizer::optimize($path.DIRECTORY_SEPARATOR.$name);
+        $name = MediaPhotos::upload('travel-guide', $file);
 
         return response()->json(['name' => $name]);
     }
@@ -166,11 +161,8 @@ class TravelGuideController extends Controller
         });
         abort_if($referenced, 409, 'This photo is attached to a saved article.');
 
-        $path = public_path('assets/img/travel-guide/'.$name);
-        abort_unless(is_file($path), 404);
-        if (!unlink($path)) {
-            throw new \RuntimeException('Unable to delete the travel guide photo.');
-        }
+        abort_unless(MediaPhotos::exists('travel-guide', $name), 404);
+        MediaPhotos::delete('travel-guide', $name);
 
         return response()->json(['deleted' => true]);
     }
@@ -256,9 +248,8 @@ class TravelGuideController extends Controller
             $stillReferenced = DB::table('travel_guides')->get(['photos'])->contains(function ($guide) use ($photo) {
                 return in_array($photo, array_filter(explode(';', $guide->photos ?? ''), 'strlen'), true);
             });
-            $path = public_path('assets/img/travel-guide/'.$photo);
-            if (!$stillReferenced && is_file($path) && !unlink($path)) {
-                throw new \RuntimeException('Unable to remove an unused travel guide photo.');
+            if (!$stillReferenced && MediaPhotos::exists('travel-guide', $photo)) {
+                MediaPhotos::delete('travel-guide', $photo);
             }
         }
     }

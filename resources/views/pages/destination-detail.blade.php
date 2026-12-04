@@ -1,5 +1,5 @@
 @php 
-    $des = $destinationDetail[0]->deskripsi ?? '';
+    $des = mediaContentUrls($destinationDetail[0]->deskripsi ?? '');
     $desk = explode("</p>", $des) ;
 @endphp
 @extends('layouts.default')
@@ -22,7 +22,7 @@
     <link rel="canonical" href="{{ route('destinations.detail', ['slug' => $destination->slug]) }}">
     @php
         $destFirstPhoto = optional($destinationDetail->first())->foto;
-        $destOgImage = $destFirstPhoto ? asset('assets/img/destinasi/'.explode(';', $destFirstPhoto)[0]) : null;
+        $destOgImage = $destFirstPhoto ? mediaPhotoUrl('destinasi', explode(';', $destFirstPhoto)[0]) : null;
     @endphp
     @if ($destOgImage)
       <meta property="og:image" content="{{ $destOgImage }}">
@@ -90,7 +90,7 @@
                         <div class="carousel-inner">
                         @foreach($gmbr as $key => $slider)
                         <div class="carousel-item {{$key == 0 ? 'active' : ''}}">
-                            <img src="{{ asset('assets/img/destinasi/'. $slider) }}" class="d-block w-100" alt="{{ $destinationDetail[0]->name }}">
+                            <img src="{{ mediaPhotoUrl('destinasi', $slider) }}" class="d-block w-100" alt="{{ $destinationDetail[0]->name }}">
                         </div>
                         @endforeach
                         </div>
@@ -130,7 +130,7 @@
               <div class="tour-card">
                 <div class="tour-image">
                   @if ($productPhotos)
-                    <a href="{{ route('mix_packages.detail', $prd->slug) }}" class="tour-image-link" aria-label="{{ $prd->product_name }}"><img src="{{ asset('assets/img/products/'.$productPhotos[0]) }}" alt="{{ $prd->product_name }}" class="img-fluid" loading="lazy"></a>
+                    <a href="{{ route('mix_packages.detail', $prd->slug) }}" class="tour-image-link" aria-label="{{ $prd->product_name }}"><img src="{{ mediaPhotoUrl('products', $productPhotos[0]) }}" alt="{{ $prd->product_name }}" class="img-fluid" loading="lazy"></a>
                   @endif
                   @include('includes.product-recommendation-badge', ['product' => $prd])
                   @include('includes.product-price', ['prd' => $prd])
