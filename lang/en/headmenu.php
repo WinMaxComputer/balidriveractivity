@@ -13,8 +13,8 @@ return [
     'tour_package' => 'Tour Packages',
     'tour_activity' => 'Tour Activities',
     //============
-    'welcome_title' => 'Welcome to Bali Scenic, your trusted local travel partner in Bali.',
-    'welcome_desc' => 'Explore Bali Your Way, Discover the beauty, culture, and unforgettable experiences of the Island of the Gods with us. We provide reliable private driver services, personalized tour packages, airport transfers, and exciting Bali activities designed to make your holiday comfortable, enjoyable, and memorable.
+    'welcome_title' => 'Welcome to Bali Scenic.',
+    'welcome_desc' => ' Your trusted local travel partner in Bali. Explore Bali Your Way, Discover the beauty, culture, and unforgettable experiences of the Island of the Gods with us. We provide reliable private driver services, personalized tour packages, airport transfers, and exciting Bali activities designed to make your holiday comfortable, enjoyable, and memorable.
 From breathtaking landscapes, beautiful beaches, iconic temples, lush rice terraces, and traditional villages to hidden gems and exciting adventures, we help you experience the best of Bali at your own pace.
 Whether you are traveling as a couple, with family, friends, or in a group, our friendly local team is here to make every journey special.',
     //=========== about us

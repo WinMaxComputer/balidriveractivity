@@ -47,9 +47,7 @@
   <section id="travel-hero" class="travel-hero section dark-background">
 
     <div class="hero-background">
-      <video autoplay="" muted="" loop="">
-        <source src="/assets/img/travel/video-2.mp4" type="video/mp4">
-      </video>
+      <img src="{{ asset('assets/img/banner/home.webp') }}" alt="">
       <div class="hero-overlay"></div>
     </div>
 

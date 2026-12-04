@@ -866,7 +866,8 @@ section,
   z-index: 0;
 }
 
-.travel-hero .hero-background video {
+.travel-hero .hero-background img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
