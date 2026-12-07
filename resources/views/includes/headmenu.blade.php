@@ -53,7 +53,7 @@
 
     <div class="container position-relative">
       <div class="row align-items-center">
-        <div class="col-lg-7">
+        <div class="col-lg-6">
           <div class="hero-text" data-aos="fade-up" data-aos-delay="100">
             <h1 class="hero-title">{{ __('headmenu.welcome_title') }}</h1>
             <p class="hero-subtitle">{{ __('headmenu.welcome_desc') }}</p>
@@ -63,12 +63,13 @@
           </div>
         </div>
 
-        <div class="col-lg-5">
-          <div class="booking-form-wrapper" data-aos="fade-left" data-aos-delay="200">
+        <div class="col-lg-6">
+          <div class="booking-form-wrapper is-inline" data-aos="fade-left" data-aos-delay="200">
             <div class="booking-form">
-              <h3 class="form-title">{{ __('booking.title_planing') }}</h3>
-              <form action="{{ route('tour_packages') }}" method="GET">
-                <div class="form-group mb-3 destination-search">
+              <h3 class="form-title visually-hidden">{{ __('booking.title_planing') }}</h3>
+              <form action="{{ route('tour_packages') }}" method="GET" class="hero-search-row">
+                <div class="destination-search hero-search-main">
+                  <label for="destination" class="visually-hidden">Search</label>
                   <input type="text" name="destination" id="destination" class="form-control" placeholder="Search destinations, activities, mixes or products" autocomplete="off" aria-controls="popular-destinations" aria-expanded="false" required>
                   <div class="destination-suggestions" id="popular-destinations" hidden>
                     <p class="destination-suggestions-title">Popular searches</p>
@@ -101,36 +102,15 @@
                   </div>
                 </div>
 
-                <div class="row">
-                  <div class="col-md-6">
-                    <div class="form-group mb-3">
-                      <label for="checkin">Date</label>
-                      <div class="date-picker-field">
-                        <i class="bi bi-calendar-heart-fill date-picker-icon" aria-hidden="true"></i>
-                        <input type="text" name="checkin" id="checkin" class="form-control" data-datepicker placeholder="Choose a date" autocomplete="off" required>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="col-md-6">
-                    <div class="form-group mb-3">
-                      <label for="adults">Adults</label>
-                      <select name="adults" id="adults" class="form-select" required="">
-                        <option value="1">1 Adult</option>
-                        <option value="2">2 Adults</option>
-                        <option value="3">3 Adults</option>
-                        <option value="4">4+ Adults</option>
-                      </select>
-                    </div>
+                <div class="hero-search-date">
+                  <label for="checkin" class="visually-hidden">Date</label>
+                  <div class="date-picker-field">
+                    <i class="bi bi-calendar-heart-fill date-picker-icon" aria-hidden="true"></i>
+                    <input type="text" name="checkin" id="checkin" class="form-control" data-datepicker placeholder="Choose a date" autocomplete="off" required>
                   </div>
                 </div>
 
-                <div class="row">
-                  
-                  
-                </div>
-
-
-                <button type="submit" class="btn btn-primary w-100">{{ __('booking.submit') }}</button>
+                <button type="submit" class="btn btn-primary hero-search-submit" aria-label="{{ __('booking.submit') }}"><i class="bi bi-search" aria-hidden="true"></i><span class="hero-search-label">{{ __('booking.submit') }}</span></button>
               </form>
             </div>
           </div>

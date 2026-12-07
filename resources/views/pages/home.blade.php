@@ -23,40 +23,7 @@
 
       <div class="container" data-aos="fade-up" data-aos-delay="100">
 
-        <!-- About Us Content -->
-        <!-- <div class="row align-items-center mb-5">
-          <div class="col-lg-6" data-aos="fade-right" data-aos-delay="200">
-            <div class="content">
-              <h3>Explore the World with Confidence</h3>
-              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-              <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-              <div class="stats-row">
-                <div class="stat-item">
-                  <span data-purecounter-start="0" data-purecounter-end="1200" data-purecounter-duration="2" class="purecounter">0</span>
-                  <div class="stat-label">Happy Travelers</div>
-                </div>
-                <div class="stat-item">
-                  <span data-purecounter-start="0" data-purecounter-end="85" data-purecounter-duration="2" class="purecounter">0</span>
-                  <div class="stat-label">Countries Covered</div>
-                </div>
-                <div class="stat-item">
-                  <span data-purecounter-start="0" data-purecounter-end="15" data-purecounter-duration="2" class="purecounter">0</span>
-                  <div class="stat-label">Years Experience</div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-6" data-aos="fade-left" data-aos-delay="300">
-            <div class="about-image">
-              <img src="/assets/img/travel/showcase-8.webp" alt="Travel Experience" class="img-fluid rounded-4" loading="lazy" decoding="async">
-              <div class="experience-badge">
-                <div class="experience-number">15+</div>
-                <div class="experience-text">Years of Excellence</div>
-              </div>
-            </div>
-          </div>
-        </div> -->
-        <!-- End About Us Content -->
+        
 
         <!-- Featured Tours Section -->
         <section id="featured-tours" class="featured-tours section">
