@@ -1,4 +1,7 @@
 @extends('layouts.default')
+@section('media')
+    <link rel="stylesheet" href="{{ asset('assets/css/place-detail.css') }}?v={{ filemtime(public_path('assets/css/place-detail.css')) }}">
+@endsection
 @section('meta')
     @php
         $activity = $activityDetail[0];
@@ -26,37 +29,28 @@
 
 @php 
 $des = mediaContentUrls($activityDetail[0]->deskripsi ?? '');
-$desk = explode("</p>", $des) ;
+$isId = app()->getLocale() === 'id';
 @endphp
 @section('content')   
     <!-- Page Title -->
-    <div class="page-title dark-background" data-aos="fade" style="background-image: url(/assets/img/travel/showcase-8.webp);">
+    <div class="page-title place-detail-hero dark-background" data-aos="fade" style="background-image: url('{{ asset('assets/img/travel/showcase-8.webp') }}');">
       <div class="container position-relative">
+        <span class="place-detail-eyebrow">{{ $isId ? 'Jelajahi Bali' : 'Explore Bali' }}</span>
         <h1>{{ $activityDetail[0]->name }}</h1>
-        <nav class="breadcrumbs">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
           <ol>
-            <li><a href="{{ route('home') }}">Home</a></li>
-            <li class="current">Activity Details</li>
+            <li><a href="{{ route('home') }}">{{ $isId ? 'Beranda' : 'Home' }}</a></li>
+            <li><a href="{{ route('activities') }}">{{ $isId ? 'Aktivitas' : 'Activities' }}</a></li>
+            <li class="current">{{ $activityDetail[0]->name }}</li>
           </ol>
         </nav>
       </div>
     </div><!-- End Page Title -->
 
     <!-- ======= About Section ======= -->
-    <section id="about" class="about">
-        <div class="container" data-aos="fade-up">
-
-            <!-- <div class="section-header"> -->
-            <!-- <h2>About Us</h2> -->
-            <!-- <p>Tour Detail </p> -->
-            <!-- </div> -->
-            <div class="row">
-                <div class="col-lg-12 position-relative mt-0" data-aos="fade-up" data-aos-delay="150">
-                    <h4>{{ $activityDetail[0]->name }}</h4>
-                </div>
-                <div class="col-lg-6 position-relative mt-0" data-aos="fade-up" data-aos-delay="150">
-                    <p>{!! $desk[0] !!}</p>
-                </div>
+    <section id="about" class="place-detail">
+        <div class="container">
+            <div class="place-detail-layout">
                 @php
                     $activityPhotos = [];
                     if (!empty($activityDetail[0]->foto)) {
@@ -66,9 +60,10 @@ $desk = explode("</p>", $des) ;
                         $activityPhotos = ['1.webp', '2.webp', '3.webp', '4.webp', '5.webp'];
                     }
                     $featuredActivityPhotos = array_slice($activityPhotos, 0, 5);
+                    $activityPhotoUrls = array_map(fn ($photo) => mediaPhotoUrl('activity', $photo), $activityPhotos);
                 @endphp
 
-                <div class="col-lg-6 position-relative about-img mt-0" data-aos="fade-up" data-aos-delay="150">
+                <div class="place-detail-gallery">
                     <style>
                         .activity-gallery-showcase {
                             display: grid;
@@ -210,24 +205,24 @@ $desk = explode("</p>", $des) ;
                         }
                     </style>
 
-                    <div class="activity-gallery-showcase" id="activityGalleryShowcase">
+                    <div class="activity-gallery-showcase activity-gallery-count-{{ count($featuredActivityPhotos) }}" id="activityGalleryShowcase">
                         @foreach($featuredActivityPhotos as $index => $photo)
                             @php
                                 $photoPath = mediaPhotoUrl('activity', $photo);
                                 $showOverlay = $index === 4 && count($activityPhotos) > 5;
                             @endphp
 
-                            <div class="activity-gallery-item {{ $index === 0 ? 'featured' : '' }}" data-image="{{ $photoPath }}" data-index="{{ $index }}" aria-label="Open activity photo {{ $index + 1 }}">
-                                <img src="{{ $photoPath }}" alt="Activity photo {{ $index + 1 }}">
+                            <button type="button" class="activity-gallery-item {{ $index === 0 ? 'featured' : '' }}" data-index="{{ $index }}" aria-label="{{ $isId ? 'Buka foto aktivitas' : 'Open activity photo' }} {{ $index + 1 }}">
+                                <img src="{{ $photoPath }}" alt="{{ $activityDetail[0]->name }} - {{ $isId ? 'Foto' : 'Photo' }} {{ $index + 1 }}" @if ($index > 0) loading="lazy" @endif>
                                 @if ($showOverlay)
-                                    <div class="activity-gallery-overlay">+{{ count($activityPhotos) - 5 }} Foto</div>
+                                    <span class="activity-gallery-overlay">+{{ count($activityPhotos) - 5 }} {{ $isId ? 'Foto' : 'Photos' }}</span>
                                 @endif
-                            </div>
+                            </button>
                         @endforeach
                     </div>
 
                     <div class="activity-gallery-lightbox" id="activityGalleryLightbox" aria-label="Activity photo preview">
-                        <span class="activity-gallery-close" id="activityGalleryClose" aria-label="Close gallery">&times;</span>
+                        <button type="button" class="activity-gallery-close" id="activityGalleryClose" aria-label="{{ $isId ? 'Tutup galeri' : 'Close gallery' }}">&times;</button>
                         <button class="activity-gallery-nav-btn activity-gallery-nav-prev" id="activityGalleryPrevBtn" type="button" aria-label="Previous photo">&#8249;</button>
                         <img id="activityGalleryLightboxImage" src="" alt="Full size activity image">
                         <button class="activity-gallery-nav-btn activity-gallery-nav-next" id="activityGalleryNextBtn" type="button" aria-label="Next photo">&#8250;</button>
@@ -241,12 +236,13 @@ $desk = explode("</p>", $des) ;
                             const prevBtn = document.getElementById('activityGalleryPrevBtn');
                             const nextBtn = document.getElementById('activityGalleryNextBtn');
                             const items = Array.from(document.querySelectorAll('.activity-gallery-item'));
+                            const photos = @json($activityPhotoUrls);
                             let currentIndex = 0;
 
                             function openLightbox(index) {
-                                if (!items.length) return;
+                                if (!photos.length) return;
                                 currentIndex = index;
-                                modalImage.src = items[currentIndex].getAttribute('data-image');
+                                modalImage.src = photos[currentIndex];
                                 modal.classList.add('active');
                             }
 
@@ -256,15 +252,15 @@ $desk = explode("</p>", $des) ;
                             }
 
                             function showNext() {
-                                if (!items.length) return;
-                                currentIndex = (currentIndex + 1) % items.length;
-                                modalImage.src = items[currentIndex].getAttribute('data-image');
+                                if (!photos.length) return;
+                                currentIndex = (currentIndex + 1) % photos.length;
+                                modalImage.src = photos[currentIndex];
                             }
 
                             function showPrev() {
-                                if (!items.length) return;
-                                currentIndex = (currentIndex - 1 + items.length) % items.length;
-                                modalImage.src = items[currentIndex].getAttribute('data-image');
+                                if (!photos.length) return;
+                                currentIndex = (currentIndex - 1 + photos.length) % photos.length;
+                                modalImage.src = photos[currentIndex];
                             }
 
                             items.forEach(function (item, index) {
@@ -301,112 +297,17 @@ $desk = explode("</p>", $des) ;
                         });
                     </script>
                 </div>
+                <article class="place-detail-copy">
+                    <span class="place-detail-kicker">{{ $isId ? 'Tentang aktivitas' : 'About this activity' }}</span>
+                    <h2>{{ $activityDetail[0]->name }}</h2>
+                    @include('includes.place-itinerary-products', ['products' => $itineraryProducts, 'isId' => $isId])
+                    <div class="place-detail-content">{!! $des !!}</div>
+                </article>
                 </div>
-
-                <style>
-                    .activity-products {
-                        margin-top: 32px;
-                    }
-
-                    .activity-product-card {
-                        width: 100%;
-                        height: 100%;
-                        padding-bottom: 18px;
-                        overflow: hidden;
-                    }
-
-                    .activity-product-card .member-img {
-                        position: relative;
-                        height: 180px;
-                        overflow: hidden;
-                    }
-
-                    .activity-product-card .member-img img {
-                        width: 100%;
-                        height: 100%;
-                        object-fit: cover;
-                    }
-
-                    .activity-product-card .member-info {
-                        padding: 16px 18px 4px;
-                    }
-
-                    .activity-product-card .member-info h4 {
-                        margin-bottom: 8px;
-                        font-size: 1.05rem;
-                    }
-
-                    .activity-product-card .member-info p {
-                        margin-bottom: 0;
-                        font-size: 0.9rem;
-                        line-height: 1.55;
-                    }
-
-                    .activity-product-card .price {
-                        margin: 8px 18px 14px;
-                    }
-
-                    .activity-product-card .activity-booking {
-                        width: auto;
-                        margin: 0 18px;
-                    }
-
-                    .activity-product-card .activity-booking a {
-                        display: inline-block;
-                    }
-                </style>
-
-                <div class="row activity-products">
-                @php $code = $activityDetail[0]->code ; @endphp
-
-                @foreach($products as $prod)
-                @php $pr = explode(";", $prod->parent_type); @endphp
-                    @if(in_array($code, $pr))
-
-                    <!-- Menu Item -->
-                    <div class="col-xl-3 col-lg-4 col-md-6 d-flex align-items-stretch mb-4" data-aos="fade-up" data-aos-delay="300">
-                        <div class="chef-member activity-product-card">
-                        <div class="member-img">
-                            @php $gmbr = explode(";",$prod->product_foto) ; @endphp
-                            @php $desa = explode("</p>", mediaContentUrls($prod->product_des)) ; @endphp
-                            <img src="{{ mediaPhotoUrl('products', $gmbr[0]) }}" class="img-fluid" alt="" loading="lazy" decoding="async">
-                            @include('includes.product-recommendation-badge', ['product' => $prod])
-                            <div class="social">
-                            </div>
-                        </div>
-                        <div class="member-info">
-                            <h4>{{ $prod->product_name }}</h4>
-                            @if (!empty($prod->tour_duration))
-                                <span class="duration"><i class="bi bi-clock"></i> {{ $prod->tour_duration }}</span>
-                            @endif
-                            <!-- <span>Cook</span> -->
-                            <p>{!! cutText($desa[0], 300, 1) !!}</p>
-                        </div>
-                        <p class="price">USD {{ number_format($prod->price, 2) }} / person</p>
-                        <div class="form-group d-flex activity-booking">
-                            <a href="{{ route('checkout.show', ['type' => 'product', 'id' => $prod->id]) }}" class="btn-book-a-table">Book Now</a>
-                        </div>
-                        </div>
-                        
-                    </div><!-- End Chefs Member -->                    
-                    @endif
-                
-                @endforeach
-                </div>
-                
-                @php 
-                $leng = count($desk) ;
-                @endphp
-                @for($i = 1;$i < $leng ;$i++)
-                <div class="col-lg-12 position-relative mt-0" data-aos="fade-up" data-aos-delay="150">
-                    <p>{!! $desk[$i] !!}</p>
-                </div>
-                @endfor
-            </div>
-            
-
         </div>
     </section><!-- End About Section -->
+
+    @include('includes.place-area-products', ['products' => $areaProducts, 'isId' => $isId, 'ratings' => $ratings])
    
         <div class="modal fade" id="trModal-booking" tabindex="-1000" aria-labelledby="trModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">
@@ -422,7 +323,7 @@ $desk = explode("</p>", $des) ;
                 <form cautocomplete="off" >
                     <div class="row">
                         <div class="col-xl-6 form-group">
-                            <input type="hidden" name="code" class="form-control" id="code" value="{{ $prod->code }}">
+                            <input type="hidden" name="code" class="form-control" id="code" value="{{ $prod->code ?? '' }}">
                         <input type="text" name="name_act" class="form-control" id="name_act" placeholder="Name" required>
                         </div>
                             <div class="col-xl-6 form-group">

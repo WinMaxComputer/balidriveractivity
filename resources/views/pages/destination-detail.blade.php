@@ -1,8 +1,10 @@
 @php 
     $des = mediaContentUrls($destinationDetail[0]->deskripsi ?? '');
-    $desk = explode("</p>", $des) ;
 @endphp
 @extends('layouts.default')
+@section('media')
+    <link rel="stylesheet" href="{{ asset('assets/css/place-detail.css') }}?v={{ filemtime(public_path('assets/css/place-detail.css')) }}">
+@endsection
 @section('meta')
     @php
         $destination = $destinationDetail[0];
@@ -49,15 +51,16 @@
     @endphp
 
     <!-- Page Title -->
-    <div class="page-title dark-background" data-aos="fade" style="background-image: url(/assets/img/travel/showcase-8.webp);">
+    <div class="page-title place-detail-hero dark-background" data-aos="fade" style="background-image: url('{{ asset('assets/img/travel/showcase-8.webp') }}');">
       <div class="container position-relative">
+        <span class="place-detail-eyebrow">{{ $isId ? 'Jelajahi Bali' : 'Explore Bali' }}</span>
         <h1>{{ $destinationDetail[0]->name }}</h1>
         @if ($areaLabel !== '')
           <p><i class="bi bi-geo-alt-fill"></i> {{ $areaLabel }}</p>
         @endif
-        <nav class="breadcrumbs">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
           <ol>
-            <li><a href="{{ route('home') }}">Home</a></li>
+            <li><a href="{{ route('home') }}">{{ $isId ? 'Beranda' : 'Home' }}</a></li>
             <li><a href="{{ route('destinations') }}">{{ $isId ? 'Destinasi' : 'Destinations' }}</a></li>
             <li class="current">{{ $destinationDetail[0]->name }}</li>
           </ol>
@@ -66,93 +69,53 @@
     </div><!-- End Page Title -->
     
 
-    <!-- ======= About Section ======= -->
-    <section id="about" class="about">
-        <div class="container" data-aos="fade-up">
-
-            <!-- <div class="section-header"> -->
-            <!-- <h2>About Us</h2> -->
-            <!-- <p>Tour Detail </p> -->
-            <!-- </div> -->
-            <div class="row">
-                <div class="col-lg-6 position-relative mt-0" data-aos="fade-up" data-aos-delay="150">
-                    <p>{!! $desk[0] !!}</p>
-                </div>
-                <div class="col-lg-6 position-relative img-blog mt-0" data-aos="fade-up" data-aos-delay="150">
+    @php $gmbr = array_values(array_filter(explode(';', $destinationDetail[0]->foto ?? ''), 'strlen')); @endphp
+    <section id="about" class="place-detail">
+        <div class="container">
+            <div class="place-detail-layout {{ !$gmbr ? 'place-detail-layout--no-gallery' : '' }}">
+                @if ($gmbr)
+                <div class="place-detail-gallery">
                     <div id="destinationCarousel" class="carousel slide" data-ride="carousel" data-bs-ride="carousel">
+                        @if (count($gmbr) > 1)
                         <ol class="carousel-indicators">
-
-                        @php $gmbr = array_values(array_filter(explode(';', $destinationDetail[0]->foto ?? ''), 'strlen')); @endphp
                         @foreach($gmbr as $value)
-                        <li data-target="#destinationCarousel" data-bs-target="#destinationCarousel" data-slide-to="{{ $loop->index }}" data-bs-slide-to="{{ $loop->index }}" class="{{ $loop->first ? 'active' : '' }}"></li>
+                        <li data-target="#destinationCarousel" data-bs-target="#destinationCarousel" data-slide-to="{{ $loop->index }}" data-bs-slide-to="{{ $loop->index }}" class="{{ $loop->first ? 'active' : '' }}" aria-label="{{ $isId ? 'Foto' : 'Photo' }} {{ $loop->iteration }}"></li>
                         @endforeach
                         </ol>
+                        @endif
                         <div class="carousel-inner">
                         @foreach($gmbr as $key => $slider)
                         <div class="carousel-item {{$key == 0 ? 'active' : ''}}">
-                            <img src="{{ mediaPhotoUrl('destinasi', $slider) }}" class="d-block w-100" alt="{{ $destinationDetail[0]->name }}">
+                            <img src="{{ mediaPhotoUrl('destinasi', $slider) }}" class="d-block w-100" alt="{{ $destinationDetail[0]->name }} - {{ $isId ? 'Foto' : 'Photo' }} {{ $loop->iteration }}" @if (!$loop->first) loading="lazy" @endif>
                         </div>
                         @endforeach
                         </div>
+                        @if (count($gmbr) > 1)
                         <a class="carousel-control-prev" href="#destinationCarousel" role="button" data-slide="prev" data-bs-slide="prev" data-bs-target="#destinationCarousel">
                         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                        <span class="sr-only visually-hidden">Previous</span>
+                        <span class="sr-only visually-hidden">{{ $isId ? 'Foto sebelumnya' : 'Previous photo' }}</span>
                         </a>
                         <a class="carousel-control-next" href="#destinationCarousel" role="button" data-slide="next" data-bs-slide="next" data-bs-target="#destinationCarousel">
                         <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                        <span class="sr-only visually-hidden">Next</span>
+                        <span class="sr-only visually-hidden">{{ $isId ? 'Foto berikutnya' : 'Next photo' }}</span>
                         </a>
+                        @endif
                     </div>
-                    
                 </div>
-                @php 
-                $leng = count($desk) ;
-                @endphp
-                @for($i = 1;$i < $leng ;$i++)
-                <div class="col-lg-12 position-relative mt-0" data-aos="fade-up" data-aos-delay="150">
-                    <p>{!! $desk[$i] !!}</p>
-                </div>
-                @endfor
+                @endif
+                <article class="place-detail-copy">
+                    <span class="place-detail-kicker">{{ $isId ? 'Tentang destinasi' : 'About this destination' }}</span>
+                    <h2>{{ $destinationDetail[0]->name }}</h2>
+                    @if ($areaLabel !== '')
+                        <p class="place-detail-location"><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ $areaLabel }}</p>
+                    @endif
+                    @include('includes.place-itinerary-products', ['products' => $itineraryProducts, 'isId' => $isId])
+                    <div class="place-detail-content">{!! $des !!}</div>
+                </article>
             </div>
-            
-
         </div>
-    </section><!-- End About Section -->
+    </section>
 
-    @if ($relatedProducts->isNotEmpty())
-    <section id="related-products" class="home-tour-list section">
-      <div class="container" data-aos="fade-up">
-        <h3 class="section-subtitle mb-4">{{ $isId ? 'Tur yang Mungkin Anda Suka' : 'You Might Also Like' }}</h3>
-        <div class="row gy-4">
-          @foreach ($relatedProducts as $prd)
-            @php $productPhotos = array_values(array_filter(explode(';', $prd->product_foto ?? ''), 'strlen')); @endphp
-            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
-              <div class="tour-card">
-                <div class="tour-image">
-                  @if ($productPhotos)
-                    <a href="{{ route('mix_packages.detail', $prd->slug) }}" class="tour-image-link" aria-label="{{ $prd->product_name }}"><img src="{{ mediaPhotoUrl('products', $productPhotos[0]) }}" alt="{{ $prd->product_name }}" class="img-fluid" loading="lazy"></a>
-                  @endif
-                  @include('includes.product-recommendation-badge', ['product' => $prd])
-                  @include('includes.product-price', ['prd' => $prd])
-                </div>
-                <div class="tour-content">
-                  <h5><a href="{{ route('mix_packages.detail', $prd->slug) }}" class="tour-title-link">{{ $prd->product_name }}</a></h5>
-                  @if (!empty($prd->tour_duration))
-                    <div class="tour-meta">
-                      <span class="duration"><i class="bi bi-clock"></i> {{ $prd->tour_duration }}</span>
-                    </div>
-                  @endif
-                  <div class="tour-action">
-                    <a href="{{ route('mix_packages.detail', $prd->slug) }}" class="btn-book">{{ $isId ? 'Lihat Tur' : 'View Tour' }}</a>
-                    @include('includes.rating-summary', ['rating' => $ratings->get($prd->code)])
-                  </div>
-                </div>
-              </div>
-            </div>
-          @endforeach
-        </div>
-      </div>
-    </section><!-- End Related Products -->
-    @endif
+    @include('includes.place-area-products', ['products' => $areaProducts, 'isId' => $isId, 'ratings' => $ratings])
 
 @stop

@@ -42,6 +42,8 @@ class DestinationFormTest extends TestCase
             $table->decimal('price', 12, 2)->default(0);
             $table->text('product_foto')->nullable();
             $table->text('dst_type')->nullable();
+            $table->text('parent_type')->nullable();
+            $table->text('itinerary')->nullable();
             $table->string('tour_duration')->nullable();
             $table->string('recommendation_badge')->nullable();
             $table->timestamps();
@@ -125,29 +127,67 @@ class DestinationFormTest extends TestCase
             ->assertSee('hreflang="id"')->assertSee('/id/destinations/pantai-bali');
     }
 
-    public function test_destination_detail_suggests_related_products_first_then_others(): void
+    public function test_destination_detail_separates_itinerary_products_from_area_recommendations(): void
     {
-        DB::table('destinations')->insert([
-            'code' => 'DST1', 'name' => 'Bali Beach', 'slug' => 'bali-beach', 'lang' => 'en',
-            'type' => 'south;ubud', 'deskripsi' => '<p>Sunny beach.</p>', 'created_at' => now(), 'updated_at' => now(),
-        ]);
+        foreach ([['DST1', 'bali-beach', 'south;ubud'], ['DST2', 'bali-cliff', 'south'], ['DST3', 'bali-lake', 'north']] as [$code, $slug, $type]) {
+            DB::table('destinations')->insert([
+                'code' => $code, 'name' => ucfirst($slug), 'slug' => $slug, 'lang' => 'en',
+                'type' => $type, 'deskripsi' => '<p>Sunny.</p>', 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
         DB::table('destination_fotos')->insert([
             'code' => 'DST1', 'foto' => 'beach.webp;', 'created_at' => now(), 'updated_at' => now(),
         ]);
+        $itinerary = json_encode(['format' => 'product_itinerary_v1', 'items' => [
+            ['reference' => 'destination:1', 'note' => '', 'legacy_html' => false],
+        ]]);
         foreach ([
-            ['P1', 'Beach Tour', 'DST1;'],
-            ['P2', 'Other Tour', 'DST2;'],
-        ] as [$code, $name, $destinations]) {
+            ['P1', 'Beach Tour', 'DST1;', $itinerary, 'a.webp;b.webp;'],
+            ['P2', 'Cliff Tour', 'DST2;', null, 'p.webp;'],
+            ['P3', 'Lake Tour', 'DST3;', null, 'p.webp;'],
+            ['P4', 'Category Only Tour', 'DST1;', null, 'p.webp;'],
+        ] as [$code, $name, $destinations, $items, $photos]) {
             DB::table('products')->insert([
                 'code' => $code, 'product_name' => $name, 'slug' => strtolower($code), 'lang' => 'en',
-                'price' => 100, 'product_foto' => 'p.webp;', 'dst_type' => $destinations,
+                'price' => 100, 'product_foto' => $photos, 'dst_type' => $destinations, 'itinerary' => $items,
                 'created_at' => now(), 'updated_at' => now(),
             ]);
         }
 
+        $response = $this->get(route('destinations.detail', ['locale' => 'en', 'slug' => 'bali-beach']))
+            ->assertOk()->assertSee('Featured in these tours')->assertSee('More Tours in')->assertSee('This Area')
+            ->assertSee('Beach Tour')->assertSee('Cliff Tour')->assertSee('Category Only Tour')
+            ->assertDontSee('Lake Tour')->assertSee('South Bali')
+            ->assertSee('a.webp')->assertSee('b.webp')->assertSee('1 / 2');
+        $html = $response->getContent();
+        $this->assertSame(1, substr_count($html, 'class="place-itinerary-products"'));
+        $this->assertSame(2, substr_count($html, 'class="tour-card"'));
+    }
+
+    public function test_destination_detail_preserves_rich_content_and_handles_photo_counts(): void
+    {
+        DB::table('destinations')->insert([
+            'code' => 'DST1', 'name' => 'Bali Beach', 'slug' => 'bali-beach', 'lang' => 'en',
+            'type' => 'south', 'deskripsi' => '<h3>Explore</h3><p>First paragraph.</p><ul><li>Second section</li></ul>',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('destination_fotos')->insert([
+            'code' => 'DST1', 'foto' => 'beach.webp;', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
         $this->get(route('destinations.detail', ['locale' => 'en', 'slug' => 'bali-beach']))
-            ->assertOk()->assertSee('You Might Also Like')
-            ->assertSee('Beach Tour')->assertSee('Other Tour')->assertSee('South Bali');
+            ->assertOk()
+            ->assertSee('<h3>Explore</h3><p>First paragraph.</p><ul><li>Second section</li></ul>', false)
+            ->assertSee('beach.webp')
+            ->assertDontSee('carousel-control-next');
+
+        DB::table('destination_fotos')->where('code', 'DST1')->update(['foto' => 'beach.webp;sunset.webp;']);
+        $this->get(route('destinations.detail', ['locale' => 'en', 'slug' => 'bali-beach']))
+            ->assertOk()->assertSee('sunset.webp')->assertSee('carousel-control-next');
+
+        DB::table('destination_fotos')->where('code', 'DST1')->update(['foto' => '']);
+        $this->get(route('destinations.detail', ['locale' => 'en', 'slug' => 'bali-beach']))
+            ->assertOk()->assertSee('place-detail-layout--no-gallery')->assertDontSee('id="destinationCarousel"', false);
     }
 
     public function test_destination_rejects_duplicate_translation_language(): void

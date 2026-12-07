@@ -13,6 +13,8 @@ use App\Models\Gallery;
 use App\Models\Rate;
 use App\Models\Review;
 use App\Support\ProductItinerary;
+use App\Support\PlaceProducts;
+use App\Support\DestinationAreas;
 use Stevebauman\Location\Facades\Location;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Session;
@@ -30,7 +32,7 @@ class bookingController extends Controller
     //
 
     public function tour(Request $request){
-        $perPage = $request->query('per_page', 100);
+        $perPage = $request->query('per_page', 500);
         $defaultLocale = app()->getLocale();
         $searchTerm = trim((string) $request->query('destination', ''));
         $destinationCodes = collect();
@@ -109,6 +111,10 @@ class bookingController extends Controller
                     ->select('activities.*', 'activity_fotos.foto')
                     ->get();
         $ratings = Review::ratingSummaries($products->getCollection()->pluck('code')->merge($tur->pluck('code')));
+        $areaOptions = DestinationAreas::options();
+        $productAreas = PlaceProducts::areaKeysByProduct($products->getCollection());
+        $usedAreas = collect($productAreas)->flatten()->unique();
+        $areaOptions = array_intersect_key($areaOptions, $usedAreas->flip()->all());
         // $products = DB::table('products')->orderBy('id', 'desc')->get();
         return view('pages.tour', [
             'tour' => $tur,
@@ -118,6 +124,8 @@ class bookingController extends Controller
             'ratings' => $ratings,
             'availableTags' => $availableTags,
             'activeTag' => $activeTag,
+            'areaOptions' => $areaOptions,
+            'productAreas' => $productAreas,
         ]);
     }
     public function mix(Request $request){
@@ -244,21 +252,11 @@ class bookingController extends Controller
             ->whereNotNull('slug')->where('slug', '!=', '')
             ->get(['lang', 'slug']);
                         // dd($destinationDetail);
-        $destinationCode = $destinationDetail[0]->code;
-        $productColumns = ['id', 'code', 'product_name', 'slug', 'price', 'discount_percent', 'discount_percent_2_3', 'discount_percent_4_plus', 'product_foto', 'tour_duration', 'recommendation_badge'];
-        $relatedProducts = DB::table('products')->where('lang', app()->getLocale())
-            ->where('dst_type', 'like', '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $destinationCode).';%')
-            ->inRandomOrder()->limit(4)->get($productColumns);
-        if ($relatedProducts->count() < 4) {
-            $fillers = DB::table('products')->where('lang', app()->getLocale())
-                ->whereNotIn('id', $relatedProducts->pluck('id'))
-                ->inRandomOrder()->limit(4 - $relatedProducts->count())->get($productColumns);
-            $relatedProducts = $relatedProducts->concat($fillers);
-        }
-        $ratings = Review::ratingSummaries($relatedProducts->pluck('code'));
+        ['itinerary' => $itineraryProducts, 'area' => $areaProducts] = \App\Support\PlaceProducts::forPlace('destination', $destinationDetail[0], app()->getLocale());
+        $ratings = Review::ratingSummaries($itineraryProducts->pluck('code')->merge($areaProducts->pluck('code')));
         $areaNames = collect(\App\Support\DestinationAreas::options());
 
-        return view('pages.destination-detail', compact('destinationDetail', 'destinationTranslations', 'relatedProducts', 'ratings', 'areaNames'));
+        return view('pages.destination-detail', compact('destinationDetail', 'destinationTranslations', 'itineraryProducts', 'areaProducts', 'ratings', 'areaNames'));
     }
 
     public function activity()
@@ -281,12 +279,14 @@ class bookingController extends Controller
         $activityTranslations = DB::table('activities')->where('code', $activityDetail[0]->code)
             ->whereNotNull('slug')->where('slug', '!=', '')
             ->get(['lang', 'slug']);
-        $product = DB::table('products')->get();
+        ['itinerary' => $itineraryProducts, 'area' => $areaProducts] = \App\Support\PlaceProducts::forPlace('activity', $activityDetail[0], app()->getLocale());
         $country = DB::table('countries')->get();
         return view('pages.activity-detail', [
             'activityDetail' => $activityDetail,
             'activityTranslations' => $activityTranslations,
-            'products' => $product,
+            'itineraryProducts' => $itineraryProducts,
+            'areaProducts' => $areaProducts,
+            'ratings' => Review::ratingSummaries($itineraryProducts->pluck('code')->merge($areaProducts->pluck('code'))),
             'country' => $country,
         ]);
     }

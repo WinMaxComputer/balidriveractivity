@@ -1,4 +1,7 @@
 @extends('layouts.default')
+@section('media')
+    <link rel="stylesheet" href="{{ asset('assets/css/place-detail.css') }}?v={{ filemtime(public_path('assets/css/place-detail.css')) }}">
+@endsection
 @section('meta')
     <title>Bali Tour Packages with Private Driver - Bali Scenic</title>
     <meta content="Browse Bali tour packages with a private driver service. Customisable itineraries, fixed prices and friendly local guides." name="description">
@@ -21,7 +24,7 @@
     </div><!-- End Page Title -->
     
     <!-- Travel Tours Section -->
-    <section id="travel-tours" class="travel-tours section">
+    <section id="travel-tours" class="featured-tours section">
 
       <div class="container" data-aos="fade-up" data-aos-delay="100">
 
@@ -95,15 +98,34 @@
         </div>
         @endif
 
-        <section class="home-tour-list">
+        <section class="home-tour-list tour-filterable" id="tourList" data-page-size="12">
           <h3 class="section-subtitle mb-4">{{ $searchTerm !== '' ? 'Matching Mix Tours and Products' : 'All Mix Tours' }}</h3>
-          <div class="row gy-6">
+          @php $isId = app()->getLocale() === 'id'; $areaOptions ??= []; $productAreas ??= []; @endphp
+          <div class="tour-sort-bar" role="toolbar" aria-label="{{ $isId ? 'Filter tur' : 'Filter tours' }}">
+            <button type="button" class="tour-sort-btn active" data-filter="featured">{{ $isId ? 'Unggulan' : 'Featured' }}</button>
+            <button type="button" class="tour-sort-btn" data-filter="popular">{{ $isId ? 'Populer' : 'Popular' }}</button>
+            <button type="button" class="tour-sort-btn" data-filter="best">{{ $isId ? 'Pilihan Terbaik' : 'Best Choice' }}</button>
+            <button type="button" class="tour-sort-btn" data-filter="offer">{{ $isId ? 'Penawaran Spesial' : 'Special Offer' }}</button>
+            <button type="button" class="tour-sort-btn" data-filter="low">{{ $isId ? 'Harga Terendah' : 'Low Price' }}</button>
+            @if (count($areaOptions))
+              <select class="tour-sort-area" aria-label="Area">
+                <option value="">{{ $isId ? 'Semua Area' : 'All Areas' }}</option>
+                @foreach ($areaOptions as $areaKey => $areaLabel)
+                  <option value="{{ $areaKey }}">{{ $areaLabel }}</option>
+                @endforeach
+              </select>
+            @endif
+          </div>
+          <div class="row gy-6 row-cols-2 row-cols-md-3 row-cols-lg-5 tour-grid" id="tourGrid">
               @foreach ($product as $prd)
-              <div class="col-lg-3 col-md-3" data-aos="fade-up" data-aos-delay="200">
+              @php
+                $discountPercent = max(0, min(100, (int) ($prd->discount_percent ?? 0)), min(100, (int) ($prd->discount_percent_2_3 ?? 0)), min(100, (int) ($prd->discount_percent_4_plus ?? 0)));
+                $badge = $prd->recommendation_badge ?? '';
+              @endphp
+              <div class="col tour-item" data-order="{{ $loop->index }}" data-badge="{{ $badge }}" data-offer="{{ $discountPercent > 0 ? 1 : 0 }}" data-price="{{ discountedPrice($prd->price, $discountPercent) }}" data-areas="{{ implode(' ', $productAreas[$prd->id] ?? []) }}">
                 <div class="tour-card">
                   <div class="tour-image">
-                    @php $gmbr = explode(";",$prd->product_foto) ; @endphp
-                    <a href="{{ route('mix_packages.detail', $prd->slug) }}" class="tour-image-link" aria-label="{{ $prd->product_name }}"><img src="{{ mediaPhotoUrl('products', $gmbr[0]) }}" alt="{{ $prd->product_name }}" class="img-fluid" loading="lazy"></a>
+                    @include('includes.product-photo-slider', ['prd' => $prd, 'isId' => $isId, 'lazy' => true])
                     @include('includes.product-recommendation-badge', ['product' => $prd])
                     @include('includes.product-price', ['prd' => $prd])
                   </div>
@@ -129,11 +151,63 @@
                 </div>
               </div>
               @endforeach
-              @if ($product->isEmpty() && ($searchTerm !== '' || $activeTag !== ''))
-                <p>No matching mix tours or products found.</p>
-              @endif
+          </div>
+          <p class="tour-empty" id="tourEmpty" @if ($product->isNotEmpty()) hidden @endif>{{ $isId ? 'Tidak ada tur yang cocok.' : 'No matching mix tours or products found.' }}</p>
+          <div class="text-center mt-5">
+            <button type="button" class="btn-view-all tour-load-more" id="tourLoadMore" hidden>{{ $isId ? 'Muat Lebih Banyak' : 'Load More' }}</button>
           </div>
         </section>
+
+        <script>
+          (function () {
+            var root = document.getElementById('tourList');
+            var grid = document.getElementById('tourGrid');
+            var more = document.getElementById('tourLoadMore');
+            var empty = document.getElementById('tourEmpty');
+            var select = root.querySelector('.tour-sort-area');
+            var size = Number(root.dataset.pageSize);
+            var items = Array.prototype.slice.call(grid.children);
+            var filter = 'featured';
+            var shown = size;
+
+            function matches(item) {
+              var d = item.dataset;
+              if (select && select.value && d.areas.split(' ').indexOf(select.value) === -1) return false;
+              if (filter === 'popular') return d.badge === 'popular';
+              if (filter === 'best') return d.badge === 'top_pick' || d.badge === 'best_value';
+              if (filter === 'offer') return d.offer === '1';
+              return true;
+            }
+
+            function render() {
+              var list = items.slice().sort(function (a, b) {
+                return filter === 'low' ? a.dataset.price - b.dataset.price : a.dataset.order - b.dataset.order;
+              });
+              var visible = 0, total = 0;
+              list.forEach(function (item) {
+                grid.appendChild(item);
+                var ok = matches(item);
+                if (ok) total++;
+                item.hidden = !(ok && visible < shown);
+                if (!item.hidden) visible++;
+              });
+              more.hidden = visible >= total;
+              empty.hidden = total > 0;
+            }
+
+            root.querySelectorAll('.tour-sort-btn').forEach(function (button) {
+              button.addEventListener('click', function () {
+                root.querySelectorAll('.tour-sort-btn').forEach(function (b) { b.classList.toggle('active', b === button); });
+                filter = button.dataset.filter;
+                shown = size;
+                render();
+              });
+            });
+            if (select) select.addEventListener('change', function () { shown = size; render(); });
+            more.addEventListener('click', function () { shown += size; render(); });
+            render();
+          })();
+        </script>
         
         <!-- Pagination 2 Section -->
         <section >

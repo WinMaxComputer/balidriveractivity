@@ -181,4 +181,75 @@ class ActivityFormTest extends TestCase
         ]))->assertRedirect(route('pages.activity', 'all'))->assertSessionHasNoErrors();
         $this->assertDatabaseHas('activities', ['id' => $id, 'lang' => 'legacy', 'type' => 'other', 'area' => '99;']);
     }
+
+    public function test_activity_detail_preserves_content_and_allows_browsing_all_photos(): void
+    {
+        Schema::create('products', function (Blueprint $table) {
+            $table->id();
+            $table->string('code');
+            $table->string('product_name');
+            $table->string('slug');
+            $table->string('lang');
+            $table->text('product_foto');
+            $table->text('dst_type')->nullable();
+            $table->text('parent_type')->nullable();
+            $table->text('itinerary')->nullable();
+            $table->decimal('price');
+            $table->string('tour_duration')->nullable();
+            $table->string('recommendation_badge')->nullable();
+        });
+        Schema::create('review_ratings', function (Blueprint $table) {
+            $table->id();
+            $table->string('product_code');
+            $table->integer('star_rating');
+            $table->string('status');
+        });
+        Schema::create('destinations', function (Blueprint $table) {
+            $table->id();
+            $table->string('code');
+            $table->string('type');
+        });
+        Schema::create('countries', function (Blueprint $table) {
+            $table->string('country_code');
+            $table->string('country_name');
+        });
+        DB::table('activities')->insert([
+            ['code' => 'ACT1', 'name' => 'Rafting', 'slug' => 'rafting', 'lang' => 'en',
+                'type' => 'water', 'area' => '1;', 'deskripsi' => '<p>First paragraph.</p><ul><li>Second section</li></ul>'],
+            ['code' => 'ACT2', 'name' => 'Cycling', 'slug' => 'cycling', 'lang' => 'en',
+                'type' => 'land', 'area' => '1;', 'deskripsi' => '<p>Cycle.</p>'],
+            ['code' => 'ACT3', 'name' => 'Diving', 'slug' => 'diving', 'lang' => 'en',
+                'type' => 'water', 'area' => '5;', 'deskripsi' => '<p>Dive.</p>'],
+        ]);
+        DB::table('activity_fotos')->insert([
+            'code' => 'ACT1', 'foto' => '1.webp;2.webp;3.webp;4.webp;5.webp;6.webp;',
+        ]);
+        $itinerary = json_encode(['format' => 'product_itinerary_v1', 'items' => [
+            ['reference' => 'activity:1', 'note' => '', 'legacy_html' => false],
+        ]]);
+        foreach ([
+            ['River trip', 'ACT1;', $itinerary],
+            ['Bike trip', 'ACT2;', null],
+            ['Sea trip', 'ACT3;', null],
+        ] as $index => [$name, $activities, $items]) {
+            DB::table('products')->insert([
+                'code' => 'PROD'.($index + 1), 'product_name' => $name, 'slug' => 'p'.($index + 1), 'lang' => 'en',
+                'parent_type' => $activities, 'itinerary' => $items, 'product_foto' => 'trip.webp;', 'price' => 25,
+            ]);
+        }
+
+        $response = $this->get(route('activities.detail', ['locale' => 'en', 'slug' => 'rafting']));
+        $response->assertOk()
+            ->assertSee('<p>First paragraph.</p><ul><li>Second section</li></ul>', false)
+            ->assertSee('+1 Photos')
+            ->assertSee('6.webp')
+            ->assertSee('Featured in these tours')->assertSee('River trip')
+            ->assertSee('More Tours in')->assertSee('This Area')->assertSee('Bike trip')
+            ->assertDontSee('Sea trip');
+        $this->assertSame(1, substr_count($response->getContent(), 'class="tour-card"'));
+
+        DB::table('products')->delete();
+        $this->get(route('activities.detail', ['locale' => 'en', 'slug' => 'rafting']))
+            ->assertOk()->assertDontSee('Featured in these tours')->assertDontSee('More Tours in');
+    }
 }

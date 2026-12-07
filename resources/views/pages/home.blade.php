@@ -1,4 +1,7 @@
 @extends('layouts.default')
+@section('media')
+    <link rel="stylesheet" href="{{ asset('assets/css/place-detail.css') }}?v={{ filemtime(public_path('assets/css/place-detail.css')) }}">
+@endsection
 @section('meta')
     <title>Bali Scenic - Private Driver, Airport Transfer & Tours in Bali</title>
     <meta name="description" content="Discover and book unique travel experiences in Bali with bali scenic. From cultural tours to adventure activities, find authentic local experiences at the best prices.">
@@ -71,8 +74,7 @@
               <div class="col" data-aos="fade-up" data-aos-delay="200">
                 <div class="tour-card">
                   <div class="tour-image">
-                    @php $gmbr = explode(";",$prd->product_foto) ; @endphp
-                    <a href="{{ route('mix_packages.detail', $prd->slug) }}" class="tour-image-link" aria-label="{{ $prd->product_name }}"><img src="{{ mediaPhotoUrl('products', $gmbr[0]) }}" alt="Serene Beach Retreat" class="img-fluid" loading="lazy"></a>
+                    @include('includes.product-photo-slider', ['prd' => $prd, 'isId' => app()->getLocale() === 'id', 'lazy' => true])
                     @include('includes.product-recommendation-badge', ['product' => $prd])
                     @include('includes.product-price', ['prd' => $prd])
                     

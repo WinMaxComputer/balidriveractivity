@@ -10,7 +10,7 @@
     <div class="page-title dark-background" data-aos="fade" style="background-image: url(/assets/img/banner/{{ $banner ?? 'act.webp' }});">
       <div class="container position-relative">
         <h1>Activity</h1>
-        <p>Esse dolorum voluptatum ullam est sint nemo et est ipsa porro placeat quibusdam quia assumenda numquam molestias.</p>
+        <p>Adventure, culture, and water activities across Bali. Pick your favorites and add them to your own tour.</p>
         <nav class="breadcrumbs">
           <ol>
             <li><a href="{{ route('home') }}">Home</a></li>
@@ -54,10 +54,6 @@
                     <div class="destination-info">
                       <h4>{{ $act->name }}</h4>
                       <p>{!! cutText(mediaContentUrls($act->deskripsi), 100, 3) !!}</p>
-                      <div class="destination-stats">
-                        <span class="tours-available"><i class="bi bi-map"></i> 15 Escapes</span>
-                        <span class="starting-price">From $2,450</span>
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -74,11 +70,11 @@
           <div class="col-lg-10 mx-auto text-center" data-aos="fade-up" data-aos-delay="400">
             <div class="planning-assistance">
               <div class="assistance-content">
-                <h3>Let Our Team Help Curate Your Perfect Expedition</h3>
-                <p>Unsure which destination aligns with your travel aspirations? Our seasoned travel advisors are poised to design a bespoke itinerary tailored just for you.</p>
+                <h3>Not sure which activity fits your trip?</h3>
+                <p>Combine your favorite activities into one itinerary, or browse our ready-made packages and destinations.</p>
                 <div class="assistance-actions">
-                  <a href="#" class="btn btn-primary">Receive Complimentary Consultation</a>
-                  <a href="#" class="btn btn-outline">Explore All Available Tours</a>
+                  <a href="{{ route('tour_packages') }}" class="btn btn-primary">Explore Tour Packages</a>
+                  <a href="{{ route('destinations') }}" class="btn btn-outline">Explore Destinations</a>
                 </div>
               </div>
             </div>
