@@ -126,7 +126,8 @@
             </div>
           </div>
 
-          <button type="submit" class="btn btn-fill btn-primary">Simpan</button>
+          <button type="submit" id="destination-save" class="btn btn-fill btn-primary">Simpan</button>
+          <span id="destination-upload-status" role="status" aria-live="polite"></span>
           <a href="{{ route('pages.destinasi') }}" class="btn btn-secondary">Cancel</a>
         </form>
       </div>
@@ -223,6 +224,7 @@
             size: 12345,
             type: 'image/jpeg',
             accepted: true,
+            status: Dropzone.SUCCESS,
             destinationPhotoName: photoName,
             existingPhoto: savedPhotos.indexOf(photoName) !== -1
           };
@@ -232,6 +234,32 @@
           this.files.push(mockFile);
           $('<input>', { type: 'hidden', name: 'document[]', value: photoName }).appendTo('#destination-form');
         }, this);
+
+        var dropzone = this;
+        var saveButton = $('#destination-save');
+        var uploadStatus = $('#destination-upload-status');
+
+        function updateUploadState() {
+          var hasFailed = dropzone.files.some(function (file) {
+            return file.status === Dropzone.ERROR || file.status === Dropzone.CANCELED;
+          });
+          var isUploading = dropzone.files.some(function (file) {
+            return file.status !== Dropzone.SUCCESS && file.status !== Dropzone.ERROR && file.status !== Dropzone.CANCELED;
+          });
+          saveButton.prop('disabled', isUploading || hasFailed);
+          uploadStatus.text(isUploading
+            ? 'Please wait until all photos finish uploading.'
+            : (hasFailed ? 'Remove failed photos and upload them again before saving.' : ''));
+          return !isUploading && !hasFailed;
+        }
+
+        this.on('addedfile', updateUploadState);
+        this.on('complete', updateUploadState);
+        this.on('removedfile', updateUploadState);
+        $('#destination-form').on('submit', function (event) {
+          if (!updateUploadState()) event.preventDefault();
+        });
+        updateUploadState();
       }
     };
   })(jQuery);
