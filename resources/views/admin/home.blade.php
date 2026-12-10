@@ -39,7 +39,7 @@
     <div class="col-lg-6">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h4 class="card-title mb-0">Recent transfer orders</h4>
+                <h4 class="card-title mb-0">Recent transfer and car charter orders</h4>
                 <a href="{{ route('pages.transfer-order') }}">View all</a>
             </div>
             <div class="card-body">

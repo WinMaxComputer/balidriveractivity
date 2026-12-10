@@ -13,9 +13,11 @@ class TransferOrderController extends Controller
     public function show(Request $request)
     {
         $token = Str::random(64);
+        $charterToken = Str::random(64);
         $request->session()->put('transfer_tokens.'.$token, true);
+        $request->session()->put('transfer_tokens.'.$charterToken, true);
 
-        return response()->view('pages.transfer', ['token' => $token, 'transferAreas' => \App\Support\TransferAreas::priced()])
+        return response()->view('pages.transfer', ['token' => $token, 'charterToken' => $charterToken, 'transferAreas' => \App\Support\TransferAreas::priced()])
             ->header('Cache-Control', 'private, no-store');
     }
 
@@ -26,7 +28,7 @@ class TransferOrderController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:100'],
             'mobile' => ['required', 'string', 'max:50'],
-            'booking_type' => ['required', Rule::in(['arrival', 'departure'])],
+            'booking_type' => ['required', Rule::in(['arrival', 'departure', 'charter'])],
             'destination' => ['required', 'string', 'max:2000'],
             'pickup_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'flight_number' => ['nullable', 'string', 'max:50'],
@@ -36,6 +38,10 @@ class TransferOrderController extends Controller
         abort_unless($request->session()->has('transfer_tokens.'.$data['token']), 403);
         $token = hash('sha256', $data['token']);
         unset($data['token']);
+        if ($data['booking_type'] === 'charter') {
+            $data['flight_number'] = null;
+            $data['arrival_time'] = null;
+        }
 
         try {
             DB::table('transfer_orders')->insert(array_merge($data, [
@@ -43,12 +49,13 @@ class TransferOrderController extends Controller
                 'created_at' => now(),
                 'updated_at' => now(),
             ]));
-            \App\Support\OrderNotifier::send('New Transfer Order - '.$data['name'], 'New transfer order', [
+            $isCharter = $data['booking_type'] === 'charter';
+            \App\Support\OrderNotifier::send(($isCharter ? 'New Car Charter Order - ' : 'New Transfer Order - ').$data['name'], $isCharter ? 'New car charter order' : 'New transfer order', [
                 'Name' => $data['name'],
                 'Email' => $data['email'],
                 'Mobile' => $data['mobile'],
                 'Type' => $data['booking_type'],
-                'Destination' => $data['destination'],
+                ($isCharter ? 'Pickup location and planned destinations' : 'Destination') => $data['destination'],
                 'Pickup date' => $data['pickup_date'],
                 'Flight number' => $data['flight_number'] ?? null,
                 'Arrival time' => $data['arrival_time'] ?? null,
@@ -60,7 +67,11 @@ class TransferOrderController extends Controller
             }
         }
 
-        return redirect()->route('transfer.confirmation')->with('transfer_received', true);
+        $bookingType = DB::table('transfer_orders')->where('request_token', $token)->value('booking_type');
+
+        return redirect()->route('transfer.confirmation')
+            ->with('transfer_received', true)
+            ->with('transfer_booking_type', $bookingType);
     }
 
     public function confirmation(Request $request)

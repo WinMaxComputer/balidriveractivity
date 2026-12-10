@@ -103,6 +103,58 @@ class TransferOrderTest extends TestCase
         ]);
     }
 
+    public function test_charter_request_is_saved_and_identified_for_the_guest_and_admin(): void
+    {
+        $data = array_merge($this->formData(), [
+            'booking_type' => 'charter',
+            'destination' => 'Pickup at Ubud hotel; visit waterfalls',
+        ]);
+        $this->post(route('transfer.store'), $data)->assertRedirect(route('transfer.confirmation'));
+        $this->assertDatabaseHas('transfer_orders', [
+            'booking_type' => 'charter',
+            'destination' => $data['destination'],
+            'flight_number' => null,
+            'arrival_time' => null,
+        ]);
+        $this->get(route('transfer.confirmation'))->assertOk()
+            ->assertSee('Car charter request received')->assertSee('awaiting confirmation');
+        $this->actingAs($this->user('admin'))->get(route('pages.transfer-order'))
+            ->assertOk()->assertSee('Charter')->assertSee($data['destination']);
+        $this->post(route('transfer.store'), $data)->assertRedirect(route('transfer.confirmation'));
+        $this->assertDatabaseCount('transfer_orders', 1);
+    }
+
+    public function test_both_forms_can_submit_separate_requests_from_the_same_page(): void
+    {
+        $data = $this->formData();
+        $response = $this->get(route('transfer'))->assertOk();
+        preg_match_all('/name="token" value="([^"]+)"/', $response->getContent(), $matches);
+        $this->assertCount(2, $matches[1]);
+        $this->assertNotSame($matches[1][0], $matches[1][1]);
+
+        $this->post(route('transfer.store'), array_merge($data, ['token' => $matches[1][0]]))->assertRedirect();
+        $this->post(route('transfer.store'), array_merge($data, [
+            'token' => $matches[1][1], 'booking_type' => 'charter',
+        ]))->assertRedirect();
+        $this->assertDatabaseCount('transfer_orders', 2);
+    }
+
+    public function test_invalid_charter_request_returns_to_the_charter_tab_with_input(): void
+    {
+        $data = array_merge($this->formData(), [
+            'booking_type' => 'charter',
+            'destination' => '',
+        ]);
+        $this->from(route('transfer'))->post(route('transfer.store'), $data)
+            ->assertRedirect(route('transfer'))
+            ->assertSessionHasErrors('destination');
+        $this->get(route('transfer'))->assertOk()
+            ->assertSee('id="charter-tab" data-bs-toggle="tab" data-bs-target="#charter-panel" type="button" role="tab" aria-controls="charter-panel" aria-selected="true"', false)
+            ->assertSee('id="charter-panel" role="tabpanel"', false)
+            ->assertSee('value="&lt;Guest&gt;"', false);
+        $this->assertDatabaseCount('transfer_orders', 0);
+    }
+
     public function test_full_destination_is_saved_and_shown_to_admin(): void
     {
         $destination = 'Ubud Hotel, '.str_repeat('Long Street, ', 22).'Bali, Indonesia';

@@ -1,7 +1,7 @@
 @extends('layouts.default')
 @section('meta')
     <title>{{ $title ?? 'Airport Transfer' }} - {{ config('app.name') }}</title>
-    <meta content="Private Bali airport transfers at fixed prices per vehicle. Compare one-way and return rates to Ubud, Seminyak, Canggu, Uluwatu and more." name="description">
+    <meta content="Book a private Bali airport transfer or a private car charter with driver and fuel." name="description">
     <meta content="tour bali, package tour, bali driver, private driver" name="keywords">
 @endsection
 @section('content')
@@ -9,8 +9,8 @@
     <!-- Page Title -->
     <div class="page-title dark-background" data-aos="fade" style="background-image: url(/assets/img/banner/{{ $banner ?? 'act.webp' }});">
       <div class="container position-relative">
-        <h1>AIRPORT TRANSFER</h1>
-        <p>Private airport transfers to the most popular areas in Bali, at fixed prices per vehicle.</p>
+        <h1>AIRPORT TRANSFER &amp; CAR CHARTER</h1>
+        <p>Looking for a comfortable and reliable airport transfer or private car charter in Bali?</p>
         <nav class="breadcrumbs">
           <ol>
             <li><a href="{{ route('home') }}">Home</a></li>
@@ -25,17 +25,36 @@
 
       <div class="container" data-aos="fade-up" data-aos-delay="100">
 
-        <div class="row" data-aos="fade-up" data-aos-delay="200">
-          <div class="col-12">
-            <div class="section-title text-center">
-              <h2>Airport Transfer</h2>
-              <p>We provide a range of airport transfer services to ensure that your journey to and from the airport is as smooth and stress-free as possible. Our professional drivers will meet you at the airport and take you to your destination in comfort and style.</p>
-            </div>
-          </div>
-        </div>
-        
-        <div class="row" data-aos="fade-up" data-aos-delay="300">
+        @php $charterActive = old('booking_type') === 'charter'; @endphp
+        <ul class="nav nav-tabs justify-content-center mb-4" id="transport-tabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link {{ $charterActive ? '' : 'active' }}" id="airport-tab" data-bs-toggle="tab" data-bs-target="#airport-panel" type="button" role="tab" aria-controls="airport-panel" aria-selected="{{ $charterActive ? 'false' : 'true' }}">Airport Transfer</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link {{ $charterActive ? 'active' : '' }}" id="charter-tab" data-bs-toggle="tab" data-bs-target="#charter-panel" type="button" role="tab" aria-controls="charter-panel" aria-selected="{{ $charterActive ? 'true' : 'false' }}">Bali Private Car Charter with Driver &amp; Fuel</button>
+          </li>
+        </ul>
+        <div class="tab-content">
+        <div class="tab-pane fade {{ $charterActive ? '' : 'show active' }}" id="airport-panel" role="tabpanel" aria-labelledby="airport-tab" tabindex="0">
+        <div class="row gy-4" data-aos="fade-up" data-aos-delay="200">
           <div class="col-lg-7 mb-4 mb-lg-0">
+            <h2>Airport Transfer</h2>
+            <p>Start from IDR 0K</p>
+            <p>Enjoy a convenient, safe, and comfortable airport transfer service with Bali Scenic Tour. Our friendly professional drivers will be ready to welcome you at Ngurah Rai International Airport and take you directly to your hotel, villa, or preferred destination.</p>
+            <p>Whether you're traveling solo, as a couple, with family, or in a group, we make your arrival in Bali smooth, easy and comfortable.</p>
+            <h3>Our Service Includes</h3>
+            <ul>
+              <li>Private airport pick-up and drop-off</li>
+              <li>Friendly and professional local drivers</li>
+              <li>Comfortable and clean vehicles</li>
+              <li>Direct transfer to your hotel or villa</li>
+              <li>Flight arrival monitoring</li>
+              <li>Personalized pick-up service</li>
+            </ul>
+            <p>PRICE STARTS FROM IDR 0K / CAR</p>
+            <p>Final price depends on your destination, vehicle type, and number of passengers.</p>
+            <p>Bali Scenic<br>Explore Bali Your Way.</p>
+            <p>Book your airport transfer with us and start your Bali holiday the right way!</p>
             <div class="table-responsive">
               @php $currency = session('currency', 'USD'); @endphp
               <table class="table table-striped table-bordered align-middle">
@@ -67,14 +86,14 @@
             <div class="card h-100">
               <div class="card-body">
                 <h3 class="card-title mb-4">Book Your Transfer</h3>
-                @if ($errors->any())
+                @if (!$charterActive && $errors->any())
                   <div class="alert alert-danger" role="alert">
                     <ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
                   </div>
                 @endif
                 <form method="POST" action="{{ route('transfer.store') }}">
                   @csrf
-                  <input type="hidden" name="token" value="{{ old('token', $token) }}">
+                  <input type="hidden" name="token" value="{{ $charterActive ? $token : old('token', $token) }}">
                   <div class="mb-3">
                     <label for="transfer-name" class="form-label">Full name</label>
                     <input type="text" class="form-control" id="transfer-name" name="name" value="{{ old('name') }}" maxlength="255" autocomplete="name" required>
@@ -122,19 +141,85 @@
             </div>
           </div>
         </div>
-
-        <!-- CTA Section -->
-        <div class="row" data-aos="fade-up" data-aos-delay="700">
-          <div class="col-12">
-            <div class="cta-section text-center">
-              <h3>Not Sure What to Choose?</h3>
-              <p>Our travel experts are here to help you find the perfect tour based on your preferences and budget.</p>
-              <div class="cta-buttons">
-                <a href="#" class="btn btn-primary me-3">Contact Our Experts</a>
-                <a href="#" class="btn btn-outline-primary">Take Our Travel Quiz</a>
+        </div>
+        <div class="tab-pane fade {{ $charterActive ? 'show active' : '' }}" id="charter-panel" role="tabpanel" aria-labelledby="charter-tab" tabindex="0">
+          <div class="row gy-4">
+            <div class="col-lg-7">
+              <h2>Bali Private Car Charter with Driver &amp; Fuel</h2>
+              <p>Explore Bali at your own pace with our private car charter service by Bali Scenic Tour. Enjoy a comfortable and flexible journey with your own private vehicle and professional driver.</p>
+              <p>Whether you want to explore Bali's famous temples, stunning waterfalls, scenic rice terraces, traditional villages, beautiful beaches or adventure activities, you can customize your own itinerary based on your interests and travel preferences.</p>
+              <p>Our service includes a private air-conditioned vehicle, English-speaking driver, and fuel for your journey. Your driver will assist you throughout the trip and help make your Bali experience comfortable, convenient, and enjoyable.</p>
+              <h3>What's Included</h3>
+              <ul>
+                <li>Private air-conditioned vehicle</li>
+                <li>English-speaking driver</li>
+                <li>Fuel for the entire trip</li>
+                <li>Hotel pickup and drop-off within the agreed service area</li>
+                <li>Flexible and customizable itinerary</li>
+                <li>Private transportation, not shared with other guests</li>
+              </ul>
+              <h3>What's Excluded</h3>
+              <ul>
+                <li>Entrance tickets to tourist attractions</li>
+                <li>Meals and drinks</li>
+                <li>Parking fees</li>
+                <li>Personal expenses</li>
+                <li>Optional activities and attraction fees</li>
+              </ul>
+              <h3>Why Choose Bali Scenic Tour?</h3>
+              <ul>
+                <li>Explore Bali at your own pace</li>
+                <li>Flexible destinations and sightseeing stops</li>
+                <li>Comfortable and private transportation</li>
+                <li>Friendly and experienced local driver</li>
+                <li>No hidden fuel charges</li>
+              </ul>
+              <p>Book your private Bali journey today and discover the beauty of Bali with Bali Scenic Tour!</p>
+            </div>
+            <div class="col-lg-5">
+              <div class="card">
+                <div class="card-body">
+                  <h3 class="card-title mb-4">Book Your Car Charter</h3>
+                  @if ($charterActive && $errors->any())
+                    <div class="alert alert-danger" role="alert">
+                      <ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+                    </div>
+                  @endif
+                  <form method="POST" action="{{ route('transfer.store') }}">
+                    @csrf
+                    <input type="hidden" name="token" value="{{ $charterActive ? old('token', $charterToken) : $charterToken }}">
+                    <input type="hidden" name="booking_type" value="charter">
+                    <div class="mb-3">
+                      <label for="charter-name" class="form-label">Full name</label>
+                      <input type="text" class="form-control" id="charter-name" name="name" value="{{ $charterActive ? old('name') : '' }}" maxlength="255" autocomplete="name" required>
+                    </div>
+                    <div class="mb-3">
+                      <label for="charter-email" class="form-label">Email address</label>
+                      <input type="email" class="form-control" id="charter-email" name="email" value="{{ $charterActive ? old('email') : '' }}" maxlength="100" autocomplete="email" required>
+                    </div>
+                    <div class="mb-3">
+                      <label for="charter-mobile" class="form-label">Mobile number</label>
+                      <input type="tel" class="form-control" id="charter-mobile" name="mobile" value="{{ $charterActive ? old('mobile') : '' }}" maxlength="50" autocomplete="tel" required>
+                    </div>
+                    <div class="mb-3">
+                      <label for="charter-destination" class="form-label">Pickup location and planned destinations</label>
+                      <textarea class="form-control" id="charter-destination" name="destination" maxlength="2000" rows="3" required>{{ $charterActive ? old('destination') : '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                      <label for="charter-date" class="form-label">Pickup date</label>
+                      <input type="date" class="form-control" id="charter-date" name="pickup_date" value="{{ $charterActive ? old('pickup_date') : '' }}" min="{{ now()->toDateString() }}" required>
+                    </div>
+                    <div class="mb-3">
+                      <label for="charter-passengers" class="form-label">Passengers</label>
+                      <input type="number" class="form-control" id="charter-passengers" name="passengers" min="1" max="99999" value="{{ $charterActive ? old('passengers', 1) : 1 }}" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Request Booking</button>
+                  </form>
+                </div>
               </div>
             </div>
           </div>
+        </div>
         </div>
 
       </div>

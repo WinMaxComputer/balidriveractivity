@@ -5,7 +5,7 @@
   <div class="col-md-12">
     <div class="card">
       <div class="card-header">
-        <h4 class="card-title">Transfer Orders</h4>
+        <h4 class="card-title">Transfer and Car Charter Orders</h4>
       </div>
       <div class="card-body">
         <div class="table-responsive">
@@ -17,7 +17,7 @@
                 <th>Email</th>
                 <th>Mobile</th>
                 <th>Booking type</th>
-                <th>Destination</th>
+                <th>Destination / itinerary</th>
                 <th>Pickup date</th>
                 <th>Flight number</th>
                 <th>Arrival time</th>
