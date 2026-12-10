@@ -9,28 +9,22 @@
         <a href="/products-add" class="btn btn-fill btn-primary">Add</a>
       </div>
       <div class="card-body">
-        <script>
-            function submitForm() {
-                document.getElementById('aktivitySearch').submit();
-            }
-        </script>
         <form id="productsSearch" method="GET" action="{{ route('pages.products', 'cari') }}" class="form-inline">
           <div class="form-group">
-            <input type="text" name="q" class="form-control" placeholder="Search by code, name, or area" value="{{ request('q') }}">
+            <input type="text" name="q" class="form-control" aria-label="Search by code or name" placeholder="Search by code or name" value="{{ $search }}">
             <button type="submit" class="btn btn-primary ml-2">Search</button>
             <a href="{{ route('pages.products', 'all') }}" class="btn btn-secondary ml-2">Clear</a>
           </div>
         
           <div class="form-group">
-            <label for="perPage">Per Page:</label>
+            <label for="perPage">Product codes per page:</label>
             <select name="perPage" id="perPage" class="form-control" onchange="this.form.submit()">
-              <option value="10" {{ request('perPage') == 10 ? 'selected' : '' }}>10</option>
-              <option value="25" {{ request('perPage') == 25 ? 'selected' : '' }}>25</option>
-              <option value="50" {{ request('perPage') == 50 ? 'selected' : '' }}>50</option>
-              <option value="100" {{ request('perPage') == 100 ? 'selected' : '' }}>100</option>
+              @foreach ([10, 25, 50, 100] as $size)
+                <option value="{{ $size }}" @selected($perPage === $size)>{{ $size }}</option>
+              @endforeach
             </select>
+          </div>
         </form>
-        </div>
       </div>
       <div class="card-body">
         <div class="table-responsive">
@@ -46,14 +40,18 @@
                 <th class="text-center">Action</th>
               </tr>
             </thead>
+            @forelse ($products as $versions)
             <tbody>
-            @foreach ($products as $tur)
+              <tr class="table-active">
+                <th scope="rowgroup" colspan="7">Code: {{ $versions->first()->group_code ?: 'No code' }}</th>
+              </tr>
+            @foreach ($versions as $tur)
               <tr>
                 <td>{{$tur->code}}</td>
                 <td>{{$tur->product_name}}</td>
                 <td>
                   @foreach ($activities->where('lang', $tur->lang) as $activity)
-                  @php $parentTypes = explode(';', $tur->parent_type); @endphp
+                  @php $parentTypes = explode(';', $tur->parent_type ?? ''); @endphp
                     @if (in_array($activity->code, $parentTypes))
                       {{ $activity->name }}<br/>
                     @endif
@@ -67,10 +65,16 @@
                   <i class="tim-icons icon-trash-simple"></i>
                 </td>
               </tr>
-            @endforeach  
+            @endforeach
             </tbody>
+            @empty
+            <tbody><tr><td colspan="7" class="text-center">No products found.</td></tr></tbody>
+            @endforelse
           </table>
         </div>
+        @if ($pagination->hasPages())
+          <div class="d-flex justify-content-center mt-3">{{ $pagination->links('pagination::bootstrap-4') }}</div>
+        @endif
       </div>
     </div>
   </div>

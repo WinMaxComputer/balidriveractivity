@@ -443,26 +443,37 @@ class PageController extends Controller
             ->groupBy('code');
         return view('admin.pages.activity_add', compact('travelAreas', 'existingActivities'));
     }
-    public function products(Request $request, $slug){
-        $search = $request->query('q');
-        if($search == ''){
-            $cr = 'all';
+    public function products(Request $request, $slug)
+    {
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'perPage' => ['nullable', 'integer', 'in:10,25,50,100'],
+        ]);
+        $search = trim($filters['q'] ?? '');
+        $perPage = (int) ($filters['perPage'] ?? 10);
+        $groups = DB::table('products')->select('code');
+        if ($search !== '') {
+            $groups->where(function ($query) use ($search) {
+                $query->where('code', 'like', '%'.$search.'%')
+                    ->orWhere('product_name', 'like', '%'.$search.'%');
+            });
         }
-        $perPage = $request->query('perPage', 12); // Default to 12 if not provided
-
-        if ($search != null && $search != 'all') {
-            $products = DB::table('products')->where('product_name', 'like', '%' . $search . '%')->orderBy('id', 'desc')->paginate($perPage);
-            
-        } elseif ($slug == 'all') {
-            $products = DB::table('products')->orderBy('id', 'desc')->paginate($perPage);
-        } elseif ($cr == 'all') {
-            $products = DB::table('products')->orderBy('id', 'desc')->paginate($perPage);
-        } else {
-            $products = [];
-        }
+        $groups->groupBy('code')->orderBy('code');
+        $pagination = (clone $groups)->paginate($perPage)->withQueryString();
+        $pageGroups = (clone $groups)->forPage($pagination->currentPage(), $perPage);
+        $products = DB::table('products')
+            ->joinSub($pageGroups, 'product_groups', function ($join) {
+                $join->on('products.code', '=', 'product_groups.code')
+                    ->orWhere(function ($query) {
+                        $query->whereNull('products.code')->whereNull('product_groups.code');
+                    });
+            })
+            ->select('products.*', 'product_groups.code as group_code')
+            ->orderBy('product_groups.code')->orderBy('products.lang')->orderBy('products.id')
+            ->get()->groupBy(fn ($product) => json_encode($product->group_code));
         $activities = DB::table('activities')->get();
-        $destinasi = DB::table('destinations')->get();
-        return view('admin.pages.products', ['products' => $products, 'activities' => $activities, 'destinasi' => $destinasi]);
+
+        return view('admin.pages.products', compact('products', 'activities', 'pagination', 'search', 'perPage'));
     }
     public function productsAdd(){
 
