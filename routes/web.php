@@ -65,6 +65,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|id'])->group(function () {
     Route::get('/activities/{slug}', [App\Http\Controllers\bookingController::class , 'activityDetail'])->name('activities.detail');
     Route::get('/travel-guide', [App\Http\Controllers\TravelGuideController::class, 'index'])->name('travel_guides');
     Route::get('/travel-guide/{slug}', [App\Http\Controllers\TravelGuideController::class, 'show'])->name('travel_guides.detail');
+    Route::get('/sitemap', [App\Http\Controllers\SitemapPageController::class, 'index'])->name('sitemap.page');
 });
 
 Route::get('/tour_packages/{slug}/review', [App\Http\Controllers\bookingController::class, 'tourDetail'])->middleware('signed')->name('tour_reviews.form');

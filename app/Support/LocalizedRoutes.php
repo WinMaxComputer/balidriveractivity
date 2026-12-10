@@ -19,7 +19,7 @@ class LocalizedRoutes
 
     public const PUBLIC_ROUTES = [
         'home', 'about-us', 'transfer', 'events', 'transport', 'tour_packages',
-        'service', 'mix_packages', 'destinations', 'activities', 'travel_guides',
+        'service', 'mix_packages', 'destinations', 'activities', 'travel_guides', 'sitemap.page',
         'tour_packages.detail', 'mix_packages.detail', 'destinations.detail', 'activities.detail', 'travel_guides.detail',
     ];
 

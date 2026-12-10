@@ -87,6 +87,8 @@ Language switches preserve search parameters and use the translated detail slug 
 
 Set `APP_URL` to the public production origin before deploying. `/sitemap` dynamically returns a Spatie XML sitemap with available public URLs for both languages, excluding private pages. To publish a static `public/sitemap.xml`, run `php artisan sitemap:generate` after configuring `APP_URL` and repeat it whenever public content or translations change. Existing static files may be served directly by the web server; regenerating the file is necessary to replace an older sitemap at `/sitemap.xml`.
 
+The footer links to a localized HTML sitemap at `/en/sitemap` or `/id/sitemap`. It reads and groups the URLs in `public/sitemap.xml` on each request, so regenerate that file to update the page as well.
+
 The branding migration replaces the former brand in existing content slugs and lodging descriptions without deleting content. Back up the database before running migrations: this data migration cannot be automatically reversed. Old changed URLs are not redirected, and previously generated signed review links containing those slugs will no longer work; generate new links. Regenerate the sitemap after migrating.
 
 ## Learning Laravel
