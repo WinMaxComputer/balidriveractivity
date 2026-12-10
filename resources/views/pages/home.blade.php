@@ -113,7 +113,7 @@
                   <i class="bi bi-people-fill"></i>
                 </div>
                 <h4>Local Experts</h4>
-                <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium totam.</p>
+                <p>{{ app()->getLocale() === 'id' ? 'Para ahli lokal kami memiliki pengetahuan mendalam tentang Bali, memastikan Anda mendapatkan pengalaman dan wawasan terbaik selama perjalanan Anda.' : 'Our local experts have in-depth knowledge of Bali, ensuring you get the best experiences and insights during your trip.' }}</p>
               </div>
             </div>
 
@@ -123,7 +123,7 @@
                   <i class="bi bi-shield-check"></i>
                 </div>
                 <h4>Safe &amp; Secure</h4>
-                <p>At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum.</p>
+                <p>{{ app()->getLocale() === 'id' ? 'Kami memprioritaskan keselamatan dan keamanan Anda, memastikan pengalaman perjalanan yang bebas khawatir selama petualangan Anda di Bali.' : 'We prioritize your safety and security, ensuring a worry-free travel experience throughout your Bali adventure.' }}</p>
               </div>
             </div>
 
@@ -133,7 +133,7 @@
                   <i class="bi bi-tags-fill"></i>
                 </div>
                 <h4>Best Prices</h4>
-                <p>Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet consectetur adipisci velit.</p>
+                <p>{{ app()->getLocale() === 'id' ? 'Kami menawarkan harga terbaik untuk tur kami, memberikan nilai yang luar biasa tanpa mengorbankan kualitas.' : 'We offer the best prices for our tours, providing excellent value without compromising on quality.' }}</p>
               </div>
             </div>
 
@@ -143,7 +143,7 @@
                   <i class="bi bi-headset"></i>
                 </div>
                 <h4>24/7 Support</h4>
-                <p>Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam nisi.</p>
+                <p>{{ app()->getLocale() === 'id' ? 'Tim dukungan kami yang berdedikasi tersedia 24/7 untuk membantu Anda dengan pertanyaan atau masalah selama perjalanan Anda.' : 'Our dedicated support team is available 24/7 to assist you with any inquiries or issues during your trip.' }}</p>
               </div>
             </div>
 
@@ -153,7 +153,7 @@
                   <i class="bi bi-wallet2"></i>
                 </div>
                 <h4>Low Price</h4>
-                <p>Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam nisi.</p>
+                <p>{{ app()->getLocale() === 'id' ? 'Kami menawarkan harga yang kompetitif untuk memastikan Anda mendapatkan pengalaman terbaik di Bali tanpa menguras kantong.' : 'We offer competitive pricing to ensure you get the most out of your Bali experience without breaking the bank.' }}</p>
               </div>
             </div>
 
