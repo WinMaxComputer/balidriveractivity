@@ -2,8 +2,9 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
 use Tests\TestCase;
@@ -43,12 +44,47 @@ class HomeContactModalTest extends TestCase
 
     public function test_valid_modal_submission_returns_with_success_message(): void
     {
-        Validator::extend('recaptchav3', fn () => true);
+        config(['services.recaptcha.secret_key' => 'test-secret']);
+        Http::fake(['www.google.com/recaptcha/api/siteverify' => Http::response(['success' => true])]);
         Mail::shouldReceive('send')->once();
 
         $this->from('/en')->post(route('contact_us'), [
             'contact_modal' => '1', 'name' => 'Guest', 'email' => 'guest@example.test',
             'subject' => 'Question', 'message' => 'Hello', 'g-recaptcha-response' => 'token',
         ])->assertRedirect('/en')->assertSessionHas('contact_status', 'Your message has been sent. Thank you!');
+
+        Http::assertSent(fn (Request $request) => $request->url() === 'https://www.google.com/recaptcha/api/siteverify'
+            && $request['secret'] === 'test-secret' && $request['response'] === 'token');
+    }
+
+    public function test_failed_recaptcha_does_not_send_email(): void
+    {
+        config(['services.recaptcha.secret_key' => 'test-secret']);
+        Http::fake(['www.google.com/recaptcha/api/siteverify' => Http::response([
+            'success' => false, 'error-codes' => ['timeout-or-duplicate'],
+        ])]);
+        Mail::shouldReceive('send')->never();
+
+        $this->from('/en')->post(route('contact_us'), [
+            'contact_modal' => '1', 'name' => 'Guest', 'email' => 'guest@example.test',
+            'subject' => 'Question', 'message' => 'Hello', 'g-recaptcha-response' => 'expired-token',
+        ])->assertRedirect('/en')
+            ->assertSessionHasErrorsIn('contact', ['g-recaptcha-response' => 'Security verification failed. Please try again.']);
+    }
+
+    public function test_invalid_recaptcha_secret_is_reported(): void
+    {
+        config(['services.recaptcha.secret_key' => 'test-secret']);
+        Http::fake(['www.google.com/recaptcha/api/siteverify' => Http::response([
+            'success' => false, 'error-codes' => ['invalid-input-secret'],
+        ])]);
+        Mail::shouldReceive('send')->never();
+        $this->withoutExceptionHandling();
+        $this->expectExceptionMessage('The reCAPTCHA verification is incorrectly configured.');
+
+        $this->post(route('contact_us'), [
+            'contact_modal' => '1', 'name' => 'Guest', 'email' => 'guest@example.test',
+            'subject' => 'Question', 'message' => 'Hello', 'g-recaptcha-response' => 'token',
+        ]);
     }
 }
