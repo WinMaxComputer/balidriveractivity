@@ -31,11 +31,11 @@
     </div>
     <div class="col-md-6">
       <label class="form-label" for="contact-email">{{ $isIndonesian ? 'Email' : 'Your Email' }}</label>
-      <input type="email" name="email" class="form-control" id="contact-email" value="{{ old('email') }}" required>
+      <input type="email" name="email" class="form-control" id="contact-email" value="{{ old('email') }}" maxlength="255" required>
     </div>
     <div class="col-12">
       <label class="form-label" for="contact-subject">{{ $isIndonesian ? 'Subjek' : 'Subject' }}</label>
-      <input type="text" name="subject" class="form-control" id="contact-subject" value="{{ old('subject') }}" required>
+      <input type="text" name="subject" class="form-control" id="contact-subject" value="{{ old('subject') }}" maxlength="255" required>
     </div>
     <div class="col-12">
       <label class="form-label" for="contact-message">{{ $isIndonesian ? 'Pesan' : 'Message' }}</label>

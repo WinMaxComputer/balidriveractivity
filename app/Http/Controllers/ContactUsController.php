@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Rules\RecaptchaV2;
+use App\Support\OrderNotifier;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ContactUsController extends Controller
 {
@@ -18,39 +20,40 @@ class ContactUsController extends Controller
         $rules = [
             'name' => ['required', 'string', 'max:50'],
             'message' => ['required', 'string', 'max:500'],
-            'email' => ['required', 'email:rfc'],
+            'email' => ['required', 'email:rfc', 'max:255'],
+            'subject' => ['required', 'string', 'max:255'],
             'g-recaptcha-response' => ['bail', 'required', 'string', new RecaptchaV2()],
         ];
         if ($request->input('contact_modal') === '1') {
-            $request->validateWithBag('contact', $rules);
+            $data = $request->validateWithBag('contact', $rules);
         } else {
-            $request->validate($rules);
+            $data = $request->validate($rules);
         }
 
-        // $to = $request->email ;
+        $messageId = DB::table('contact_messages')->insertGetId([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'subject' => $data['subject'],
+            'message' => $data['message'],
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
 
-        \Mail::send('pages.email-contact', array(
-            'name' => $request->get('name'),
-            'email' => $request->get('email'),
-            'subject' => $request->get('subject'),
-            'user_query' => $request->get('message'),
-        ), function($message) use ($request){
-            // $message->from($request->email);
-            $message->to('tour@baliscenic.com', 'Admin')->subject($request->get('subject'));
-        });
+        OrderNotifier::send('New Contact Message', 'New contact message', [
+            'Message ID' => $messageId,
+            'Name' => $data['name'],
+            'Email' => $data['email'],
+            'Subject' => $data['subject'],
+            'Message' => $data['message'],
+        ], telegramPlainText: true);
 
-        // reCAPTCHA and other rules have passed, safe to continue
-
-        // Here you can add code to actually send the email message
-
-        // return view('pages.contact');
         if ($request->input('contact_modal') === '1') {
             return back()->with('contact_status', app()->getLocale() === 'id'
-                ? 'Pesan Anda telah dikirim. Terima kasih!'
-                : 'Your message has been sent. Thank you!');
+                ? 'Pesan Anda telah kami terima. Terima kasih!'
+                : 'We have received your message. Thank you!');
         }
 
-        return 'Sent Successfuly' ;
+        return 'Message received.';
         
     }
 }

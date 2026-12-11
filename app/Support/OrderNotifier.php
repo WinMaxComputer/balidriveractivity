@@ -2,13 +2,14 @@
 
 namespace App\Support;
 
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Http;
 
 class OrderNotifier
 {
-    public static function send(string $subject, string $title, array $details): void
+    public static function send(string $subject, string $title, array $details, bool $telegramPlainText = false): void
     {
         $lines = [$title, str_repeat('-', 40)];
         foreach ($details as $label => $value) {
@@ -40,15 +41,18 @@ class OrderNotifier
                 continue;
             }
 
+            $payload = ['chat_id' => $chatId, 'text' => $body];
+            if (!$telegramPlainText) {
+                $payload['parse_mode'] = 'HTML';
+            }
+
             try {
-                Http::post("https://api.telegram.org/bot{$token}/sendMessage", [
-                    'chat_id' => $chatId,
-                    'text' => $body,
-                    'parse_mode' => 'HTML', // Mendukung format cetak tebal/miring
-                ]);
-            } catch (\Exception $e) {
-                // Catat error di log agar tidak menggagalkan proses checkout user
-                Log::error("Gagal kirim notif Telegram ke {$chatId}: " . $e->getMessage());
+                $response = Http::timeout(10)->post("https://api.telegram.org/bot{$token}/sendMessage", $payload);
+                if (!$response->successful() || $response->json('ok') !== true) {
+                    Log::error('Telegram notification failed.', ['status' => $response->status()]);
+                }
+            } catch (ConnectionException $e) {
+                Log::error('Telegram notification connection failed.', ['exception' => get_class($e)]);
             }
         }
     }
