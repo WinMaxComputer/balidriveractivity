@@ -59,6 +59,8 @@
             <p class="hero-subtitle">{{ __('headmenu.welcome_desc') }}</p>
             <div class="hero-buttons">
               <a href="{{ route('tour_packages') }}" class="btn btn-outline">Browse Tours</a>
+              <button type="button" class="btn btn-outline hero-icon-button" data-bs-toggle="modal" data-bs-target="#contactModal" aria-label="{{ __('headmenu.contact') }}" title="{{ __('headmenu.contact') }}"><i class="bi bi-envelope" aria-hidden="true"></i></button>
+              <button type="button" class="btn btn-outline hero-icon-button" data-bs-toggle="modal" data-bs-target="#aboutModal" aria-label="{{ __('headmenu.about_us') }}" title="{{ __('headmenu.about_us') }}"><i class="bi bi-info-circle" aria-hidden="true"></i></button>
             </div>
           </div>
         </div>
@@ -119,3 +121,43 @@
     </div>
 
   </section><!-- /Travel Hero Section -->
+
+  <div class="modal fade info-modal" id="aboutModal" tabindex="-1" aria-labelledby="aboutModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-4" id="aboutModalTitle">{{ __('headmenu.about_us') }}</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ app()->getLocale() === 'id' ? 'Tutup' : 'Close' }}"></button>
+        </div>
+        <div class="modal-body">
+          @include('includes.about-content')
+          <a class="btn btn-primary" href="https://api.whatsapp.com/send?phone={{ config('contact.whatsapp') }}&amp;text=Halo" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp me-2" aria-hidden="true"></i>{{ config('contact.phone') }}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade info-modal" id="contactModal" tabindex="-1" aria-labelledby="contactModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-4" id="contactModalTitle">{{ __('headmenu.contact') }}</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ app()->getLocale() === 'id' ? 'Tutup' : 'Close' }}"></button>
+        </div>
+        <div class="modal-body">
+          <p>{{ __('headmenu.contact_title') }}</p>
+          <p><i class="bi bi-telephone me-2" aria-hidden="true"></i>{{ config('contact.phone') }}</p>
+          <div class="mb-4">@include('includes.contact-map', ['mapHeight' => 220])</div>
+          @include('includes.contact-form', ['contactModal' => true])
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if ($errors->contact->any() || session('contact_status'))
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('contactModal')).show();
+      });
+    </script>
+  @endif

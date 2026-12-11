@@ -79,6 +79,10 @@ If missing local references cannot be restored yet, `php artisan images:copy-to-
 
 In the four categories, legacy relative `/storage/photos/` and `/storage/files/` URLs and absolute URLs using the current `APP_URL` are rewritten when displayed or edited. URLs using a different old domain, other manually embedded paths, and previously saved signed URLs must be updated separately. Other gallery folders such as rooms, tours and banners are not moved. `images:optimize` operates on local files only; new gallery uploads are optimized before writing to the selected disk. If content is saved with S3 URLs, rolling back storage does not rewrite those URLs.
 
+## Contact number
+
+The public phone and WhatsApp links use `config/contact.php`. If the number changes, also regenerate `public/assets/img/wa.png` as a QR code pointing to `https://wa.me/` followed by the number in international digits, and rebuild Laravel's configuration cache if used.
+
 ## Public language URLs and sitemap
 
 Indexable public pages use `/en` or `/id` prefixes. The site default (`locale` in `config/app.php`) is used on the first visit; subsequent visits use the selected language. Old public URLs redirect to the appropriate prefixed URL. Admin, checkout, customer pages, OAuth callbacks, and existing signed review links keep their original URLs.

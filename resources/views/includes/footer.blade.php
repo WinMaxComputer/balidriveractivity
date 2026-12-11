@@ -8,7 +8,7 @@
           <div class="footer-contact pt-3">
             <p>Jl. Raya Sangeh, Sangeh, Kec. Abiansemal, Badung, Bali</p>
             <p>Indonesia 80552</p>
-            <p class="mt-3"><strong>Phone:</strong> <span>+1 5589 55488 55</span></p>
+            <p class="mt-3"><strong>Phone:</strong> <span>{{ config('contact.phone') }}</span></p>
             <p><strong>Email:</strong> <span>info@baliscenic.com</span></p>
           </div>
         </div>
@@ -16,10 +16,9 @@
         <div class="col-lg-2 col-md-3 footer-links">
           <h4>Useful Links</h4>
           <ul>
-            <li><i class="bi bi-chevron-right"></i> <a href="#">Home</a></li>
-            <li><i class="bi bi-chevron-right"></i> <a href="#">About us</a></li>
-            <li><i class="bi bi-chevron-right"></i> <a href="#">Services</a></li>
-            <li><i class="bi bi-chevron-right"></i> <a href="#">Terms of service</a></li>
+            <li><i class="bi bi-chevron-right"></i> <a href="/">Home</a></li>
+            <li><i class="bi bi-chevron-right"></i> <a data-bs-toggle="modal" data-bs-target="#aboutModal" aria-label="{{ __('headmenu.about') }}" href="#">About us</a></li>
+            <li><i class="bi bi-chevron-right"></i> <a data-bs-toggle="modal" data-bs-target="#contactModal" aria-label="{{ __('headmenu.contact') }}" href="#">Contact</a></li>
             <li><i class="bi bi-chevron-right"></i> <a href="{{ route('sitemap.page') }}">Sitemap</a></li>
           </ul>
         </div>
@@ -27,14 +26,14 @@
         <div class="col-lg-2 col-md-3 footer-links">
           <h4>Our Services</h4>
           <ul>
-            <li><i class="bi bi-chevron-right"></i> <a href="#">Airport Transfer</a></li>
-            <li><i class="bi bi-chevron-right"></i> <a href="#">Tour Packages</a></li>
+            <li><i class="bi bi-chevron-right"></i> <a href="{{ route('transfer') }}">Airport Transfer</a></li>
+            <li><i class="bi bi-chevron-right"></i> <a href="{{ route('tour_packages') }}">Tour Packages</a></li>
           </ul>
         </div>
 
         <div class="col-lg-4 col-md-12">
           <h4>Follow Us</h4>
-          <p>Cras fermentum odio eu feugiat lide par naso tierra videa magna derita valies</p>
+          <p>{{ app()->getLocale() === 'id' ? 'Ikuti kami di media sosial' : 'Follow us on social media' }}</p>
           <div class="social-links d-flex">
             <a href=""><i class="bi bi-facebook"></i></a>
             <a href=""><i class="bi bi-instagram"></i></a>

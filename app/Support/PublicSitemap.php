@@ -17,7 +17,7 @@ class PublicSitemap
         }
 
         $sitemap = Sitemap::create();
-        $static = ['home', 'about-us', 'transfer', 'tour_packages',
+        $static = ['home', 'transfer', 'tour_packages',
             'destinations', 'activities', 'travel_guides'];
         foreach (LocalizedRoutes::LOCALES as $locale) {
             foreach ($static as $name) {

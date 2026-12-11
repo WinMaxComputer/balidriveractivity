@@ -54,8 +54,8 @@
                             <p>Contact us for booking and pricing.</p>
                         @endif
                         <!-- <img src="/assets/img/about.jpg" class="img-fluid" alt="" loading="lazy" decoding="async"> -->
-                        <a href="https://api.whatsapp.com/send?phone=+6282340064488&text=Halo" target="_blank" class="btn-book-a-table">
-                            <img src="{{ asset('assets/img/wa.png')}}" class="img-fluid" alt="WhatsApp" loading="lazy" decoding="async">+62 8234 006 4488
+                        <a href="https://api.whatsapp.com/send?phone={{ config('contact.whatsapp') }}&amp;text=Halo" target="_blank" class="btn-book-a-table">
+                            <img src="{{ asset('assets/img/wa.png') }}?v={{ filemtime(public_path('assets/img/wa.png')) }}" class="img-fluid" alt="WhatsApp" loading="lazy" decoding="async">{{ config('contact.phone') }}
                         </a>
                     </div>
                     <div id="carouselExampleIndicators" class="carousel slide" data-ride="carousel">

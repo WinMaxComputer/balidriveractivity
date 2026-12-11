@@ -409,7 +409,7 @@
                       Check Availability · From <span id="mix-mobile-cta-price">{{ $bookingCurrency }} {{ number_format($bookingUnitPrice, 0) }}</span>
                     </button>
 
-                    <a href="https://api.whatsapp.com/send?phone=62818688114&text=Hello%20Bali%20Driver%20Activity" class="booking-whatsapp-btn" target="_blank" rel="noopener">
+                    <a href="https://api.whatsapp.com/send?phone={{ config('contact.whatsapp') }}&amp;text=Hello%20Bali%20Driver%20Activity" class="booking-whatsapp-btn" target="_blank" rel="noopener">
                       <i class="bi bi-whatsapp me-2" aria-hidden="true"></i>
                       Chat via WhatsApp
                     </a>

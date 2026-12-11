@@ -55,7 +55,6 @@ Route::get('/currency', [App\Http\Controllers\LocalizationController::class, 'cu
 
 Route::prefix('{locale}')->where(['locale' => 'en|id'])->group(function () {
     Route::get('/', [App\Http\Controllers\bookingController::class , 'home'])->name('home');
-    Route::get('/about-us', function () { return view('pages.about'); })->name('about-us');
     Route::get('/transfer', [App\Http\Controllers\TransferOrderController::class, 'show'])->name('transfer');
     Route::get('/tour_packages', [App\Http\Controllers\bookingController::class , 'tour'])->name('tour_packages');
     Route::get('/mix-detail/{slug}', [App\Http\Controllers\bookingController::class , 'mixDetail'])->name('mix_packages.detail');
@@ -74,7 +73,7 @@ Route::get('/mix-detail/{slug}/review', [App\Http\Controllers\bookingController:
 Route::post('/mix-detail/{slug}/review', [App\Http\Controllers\bookingController::class, 'productReviewStore'])->middleware(['signed', 'throttle:10,1'])->name('product_reviews.store');
 
 foreach ([
-    '/' => 'home', '/about-us' => 'about-us', '/transfer' => 'transfer',
+    '/' => 'home', '/transfer' => 'transfer',
     '/events' => 'events', '/transport' => 'transport', '/tour_packages' => 'tour_packages',
     '/service' => 'service', '/mix-packages' => 'mix_packages', '/destinations' => 'destinations',
     '/activities' => 'activities', '/tour_packages/{slug}' => 'tour_packages.detail',

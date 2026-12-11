@@ -7,6 +7,26 @@ use Tests\TestCase;
 
 class TourListingTest extends TestCase
 {
+    public function test_home_displays_localized_why_choose_us_points_as_a_list(): void
+    {
+        foreach (['en', 'id'] as $locale) {
+            app()->setLocale($locale);
+
+            $view = $this->view('pages.home', [
+                'product' => collect(),
+                'activities' => collect(),
+                'featuredDestination' => null,
+                'destination' => collect(),
+            ]);
+
+            foreach (__('whyus.points') as $point) {
+                $view->assertSee('<li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> <span>'.e($point).'</span></li>', false);
+            }
+            $view->assertSee(__('whyus.why_desc'));
+            $view->assertSee(__('whyus.why_desc_closing'));
+        }
+    }
+
     public function test_tour_listing_links_to_pricing_for_text_based_tour_prices(): void
     {
         $tour = (object) [

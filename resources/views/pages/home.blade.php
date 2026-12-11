@@ -91,18 +91,21 @@
         <!-- Why Choose Us -->
         <div class="why-choose-section">
           <div class="row justify-content-center">
-            <div class="col-lg-8 text-center mb-5" data-aos="fade-up" data-aos-delay="100">
-              <h3>Why Choose us</h3>
-              <p>
-                Friendly and professional local drivers
-                Comfortable and reliable transportation
-                Flexible itineraries tailored to your interests
-                Personalized service and local recommendations
-                Explore popular destinations and hidden gems
-                A smooth, safe, and enjoyable travel experience
-                Let us take you beyond the ordinary and discover Bali in your own way.
-                Whether you seek relaxation, adventure, culture, or breathtaking scenery, Bali Scenic is here to make your Bali holiday truly unforgettable.
-              </p>
+            <div class="col-lg-10 mb-5" data-aos="fade-up" data-aos-delay="100">
+              <h3 class="text-center">{{ __('whyus.why') }}</h3>
+              <div class="row align-items-center gy-4 mt-2">
+                <div class="col-md-6">
+                  <ul class="why-points">
+                    @foreach (__('whyus.points') as $point)
+                      <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> <span>{{ $point }}</span></li>
+                    @endforeach
+                  </ul>
+                </div>
+                <div class="col-md-6 why-description">
+                  <p>{{ __('whyus.why_desc') }}</p>
+                  <p>{{ __('whyus.why_desc_closing') }}</p>
+                </div>
+              </div>
             </div>
           </div>
 

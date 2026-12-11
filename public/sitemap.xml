@@ -1,471 +1,468 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
     <url>
-    <loc>https://baliscenic.com/en</loc>
+    <loc>http://localhost/en</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/about-us</loc>
+    <loc>http://localhost/en/transfer</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/transfer</loc>
+    <loc>http://localhost/en/tour_packages</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/tour_packages</loc>
+    <loc>http://localhost/en/destinations</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations</loc>
+    <loc>http://localhost/en/activities</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/activities</loc>
+    <loc>http://localhost/en/travel-guide</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/travel-guide</loc>
+    <loc>http://localhost/id</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id</loc>
+    <loc>http://localhost/id/transfer</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/about-us</loc>
+    <loc>http://localhost/id/tour_packages</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/transfer</loc>
+    <loc>http://localhost/id/destinations</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/tour_packages</loc>
+    <loc>http://localhost/id/activities</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations</loc>
+    <loc>http://localhost/id/travel-guide</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/activities</loc>
+    <loc>http://localhost/en/mix-detail/batur-trekking-from-ubud-area</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/travel-guide</loc>
+    <loc>http://localhost/en/mix-detail/batur-trekking-from-outside-ubud-area</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/mix-detail/batur-trekking-from-ubud-area</loc>
+    <loc>http://localhost/en/mix-detail/sunrise-jeep-tour</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/mix-detail/batur-trekking-from-outside-ubud-area</loc>
+    <loc>http://localhost/en/mix-detail/sunrise-black-lava-black-sands</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/mix-detail/sunrise-jeep-tour</loc>
+    <loc>http://localhost/en/mix-detail/single-atv</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/mix-detail/sunrise-black-lava-black-sands</loc>
+    <loc>http://localhost/en/mix-detail/most-popular-ubud-tour-mongkey-forest-kanto-lampo-waterfall</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/mix-detail/single-atv</loc>
+    <loc>http://localhost/id/mix-detail/lagi-trend-ubud-tour-mongkey-forest-kanto-lampo-waterfall</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/mix-detail/most-popular-ubud-tour-mongkey-forest-kanto-lampo-waterfall</loc>
+    <loc>http://localhost/en/mix-detail/best-of-activity-bali-atv-with-water-rafting</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/mix-detail/lagi-trend-ubud-tour-mongkey-forest-kanto-lampo-waterfall</loc>
+    <loc>http://localhost/id/mix-detail/best-of-activity-bali-atv-with-water-rafting</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/mix-detail/best-of-activity-bali-atv-with-water-rafting</loc>
+    <loc>http://localhost/en/mix-detail/spectacular-combination-tour-activity-bali-atv-with-swing</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/mix-detail/best-of-activity-bali-atv-with-water-rafting</loc>
+    <loc>http://localhost/id/mix-detail/spectacular-combination-tour-activity-bali-atv-with-swing</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/mix-detail/spectacular-combination-tour-activity-bali-atv-with-swing</loc>
+    <loc>http://localhost/en/mix-detail/best-atv-bali-combination-waterfall-and-tegalalang-rice-terrace</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/mix-detail/spectacular-combination-tour-activity-bali-atv-with-swing</loc>
+    <loc>http://localhost/id/mix-detail/atv-terbaik</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/mix-detail/best-atv-bali-combination-waterfall-and-tegalalang-rice-terrace</loc>
+    <loc>http://localhost/en/mix-detail/ubud-atv-adventure-temple-waterfall-tour-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/mix-detail/atv-terbaik</loc>
+    <loc>http://localhost/en/mix-detail/new-experience</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/mix-detail/ubud-atv-adventure-temple-waterfall-tour-bali</loc>
+    <loc>http://localhost/id/mix-detail/pengalaman-baru</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/mix-detail/new-experience</loc>
+    <loc>http://localhost/id/mix-detail/batur-traking-dari-luar-ubud</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/mix-detail/pengalaman-baru</loc>
+    <loc>http://localhost/en/destinations/barong-dance-on-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/barong-dance-on-bali</loc>
+    <loc>http://localhost/id/destinations/tari-barong-di-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/tari-barong-di-bali</loc>
+    <loc>http://localhost/en/destinations/mongkey-forest-ubud-bali-tour</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/mongkey-forest-ubud-bali-tour</loc>
+    <loc>http://localhost/id/destinations/mongkey-forest-ubud-bali-tur-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/mongkey-forest-ubud-bali-tur-bali-scenic</loc>
+    <loc>http://localhost/en/destinations/tegenungan-waterfall-gianyar-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/tegenungan-waterfall-gianyar-bali-scenic</loc>
+    <loc>http://localhost/id/destinations/tegenungan-waterfall-berlokasi-di-gianyar-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/tegenungan-waterfall-berlokasi-di-gianyar-bali-scenic</loc>
+    <loc>http://localhost/en/destinations/visit-celuk-art-village-at-gianyar</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/visit-celuk-art-village-at-gianyar</loc>
+    <loc>http://localhost/id/destinations/kunjungi-desa-seni-celuk-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/kunjungi-desa-seni-celuk-bali-scenic</loc>
+    <loc>http://localhost/en/destinations/bali-bird-park</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/bali-bird-park</loc>
+    <loc>http://localhost/id/destinations/bali-bird-park-bersa,a-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/bali-bird-park-bersa,a-bali-scenic</loc>
+    <loc>http://localhost/en/destinations/bali-zoo-park</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/bali-zoo-park</loc>
+    <loc>http://localhost/id/destinations/kebun-binatang-bali-zoo</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/kebun-binatang-bali-zoo</loc>
+    <loc>http://localhost/en/destinations/ubud-palace</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/ubud-palace</loc>
+    <loc>http://localhost/id/destinations/ubud-palace-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/ubud-palace-bali</loc>
+    <loc>http://localhost/en/destinations/umah-bali-kuno-tapak-siring</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/umah-bali-kuno-tapak-siring</loc>
+    <loc>http://localhost/id/destinations/umah-bali-kuno-tapak-siring-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/umah-bali-kuno-tapak-siring-bali-scenic</loc>
+    <loc>http://localhost/en/destinations/batuan-temple-ubud</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/batuan-temple-ubud</loc>
+    <loc>http://localhost/id/destinations/batuan-temple-ubud-bali-by-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/batuan-temple-ubud-bali-by-bali-scenic</loc>
+    <loc>http://localhost/en/destinations/campuhan-ridge-walk</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/campuhan-ridge-walk</loc>
+    <loc>http://localhost/id/destinations/campuhan-ridge-walk-ubud-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/campuhan-ridge-walk-ubud-bali</loc>
+    <loc>http://localhost/en/destinations/tegalalang-rice-field</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/tegalalang-rice-field</loc>
+    <loc>http://localhost/id/destinations/terasering-sawah-di-tegalalang</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/terasering-sawah-di-tegalalang</loc>
+    <loc>http://localhost/en/destinations/tirta-empul-temple-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/tirta-empul-temple-bali</loc>
+    <loc>http://localhost/id/destinations/pura-tirta-empul-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/pura-tirta-empul-bali</loc>
+    <loc>http://localhost/en/destinations/gunung-kawi-temple</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/gunung-kawi-temple</loc>
+    <loc>http://localhost/id/destinations/pura-gunung-kawi-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/pura-gunung-kawi-bali</loc>
+    <loc>http://localhost/en/destinations/goa-gajah-tremple</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/goa-gajah-tremple</loc>
+    <loc>http://localhost/id/destinations/pura-goa-gajah-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/pura-goa-gajah-bali</loc>
+    <loc>http://localhost/en/destinations/hidden-canyon-guwang</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/hidden-canyon-guwang</loc>
+    <loc>http://localhost/id/destinations/hidden-canyon-guwang-gianyar-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/hidden-canyon-guwang-gianyar-bali</loc>
+    <loc>http://localhost/en/destinations/tibumana-waterfall-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/tibumana-waterfall-bali</loc>
+    <loc>http://localhost/id/destinations/air-terjun-tibumana-gianyar-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/air-terjun-tibumana-gianyar-bali</loc>
+    <loc>http://localhost/en/destinations/tlaga-singha-ubud</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/tlaga-singha-ubud</loc>
+    <loc>http://localhost/id/destinations/tlaga-singha-ubud-bali-by-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/tlaga-singha-ubud-bali-by-bali-scenic</loc>
+    <loc>http://localhost/en/destinations/luwak-coffee-plantation</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/luwak-coffee-plantation</loc>
+    <loc>http://localhost/id/destinations/kopi-luwak-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/kopi-luwak-bali</loc>
+    <loc>http://localhost/en/destinations/Uluwatu-temple</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/Uluwatu-temple</loc>
+    <loc>http://localhost/id/destinations/pura-uluwatu-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/pura-uluwatu-bali</loc>
+    <loc>http://localhost/en/destinations/water-blow-nusa-dua</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/water-blow-nusa-dua</loc>
+    <loc>http://localhost/id/destinations/water-blow-nusa-dua-bali-by-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/water-blow-nusa-dua-bali-by-bali-scenic</loc>
+    <loc>http://localhost/en/destinations/geger-beach-nusa-dua</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/geger-beach-nusa-dua</loc>
+    <loc>http://localhost/id/destinations/geger-beach-nusa-dua-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/geger-beach-nusa-dua-bali</loc>
+    <loc>http://localhost/en/destinations/pandawa-beach-nusa-dua</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/pandawa-beach-nusa-dua</loc>
+    <loc>http://localhost/id/destinations/pantai-pandawa-nusa-dua-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/pantai-pandawa-nusa-dua-bali</loc>
+    <loc>http://localhost/en/destinations/melasti-beach-nusa-dua</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/melasti-beach-nusa-dua</loc>
+    <loc>http://localhost/id/destinations/pantai-melasti-di-nusa-dua-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/pantai-melasti-di-nusa-dua-bali</loc>
+    <loc>http://localhost/en/destinations/suluban-beach-nusa-dua</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/suluban-beach-nusa-dua</loc>
+    <loc>http://localhost/id/destinations/pantai-suluban-nusa-dua-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/pantai-suluban-nusa-dua-bali</loc>
+    <loc>http://localhost/en/destinations/karma-beach-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/karma-beach-bali</loc>
+    <loc>http://localhost/id/destinations/pantai-karma-nusa-dua-bali-by-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/pantai-karma-nusa-dua-bali-by-bali-scenic</loc>
+    <loc>http://localhost/en/destinations/padang-padang-beach-nusa-dua-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/padang-padang-beach-nusa-dua-bali</loc>
+    <loc>http://localhost/id/destinations/pantai-padang-padang-bali-nusa-dua-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/pantai-padang-padang-bali-nusa-dua-bali</loc>
+    <loc>http://localhost/en/destinations/bingin-beach-south-bali-tour</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/bingin-beach-south-bali-tour</loc>
+    <loc>http://localhost/id/destinations/pantai-bingin-di-nusa-dua-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/pantai-bingin-di-nusa-dua-bali</loc>
+    <loc>http://localhost/en/destinations/impossible-beach-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/impossible-beach-bali</loc>
+    <loc>http://localhost/id/destinations/impossible-beach-bali-nusa-dua</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/impossible-beach-bali-nusa-dua</loc>
+    <loc>http://localhost/en/destinations/dream-land-beach-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/dream-land-beach-bali</loc>
+    <loc>http://localhost/id/destinations/pantai-dream-land-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/pantai-dream-land-bali</loc>
+    <loc>http://localhost/en/destinations/balangan-beach-nusa-dua-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/balangan-beach-nusa-dua-bali</loc>
+    <loc>http://localhost/id/destinations/pantai-balangan-nusa-dua-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/pantai-balangan-nusa-dua-bali</loc>
+    <loc>http://localhost/en/destinations/garuda-wisnu-kencana-gwk-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/garuda-wisnu-kencana-gwk-bali</loc>
+    <loc>http://localhost/id/destinations/garuda-wisnu-kencana-gwk-bali-by-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/garuda-wisnu-kencana-gwk-bali-by-bali-scenic</loc>
+    <loc>http://localhost/en/destinations/taman-ayun-temple</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/taman-ayun-temple</loc>
+    <loc>http://localhost/id/destinations/pura-taman-ayun-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/pura-taman-ayun-bali</loc>
+    <loc>http://localhost/en/destinations/leke-leke-waterfall-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/leke-leke-waterfall-bali</loc>
+    <loc>http://localhost/id/destinations/air-terjun-leke-leke-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/air-terjun-leke-leke-bali</loc>
+    <loc>http://localhost/en/destinations/tukad-bangkung-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/tukad-bangkung-bali</loc>
+    <loc>http://localhost/id/destinations/sungai-bangkung-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/sungai-bangkung-bali</loc>
+    <loc>http://localhost/en/destinations/nung-nung-waterfall-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/nung-nung-waterfall-bali</loc>
+    <loc>http://localhost/id/destinations/air-terjun-nungnung-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/air-terjun-nungnung-bali</loc>
+    <loc>http://localhost/en/destinations/jatiluwih-rice-terrace-bali-by-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/jatiluwih-rice-terrace-bali-by-bali-scenic</loc>
+    <loc>http://localhost/id/destinations/sawah-terasering-jatiluwih-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/sawah-terasering-jatiluwih-bali</loc>
+    <loc>http://localhost/en/destinations/munduk-waterfall-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/munduk-waterfall-bali</loc>
+    <loc>http://localhost/id/destinations/air-terjun-munduk-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/air-terjun-munduk-bali</loc>
+    <loc>http://localhost/en/destinations/Bedugul-botanical-garden</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/Bedugul-botanical-garden</loc>
+    <loc>http://localhost/id/destinations/kebun-raya-bedugl-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/kebun-raya-bedugl-bali</loc>
+    <loc>http://localhost/en/destinations/ulun-danu-beratan-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/ulun-danu-beratan-bali</loc>
+    <loc>http://localhost/id/destinations/ulun-danu-beratan-bali-by-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/ulun-danu-beratan-bali-by-bali-scenic</loc>
+    <loc>http://localhost/en/destinations/handara-gate-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/handara-gate-bali</loc>
+    <loc>http://localhost/id/destinations/handara-gate-bali-utara</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/handara-gate-bali-utara</loc>
+    <loc>http://localhost/en/destinations/wanagiri-hidden-hills-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/wanagiri-hidden-hills-bali</loc>
+    <loc>http://localhost/id/destinations/bukit-tersembunyi-wanagiri-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/bukit-tersembunyi-wanagiri-bali</loc>
+    <loc>http://localhost/en/destinations/banyumala-waterfall-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/banyumala-waterfall-bali</loc>
+    <loc>http://localhost/id/destinations/air-terjun-bnyumala-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/air-terjun-bnyumala-bali</loc>
+    <loc>http://localhost/en/destinations/aling-aling-waterfall-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/aling-aling-waterfall-bali</loc>
+    <loc>http://localhost/id/destinations/air-terjun-aling-aling-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/air-terjun-aling-aling-bali</loc>
+    <loc>http://localhost/en/destinations/git-git-waterfal-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/git-git-waterfal-bali</loc>
+    <loc>http://localhost/id/destinations/air-terjun-git-git-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/air-terjun-git-git-bali</loc>
+    <loc>http://localhost/en/destinations/sekumpul-waterfall-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/sekumpul-waterfall-bali</loc>
+    <loc>http://localhost/id/destinations/air-terjun-sekumpul-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/air-terjun-sekumpul-bali</loc>
+    <loc>http://localhost/en/destinations/the-blooms-garden-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/the-blooms-garden-bali</loc>
+    <loc>http://localhost/id/destinations/the-blooms-garden-bali-by-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/the-blooms-garden-bali-by-bali-scenic</loc>
+    <loc>http://localhost/en/destinations/lovina-beach-north-of-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/lovina-beach-north-of-bali</loc>
+    <loc>http://localhost/id/destinations/pantai-lovina-bali-utara</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/pantai-lovina-bali-utara</loc>
+    <loc>http://localhost/en/destinations/kerta-gosa-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/kerta-gosa-bali</loc>
+    <loc>http://localhost/id/destinations/kerta-gosa-bali-by-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/kerta-gosa-bali-by-bali-scenic</loc>
+    <loc>http://localhost/en/destinations/goa-lawah-temple</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/destinations/goa-lawah-temple</loc>
+    <loc>http://localhost/id/destinations/pura-goa-lawah-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/destinations/pura-goa-lawah-bali</loc>
+    <loc>http://localhost/en/activities/mount-batur-trekking-by-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/activities/mount-batur-trekking-by-bali-scenic</loc>
+    <loc>http://localhost/id/activities/treking-ke-gunung-batur</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/activities/treking-ke-gunung-batur</loc>
+    <loc>http://localhost/en/activities/jeep-batur-sunrise-activiti-with-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/activities/jeep-batur-sunrise-activiti-with-bali-scenic</loc>
+    <loc>http://localhost/id/activities/aktivitas-menaiki-mobil-jeep</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/activities/aktivitas-menaiki-mobil-jeep</loc>
+    <loc>http://localhost/en/activities/atv-ride-activity-from-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/activities/atv-ride-activity-from-bali-scenic</loc>
+    <loc>http://localhost/id/activities/aktivitas-menaiki-kendaraan-segala-medan-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/activities/aktivitas-menaiki-kendaraan-segala-medan-bali-scenic</loc>
+    <loc>http://localhost/en/activities/riding-horse-in-bali-by-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/activities/riding-horse-in-bali-by-bali-scenic</loc>
+    <loc>http://localhost/id/activities/menunggangi-kuda-dibali-bersama-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/activities/menunggangi-kuda-dibali-bersama-bali-scenic</loc>
+    <loc>http://localhost/en/activities/bali-safari-marine-park</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/activities/bali-safari-marine-park</loc>
+    <loc>http://localhost/id/activities/bali-safari-marine-park-bersama-bali-scenic</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/activities/bali-safari-marine-park-bersama-bali-scenic</loc>
+    <loc>http://localhost/en/activities/bali-cycling-tour</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/activities/bali-cycling-tour</loc>
+    <loc>http://localhost/id/activities/tur-bersepda-di-bali-bersama-kami</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/activities/tur-bersepda-di-bali-bersama-kami</loc>
+    <loc>http://localhost/en/activities/riding-camel-in-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/activities/riding-camel-in-bali</loc>
+    <loc>http://localhost/id/activities/aktivitas-menunggangi-unta-di-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/activities/aktivitas-menunggangi-unta-di-bali</loc>
+    <loc>http://localhost/en/activities/play-water-sport-in-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/activities/play-water-sport-in-bali</loc>
+    <loc>http://localhost/id/activities/bermain-olah-raga-air-di-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/activities/bermain-olah-raga-air-di-bali</loc>
+    <loc>http://localhost/en/activities/visit-bali-rafting</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/activities/visit-bali-rafting</loc>
+    <loc>http://localhost/id/activities/kunjungi-aktifitas-rafting-dibali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/activities/kunjungi-aktifitas-rafting-dibali</loc>
+    <loc>http://localhost/en/activities/bali-swim-with-dolphin</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/activities/bali-swim-with-dolphin</loc>
+    <loc>http://localhost/id/activities/berenang-bersama-lumba-lumba</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/activities/berenang-bersama-lumba-lumba</loc>
+    <loc>http://localhost/en/activities/paragliding-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/activities/paragliding-bali</loc>
+    <loc>http://localhost/id/activities/permainan-paragliding-di-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/activities/permainan-paragliding-di-bali</loc>
+    <loc>http://localhost/en/activities/bali-jungle-swing-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/activities/bali-jungle-swing-bali</loc>
+    <loc>http://localhost/id/activities/permainan-ayunan-di-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/activities/permainan-ayunan-di-bali</loc>
+    <loc>http://localhost/en/travel-guide/galungan-in-holy-bali-ceremony-day</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/en/travel-guide/galungan-in-holy-bali-ceremony-day</loc>
+    <loc>http://localhost/id/travel-guide/nyepi-di-bali</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/travel-guide/nyepi-di-bali</loc>
+    <loc>http://localhost/id/travel-guide/salah-satu-hari-suci-besar-agama-hindu-yaitu-galungan</loc>
             </url>
     <url>
-    <loc>https://baliscenic.com/id/travel-guide/salah-satu-hari-suci-besar-agama-hindu-yaitu-galungan</loc>
-            </url>
-    <url>
-    <loc>https://baliscenic.com/en/travel-guide/silent-day-of-nyepi</loc>
+    <loc>http://localhost/en/travel-guide/silent-day-of-nyepi</loc>
             </url>
 </urlset>
