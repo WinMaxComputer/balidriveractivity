@@ -83,6 +83,8 @@ In the four categories, legacy relative `/storage/photos/` and `/storage/files/`
 
 The public phone and WhatsApp links use `config/contact.php`. If the number changes, also regenerate `public/assets/img/wa.png` as a QR code pointing to `https://wa.me/` followed by the number in international digits, and rebuild Laravel's configuration cache if used.
 
+The contact form requires reCAPTCHA v3 credentials in `RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY`, with the site's domain allowed in reCAPTCHA. It sends mail through the configured Laravel mailer to the recipient in `ContactUsController`. Configure a working SMTP transport and sender address; the `log` and `array` mailers do not deliver email.
+
 ## Public language URLs and sitemap
 
 Indexable public pages use `/en` or `/id` prefixes. The site default (`locale` in `config/app.php`) is used on the first visit; subsequent visits use the selected language. Old public URLs redirect to the appropriate prefixed URL. Admin, checkout, customer pages, OAuth callbacks, and existing signed review links keep their original URLs.

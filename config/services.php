@@ -51,7 +51,13 @@ return [
     'order_notifications' => [
         'emails' => array_values(array_filter(array_map('trim', explode(',', env(
             'ORDER_NOTIFICATION_EMAILS',
-            'info@baliscenic.com,rian.adjust@gmail.com'
+            'tour@baliscenic.com,rian.adjust@gmail.com'
         ))))),
     ],
+
+    'recaptcha' => [
+        'site_key' => env('RECAPTCHA_SITE_KEY'),
+        'secret_key' => env('RECAPTCHA_SECRET_KEY'),
+    ],
+
 ];
