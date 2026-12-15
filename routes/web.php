@@ -71,6 +71,8 @@ Route::get('/tour_packages/{slug}/review', [App\Http\Controllers\bookingControll
 Route::post('/tour_packages/{slug}/review', [App\Http\Controllers\bookingController::class, 'tourReviewStore'])->middleware(['signed', 'throttle:10,1'])->name('tour_reviews.store');
 Route::get('/mix-detail/{slug}/review', [App\Http\Controllers\bookingController::class, 'mixDetail'])->middleware('signed')->name('product_reviews.form');
 Route::post('/mix-detail/{slug}/review', [App\Http\Controllers\bookingController::class, 'productReviewStore'])->middleware(['signed', 'throttle:10,1'])->name('product_reviews.store');
+Route::get('/reviews/participants/{order}/{type}/{slug}', [App\Http\Controllers\bookingController::class, 'participantReviewForm'])->whereNumber('order')->whereIn('type', ['tour', 'product'])->middleware('signed')->name('participant_reviews.form');
+Route::post('/reviews/participants/{order}/{type}/{slug}', [App\Http\Controllers\bookingController::class, 'participantReviewStore'])->whereNumber('order')->whereIn('type', ['tour', 'product'])->middleware(['signed', 'throttle:10,1'])->name('participant_reviews.store');
 
 foreach ([
     '/' => 'home', '/transfer' => 'transfer',
@@ -137,6 +139,7 @@ Route::group(['middleware' => ['auth', EnsureAdministrator::class]], function() 
     Route::get('orders/{order}', [App\Http\Controllers\PageController::class, 'orderDetail'])->whereNumber('order')->name('pages.orders.detail');
     Route::put('orders/{order}', [App\Http\Controllers\PageController::class, 'orderUpdate'])->whereNumber('order')->name('pages.orders.update');
     Route::post('orders/{order}/review-link', [App\Http\Controllers\PageController::class, 'orderReviewLink'])->whereNumber('order')->name('pages.orders.review-link');
+    Route::post('orders/{order}/participant-review-link', [App\Http\Controllers\PageController::class, 'orderParticipantReviewLink'])->whereNumber('order')->name('pages.orders.participant-review-link');
     Route::delete('orders/{order}/reviews/{review}', [App\Http\Controllers\PageController::class, 'orderReviewDelete'])->whereNumber('order')->whereNumber('review')->name('pages.orders.reviews.delete');
     Route::delete('orders/{order}', [App\Http\Controllers\PageController::class, 'orderDelete'])->whereNumber('order')->name('pages.orders.delete');
     Route::get('destinasi', ['as' => 'pages.destinasi', 'uses' => 'App\Http\Controllers\PageController@destinasi']);

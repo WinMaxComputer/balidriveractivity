@@ -2,12 +2,20 @@
 @section('meta')
     @php
         $mixSeoDescription = ($mixDetail[0]->meta_description ?? '') ?: \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode($mixDetail[0]->product_des ?? '')))), 160);
+        $mixShareUrl = route('mix_packages.detail', ['locale' => app()->getLocale(), 'slug' => $mixDetail[0]->slug]);
+        $mixPhotos = array_values(array_filter(array_map('trim', explode(';', $mixDetail[0]->product_foto ?? '')), 'strlen'));
+        $mixShareImage = $mixPhotos ? mediaPhotoUrl('products', $mixPhotos[0]) : asset('assets/img/android-chrome-512x512.png');
+        $mixIsId = app()->getLocale() === 'id';
     @endphp
     <title>{{ ($mixDetail[0]->meta_title ?? '') ?: $mixDetail[0]->product_name.' | Bali Tour Packages - Bali Scenic' }}</title>
     <meta name="description" content="{{ $mixSeoDescription }}">
     <meta property="og:title" content="{{ ($mixDetail[0]->meta_title ?? '') ?: $mixDetail[0]->product_name.' | Bali Tour Packages - Bali Scenic' }}">
     <meta property="og:description" content="{{ $mixSeoDescription }}">
-    <link rel="canonical" href="{{ route('mix_packages.detail', ['slug' => $mixDetail[0]->slug]) }}">
+    <meta property="og:url" content="{{ $mixShareUrl }}">
+    <meta property="og:image" content="{{ $mixShareImage }}">
+    <meta property="og:image:alt" content="{{ $mixDetail[0]->product_name }}">
+    <meta name="twitter:image" content="{{ $mixShareImage }}">
+    <link rel="canonical" href="{{ $mixShareUrl }}">
     @foreach (['en', 'id'] as $language)
       @if (isset($mixTranslations) && isset($mixTranslations[$language]))
         <link rel="alternate" hreflang="{{ $language }}" href="{{ route('mix_packages.detail', ['locale' => $language, 'slug' => $mixTranslations[$language]->slug]) }}">
@@ -43,10 +51,7 @@
 
 
           @php
-            $galleryPhotos = [];
-            if (!empty($mixDetail[0]->product_foto)) {
-                $galleryPhotos = array_values(array_filter(array_map('trim', explode(';', $mixDetail[0]->product_foto))));
-            }
+            $galleryPhotos = $mixPhotos;
             if (empty($galleryPhotos)) {
                 $galleryPhotos = ['1.webp', '2.webp', '3.webp', '4.webp', '5.webp'];
             }
@@ -313,6 +318,16 @@
 
             <div class="col-lg-8">
               @include('includes.rating-summary', ['rating' => $ratings->get($mixDetail[0]->code)])
+              <div class="mix-share" aria-label="{{ $mixIsId ? 'Bagikan paket ini' : 'Share this tour' }}">
+                <span>{{ $mixIsId ? 'Bagikan:' : 'Share:' }}</span>
+                <a href="https://www.facebook.com/sharer/sharer.php?u={{ rawurlencode($mixShareUrl) }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $mixIsId ? 'Bagikan ke Facebook' : 'Share on Facebook' }}"><i class="bi bi-facebook" aria-hidden="true"></i> Facebook</a>
+                <button type="button" class="mix-share-native" aria-label="{{ $mixIsId ? 'Bagikan ke Instagram melalui perangkat' : 'Share to Instagram using your device' }}"><i class="bi bi-instagram" aria-hidden="true"></i> Instagram</button>
+                <button type="button" class="mix-share-native" aria-label="{{ $mixIsId ? 'Bagikan ke TikTok melalui perangkat' : 'Share to TikTok using your device' }}"><i class="bi bi-tiktok" aria-hidden="true"></i> TikTok</button>
+                <a href="https://api.whatsapp.com/send?text={{ rawurlencode($mixDetail[0]->product_name.' '.$mixShareUrl) }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $mixIsId ? 'Bagikan ke WhatsApp' : 'Share on WhatsApp' }}"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+                <a href="https://twitter.com/intent/tweet?url={{ rawurlencode($mixShareUrl) }}&amp;text={{ rawurlencode($mixDetail[0]->product_name) }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $mixIsId ? 'Bagikan ke X' : 'Share on X' }}"><i class="bi bi-twitter-x" aria-hidden="true"></i> </a>
+                <p class="mix-share-hint">{{ $mixIsId ? 'Untuk Instagram dan TikTok, pilih aplikasinya di menu berbagi jika tersedia. Tampilan tautan bergantung pada aplikasi.' : 'For Instagram and TikTok, choose the app from your device’s share menu if available. Link previews depend on the app.' }}</p>
+                <p class="mix-share-status" role="status" hidden><span></span> <a href="{{ $mixShareUrl }}">{{ $mixShareUrl }}</a></p>
+              </div>
               {!! mediaContentUrls($mixDetail[0]->product_des) !!}
               <div class="tour-pricing" data-aos="fade-up" data-aos-delay="500">
                   <div class="available-dates">
@@ -553,6 +568,10 @@
         </script>
 
         <style>
+          .mix-share{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+          .mix-share>a,.mix-share>button{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #e5d9cf;border-radius:8px;background:#fff;color:#444;font:inherit;font-size:14px;text-decoration:none;cursor:pointer}
+          .mix-share>a:hover,.mix-share>button:hover{background:#fff3ea;color:#a64812}
+          .mix-share-hint,.mix-share-status{flex-basis:100%;margin:0;color:#555;font-size:13px}
           .traveler-stepper{display:flex;align-items:stretch;gap:6px}
           .traveler-stepper input{text-align:center;flex:1;min-width:0;-moz-appearance:textfield}
           .traveler-stepper input::-webkit-outer-spin-button,.traveler-stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -563,6 +582,33 @@
           .price-breakdown .price-total{margin-top:6px;padding-top:6px;border-top:1px dashed #f0d9c6}
           .price-breakdown b{font-size:13px;font-weight:600;color:#555}
         </style>
+        <script>
+          document.addEventListener('DOMContentLoaded', function () {
+            const shareUrl = @json($mixShareUrl);
+            const shareTitle = @json($mixDetail[0]->product_name);
+            const status = document.querySelector('.mix-share-status');
+            const statusText = status.querySelector('span');
+
+            document.querySelectorAll('.mix-share-native').forEach(function (button) {
+              button.addEventListener('click', async function () {
+                status.hidden = true;
+                if (!navigator.share) {
+                  statusText.textContent = @json($mixIsId ? 'Menu berbagi tidak tersedia. Salin tautan ini secara manual:' : 'The share menu is unavailable. Copy this link manually:');
+                  status.hidden = false;
+                  return;
+                }
+                try {
+                  await navigator.share({ title: shareTitle, url: shareUrl });
+                } catch (error) {
+                  if (error.name !== 'AbortError') {
+                    statusText.textContent = @json($mixIsId ? 'Gagal membuka menu berbagi. Salin tautan ini secara manual:' : 'Could not open the share menu. Copy this link manually:');
+                    status.hidden = false;
+                  }
+                }
+              });
+            });
+          });
+        </script>
         <script>
           document.addEventListener('DOMContentLoaded', function () {
             const form = document.getElementById('mixBookingForm');

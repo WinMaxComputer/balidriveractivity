@@ -211,6 +211,16 @@ class PageController extends Controller
 
     public function orderReviewLink(Request $request, $order)
     {
+        return $this->createOrderReviewLink($request, $order, false);
+    }
+
+    public function orderParticipantReviewLink(Request $request, $order)
+    {
+        return $this->createOrderReviewLink($request, $order, true);
+    }
+
+    private function createOrderReviewLink(Request $request, $order, bool $forParticipants)
+    {
         abort_unless($request->user()->role === 'admin', 403);
         $reservation = DB::table('reservations')->where('id', $order)->first();
         abort_unless($reservation, 404);
@@ -218,20 +228,30 @@ class PageController extends Controller
         abort_unless($reviewService, 404);
         abort_if($reviewService['ambiguous'], 409, 'The service code matches both a tour and a product.');
 
-        $data = Validator::make([
-            'email' => $reservation->guest_email,
-            'booking' => $reservation->no_reservasi,
-        ], [
-            'email' => ['required', 'string', 'email', 'max:255'],
-            'booking' => ['required', 'string', 'max:255'],
-        ])->validate();
-
         $expiresAt = now()->addDays(30);
-        $signedLink = URL::temporarySignedRoute($reviewService['route'], $expiresAt, [
-            'slug' => $reviewService['slug'],
-            'email' => $data['email'],
-            'booking' => $data['booking'],
-        ]);
+        if ($forParticipants) {
+            Validator::make(['booking' => $reservation->no_reservasi], [
+                'booking' => ['required', 'string', 'max:255'],
+            ])->validate();
+            $signedLink = URL::temporarySignedRoute('participant_reviews.form', $expiresAt, [
+                'order' => $reservation->id,
+                'type' => $reviewService['route'] === 'tour_reviews.form' ? 'tour' : 'product',
+                'slug' => $reviewService['slug'],
+            ]);
+        } else {
+            $data = Validator::make([
+                'email' => $reservation->guest_email,
+                'booking' => $reservation->no_reservasi,
+            ], [
+                'email' => ['required', 'string', 'email', 'max:255'],
+                'booking' => ['required', 'string', 'max:255'],
+            ])->validate();
+            $signedLink = URL::temporarySignedRoute($reviewService['route'], $expiresAt, [
+                'slug' => $reviewService['slug'],
+                'email' => $data['email'],
+                'booking' => $data['booking'],
+            ]);
+        }
         $token = Str::random(22);
         DB::table('short_review_links')->insert([
             'token_hash' => hash('sha256', $token),
@@ -240,7 +260,7 @@ class PageController extends Controller
         ]);
         $link = route('review_links.open', $token);
 
-        return $this->orderDetailResponse($reservation, $reviewService, $link);
+        return $this->orderDetailResponse($reservation, $reviewService, $forParticipants ? null : $link, $forParticipants ? $link : null);
     }
 
     public function orderReviewDelete(Request $request, $order, $review)
@@ -260,7 +280,7 @@ class PageController extends Controller
         return redirect()->route('pages.orders.detail', $order)->with('order_message', 'Review deleted.');
     }
 
-    private function orderDetailResponse($reservation, $reviewService, $reviewLink = null)
+    private function orderDetailResponse($reservation, $reviewService, $reviewLink = null, $participantReviewLink = null)
     {
         $query = $this->orderReviewsQuery($reservation);
 
@@ -269,6 +289,7 @@ class PageController extends Controller
             'serviceName' => $this->orderServiceName($reservation->code_service),
             'reviewService' => $reviewService,
             'reviewLink' => $reviewLink,
+            'participantReviewLink' => $participantReviewLink,
             'orderReviews' => $query ? $query->orderByDesc('id')->get() : null,
         ])->header('Cache-Control', 'private, no-store');
     }

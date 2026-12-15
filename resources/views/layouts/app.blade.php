@@ -22,7 +22,7 @@
         @stack('styles')
         
         <link href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.5.1/min/dropzone.min.css" rel="stylesheet" />
-        @unless (Route::is('tour_reviews.link', 'tour_reviews.link.create', 'pages.orders', 'pages.orders.detail', 'pages.orders.review-link'))
+        @unless (Route::is('tour_reviews.link', 'tour_reviews.link.create', 'pages.orders', 'pages.orders.detail', 'pages.orders.review-link', 'pages.orders.participant-review-link'))
             <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.5.1/min/dropzone.min.js"></script>
         @endunless
     </head>

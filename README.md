@@ -39,9 +39,11 @@ Order details show the matching product or tour name alongside its service code 
 
 Order details show reviews matching the booking number and service code. Admins can permanently delete individual reviews; deleted reviews no longer contribute to public ratings. Existing unexpired review links can still be used to submit another review.
 
+Order details also offer **Create participant review link** for other people on the same booking. This separate link opens a review form that asks each participant for their name, can be reused by multiple people, and publishes reviews immediately. Share it only with intended participants: anyone with the link can submit reviews until it expires. Participant reviews remain associated with the booking but do not record an email address. Both the original guest link and the participant link open a separate review form.
+
 Admins can update the payment method, payment status, paid amount, and booking status on order details. `PAID` sets the paid amount to the total; `PENDING` sets it to zero; `Downpayment` requires an amount greater than zero and less than the total. These manual changes do not process payments or refunds. Existing payment-provider statuses can be retained when editing an order.
 
-Run the short review link migration before generating links from order details. These links use a random token and redirect to the existing signed review URL; both expire after 30 days. Previously generated signed links remain valid until their original expiry. The Tour review-link form continues to generate signed links directly.
+Run the short review link migration before generating links from order details. These links use a random token and redirect to a signed review URL; both expire after 30 days. Previously generated signed links remain valid until their original expiry. The Tour review-link form continues to generate signed links directly.
 
 ## Tour and product checkout
 

@@ -20,34 +20,5 @@
             <p>No reviews yet.</p>
         @endforelse
 
-        @if ($reviewReservation)
-            <form method="POST" action="{{ request()->fullUrl() }}" class="card card-body mt-4">
-                @csrf
-                <h4>Write a Review</h4>
-                @if ($errors->any())
-                    <div class="alert alert-danger" role="alert">
-                        <ul class="mb-0">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-                <div class="mb-3">
-                    <label for="review-rating" class="form-label">Rating</label>
-                    <select id="review-rating" name="rating" class="form-select" required>
-                        <option value="">Select a rating</option>
-                        @for ($rating = 5; $rating >= 1; $rating--)
-                            <option value="{{ $rating }}" @selected(old('rating') == $rating)>{{ $rating }} / 5</option>
-                        @endfor
-                    </select>
-                </div>
-                <div class="mb-3">
-                    <label for="review-comment" class="form-label">Your review</label>
-                    <textarea id="review-comment" name="comment" class="form-control" rows="4" maxlength="2000" required>{{ old('comment') }}</textarea>
-                </div>
-                <div><button type="submit" class="btn btn-primary">Submit Review</button></div>
-            </form>
-        @endif
     </div>
 </section>

@@ -234,6 +234,39 @@ class TourReviewTest extends TestCase
         $this->get('/id/destinations/english-place')->assertRedirect('/id/destinations/tempat-indonesia');
     }
 
+    public function test_product_share_links_and_metadata_use_the_localized_public_url_and_first_photo(): void
+    {
+        DB::table('products')->insert([
+            'code' => 'P1', 'slug' => 'petualangan', 'product_name' => 'Bali & Adventure',
+            'lang' => 'id', 'price' => 25, 'product_foto' => ' ; first.jpg ; second.jpg ',
+            'product_des' => 'Petualangan di Bali',
+        ]);
+        $url = route('mix_packages.detail', ['locale' => 'id', 'slug' => 'petualangan']);
+        $image = mediaPhotoUrl('products', 'first.jpg');
+
+        $response = $this->get('/id/mix-detail/petualangan?source=search')->assertOk();
+        $response->assertSee('<meta property="og:url" content="'.$url.'">', false)
+            ->assertSee('<meta property="og:image" content="'.$image.'">', false)
+            ->assertSee('<meta name="twitter:image" content="'.$image.'">', false)
+            ->assertSee('https://www.facebook.com/sharer/sharer.php?u='.rawurlencode($url), false)
+            ->assertSee('https://api.whatsapp.com/send?text='.rawurlencode('Bali & Adventure '.$url), false)
+            ->assertSee('https://twitter.com/intent/tweet?url='.rawurlencode($url).'&amp;text='.rawurlencode('Bali & Adventure'), false)
+            ->assertSee('bi-instagram', false)
+            ->assertSee('bi-tiktok', false)
+            ->assertDontSee('<meta property="og:image" content="'.mediaPhotoUrl('products', 'second.jpg').'">', false);
+    }
+
+    public function test_product_share_image_falls_back_when_photos_are_empty(): void
+    {
+        DB::table('products')->insert([
+            'code' => 'P1', 'slug' => 'adventure', 'product_name' => 'Adventure',
+            'lang' => 'en', 'price' => 25, 'product_foto' => ' ; ',
+        ]);
+
+        $this->get('/en/mix-detail/adventure')->assertOk()
+            ->assertSee('<meta property="og:image" content="'.asset('assets/img/android-chrome-512x512.png').'">', false);
+    }
+
     public function test_sitemap_contains_only_available_localized_public_urls(): void
     {
         config(['app.url' => 'https://example.test']);
@@ -393,7 +426,7 @@ class TourReviewTest extends TestCase
         $this->post($link, [
             'rating' => 5, 'comment' => 'Great tour', 'email' => 'other@example.test',
             'booking' => 'OTHER', 'product_code' => 'OTHER', 'name' => 'Someone else',
-        ])->assertRedirect(route('tour_packages.detail', 'bali-tour'));
+        ])->assertRedirect($link);
 
         $this->assertDatabaseHas('review_ratings', [
             'booking_id' => 'BOOK1', 'product_code' => 'TOUR1', 'guest_name' => 'Guest',
@@ -459,7 +492,7 @@ class TourReviewTest extends TestCase
         ->assertHeader('Referrer-Policy', 'no-referrer')->assertDontSee('googletagmanager', false);
         $this->post($link, ['rating' => 6, 'comment' => 'Invalid'])->assertSessionHasErrors('rating');
         $this->post($link, ['rating' => 5, 'comment' => 'Great product', 'name' => 'Forged'])
-        ->assertRedirect(route('mix_packages.detail', 'bali-product'));
+        ->assertRedirect($link);
         $this->assertDatabaseHas('review_ratings', [
         'booking_id' => 'BOOK2', 'product_code' => 'PRODUCT1', 'guest_name' => 'Product Guest',
         'comments' => 'Great product', 'star_rating' => 5, 'status' => 'active',
@@ -469,6 +502,85 @@ class TourReviewTest extends TestCase
         DB::table('reservations')->where('no_reservasi', 'BOOK2')->delete();
         $this->get($link)->assertForbidden();
         $this->get($this->get($shortLink)->assertRedirect()->headers->get('Location'))->assertForbidden();
+    }
+
+    public function test_participant_review_link_supports_multiple_named_product_reviews(): void
+    {
+        DB::table('products')->insert([
+            'code' => 'PRODUCT1', 'slug' => 'bali-product', 'product_name' => 'Bali Product',
+            'lang' => 'en', 'price' => 25,
+        ]);
+        DB::table('reservations')->insert([
+            'no_reservasi' => 'BOOK2', 'guest_email' => 'product@example.test',
+            'guest_name' => 'Booking Guest', 'code_service' => 'PRODUCT1',
+        ]);
+        $this->post(route('pages.orders.participant-review-link', 2))->assertRedirect(route('login'));
+        $user = new User();
+        $user->id = 1;
+        $user->role = 'user';
+        $this->actingAs($user)->post(route('pages.orders.participant-review-link', 2))->assertForbidden();
+        $user->role = 'admin';
+        $this->actingAs($user)->get(route('pages.orders.detail', 2))
+            ->assertOk()->assertSee('Create review link')->assertSee('Create participant review link');
+        $response = $this->post(route('pages.orders.participant-review-link', 2))->assertOk();
+        preg_match('/<textarea id="participant-review-link"[^>]*>(.*?)<\\/textarea>/s', $response->getContent(), $matches);
+        $this->assertArrayHasKey(1, $matches);
+        $shortLink = html_entity_decode($matches[1], ENT_QUOTES);
+        auth()->logout();
+        $link = $this->get($shortLink)->assertRedirect()->headers->get('Location');
+        $this->assertStringNotContainsString('product@example.test', $link);
+        $this->assertStringNotContainsString('BOOK2', $link);
+        $this->get($link.'&extra=1')->assertForbidden();
+        $this->get($link)->assertOk()->assertSee('Booked product')->assertSee('<strong>Bali Product</strong>', false)
+            ->assertSee('name="name"', false)
+            ->assertSee('type="radio" id="review-rating-5" name="rating" value="5"', false)
+            ->assertSee('for="review-rating-1" aria-label="1 out of 5 stars"', false)
+            ->assertDontSee('Booking Guest')->assertDontSee('product@example.test')
+            ->assertHeader('Referrer-Policy', 'no-referrer')->assertHeader('Cache-Control', 'no-store, private');
+        $this->post($link, ['rating' => 4, 'comment' => 'Great'])->assertSessionHasErrors('name');
+        $this->assertMatchesRegularExpression('/id="review-rating-4"[^>]*checked/', $this->get($link)->getContent());
+        $this->post($link, ['name' => 'Alice', 'rating' => 6, 'comment' => 'Great'])->assertSessionHasErrors('rating');
+        $this->assertDatabaseCount('review_ratings', 0);
+        $this->post($link, ['name' => 'Alice', 'rating' => 5, 'comment' => 'Great'])->assertRedirect($link);
+        $this->post($link, ['name' => 'Bob', 'rating' => 4, 'comment' => 'Fun'])->assertRedirect($link);
+        foreach (['Alice' => 'Great', 'Bob' => 'Fun'] as $name => $comment) {
+            $this->assertDatabaseHas('review_ratings', [
+                'booking_id' => 'BOOK2', 'product_code' => 'PRODUCT1', 'guest_name' => $name,
+                'guest_email' => '', 'comments' => $comment, 'status' => 'active',
+            ]);
+        }
+        $this->get('/en/mix-detail/bali-product')->assertOk()->assertSee('Alice')->assertSee('Bob');
+        DB::table('reservations')->where('id', 2)->update(['code_service' => 'OTHER']);
+        $this->get($link)->assertNotFound();
+        $this->post($link, ['name' => 'Eve', 'rating' => 5, 'comment' => 'No'])->assertNotFound();
+        $this->travel(31)->days();
+        $this->get($shortLink)->assertNotFound();
+        $this->get($link)->assertForbidden();
+        $this->travelBack();
+    }
+
+    public function test_existing_and_participant_tour_links_open_separate_review_forms(): void
+    {
+        $admin = new User();
+        $admin->id = 1;
+        $admin->role = 'admin';
+        $existing = $this->reviewLink();
+        $this->get($existing)->assertOk()->assertSee('Write a Review')
+            ->assertDontSee('name="name"', false)->assertDontSee('Make Booking');
+        $response = $this->actingAs($admin)->post(route('pages.orders.participant-review-link', 1))->assertOk();
+        preg_match('/<textarea id="participant-review-link"[^>]*>(.*?)<\\/textarea>/s', $response->getContent(), $matches);
+        $this->assertArrayHasKey(1, $matches);
+        auth()->logout();
+        $link = $this->get(html_entity_decode($matches[1], ENT_QUOTES))->assertRedirect()->headers->get('Location');
+        $this->get($link)->assertOk()->assertSee('Bali Tour')->assertSee('name="name"', false);
+        $this->post($link, ['name' => 'Companion', 'rating' => 5, 'comment' => 'Lovely tour'])
+            ->assertRedirect($link);
+        $this->assertDatabaseHas('review_ratings', [
+            'booking_id' => 'BOOK1', 'product_code' => 'TOUR1',
+            'guest_name' => 'Companion', 'comments' => 'Lovely tour',
+        ]);
+        DB::table('reservations')->where('id', 1)->delete();
+        $this->get($link)->assertNotFound();
     }
 
     public function test_order_short_link_opens_the_tour_review_form_for_the_guest(): void
@@ -485,7 +597,7 @@ class TourReviewTest extends TestCase
         $signedLink = $this->get($shortLink)->assertRedirect()->headers->get('Location');
         $this->get($signedLink)->assertOk()->assertSee('Write a Review');
         $this->post($signedLink, ['rating' => 5, 'comment' => 'Great tour'])
-            ->assertRedirect(route('tour_packages.detail', 'bali-tour'));
+            ->assertRedirect($signedLink);
         $this->assertDatabaseHas('review_ratings', ['booking_id' => 'BOOK1', 'comments' => 'Great tour']);
         $this->get(route('tour_packages.detail', 'bali-tour'))->assertOk()
             ->assertSee('Great tour')->assertSee('5.0 (1)');

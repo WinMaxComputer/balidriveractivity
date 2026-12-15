@@ -293,6 +293,15 @@ class bookingController extends Controller
 
     public function tourDetail(Request $request, $slug){
 
+        if ($request->routeIs('tour_reviews.form')) {
+            $tour = DB::table('tour_packages')->where('slug', $slug)->first();
+            abort_unless($tour, 404);
+            $this->reviewReservation($request->query(), $tour->code);
+            app()->setLocale($tour->lang ?: app()->getLocale());
+
+            return $this->reviewFormResponse($tour->tour_name, false);
+        }
+
         $tur = DB::table('tour_packages')->where('tour_packages.slug', $slug)
                         ->when($request->routeIs('tour_packages.detail'), fn ($query) => $query->where('tour_packages.lang', app()->getLocale()))
                         ->join('tour_fotos', 'tour_fotos.code', 'tour_packages.code')
@@ -302,10 +311,6 @@ class bookingController extends Controller
         $tour = $tur->first();
         $defaultLocale = $tour->lang;
         app()->setLocale($defaultLocale);
-        $reviewReservation = null;
-        if ($request->routeIs('tour_reviews.form')) {
-            $reviewReservation = $this->reviewReservation($request->query(), $tour->code);
-        }
         $destinasi = DB::table('destinations')->join('destination_fotos', 'destination_fotos.code', 'destinations.code')
                         ->where('lang', $defaultLocale)
                         ->select('destinations.*', 'destination_fotos.foto')
@@ -325,13 +330,8 @@ class bookingController extends Controller
             'destinasi' => $destinasi,
             'activities' => $activity,
             'reviews' => $reviews,
-            'reviewReservation' => $reviewReservation,
             'ratings' => Review::ratingSummaries([$tour->code]),
         ]);
-        if ($reviewReservation) {
-            $response->headers->set('Referrer-Policy', 'no-referrer');
-            $response->headers->set('Cache-Control', 'private, no-store');
-        }
         return $response;
     }
 
@@ -357,17 +357,17 @@ class bookingController extends Controller
     {
         $tour = DB::table('tour_packages')->where('slug', $slug)->first();
         abort_unless($tour, 404);
-        return $this->storeVerifiedReview($request, $tour->code, 'tour_packages.detail', $slug);
+        return $this->storeVerifiedReview($request, $tour->code);
     }
 
     public function productReviewStore(Request $request, $slug)
     {
         $product = DB::table('products')->where('slug', $slug)->first();
         abort_unless($product, 404);
-        return $this->storeVerifiedReview($request, $product->code, 'mix_packages.detail', $slug);
+        return $this->storeVerifiedReview($request, $product->code);
     }
 
-    private function storeVerifiedReview(Request $request, $serviceCode, $detailRoute, $slug)
+    private function storeVerifiedReview(Request $request, $serviceCode)
     {
         $reservation = $this->reviewReservation($request->query(), $serviceCode);
         $validator = Validator::make($request->only('rating', 'comment'), [
@@ -375,7 +375,7 @@ class bookingController extends Controller
             'comment' => ['required', 'string', 'max:2000'],
         ]);
         if ($validator->fails()) {
-            return redirect()->to($request->fullUrl() . '#tour-reviews')
+            return redirect()->to($request->fullUrl())
                 ->withErrors($validator)
                 ->withInput($request->only('rating', 'comment'));
         }
@@ -391,8 +391,63 @@ class bookingController extends Controller
             'status' => 'active',
         ]);
 
-        return redirect()->route($detailRoute, $slug)
+        return redirect()->to($request->fullUrl())
             ->with('tour_review_success', 'Thank you for your review.');
+    }
+
+    public function participantReviewForm(Request $request, $order, $type, $slug)
+    {
+        [, $service] = $this->participantReviewContext($order, $type, $slug);
+        app()->setLocale($service->lang ?: app()->getLocale());
+
+        return $this->reviewFormResponse($type === 'tour' ? $service->tour_name : $service->product_name, true);
+    }
+
+    public function participantReviewStore(Request $request, $order, $type, $slug)
+    {
+        [$reservation, $service] = $this->participantReviewContext($order, $type, $slug);
+        $validator = Validator::make($request->only('name', 'rating', 'comment'), [
+            'name' => ['required', 'string', 'max:255'],
+            'rating' => ['required', 'integer', 'between:1,5'],
+            'comment' => ['required', 'string', 'max:2000'],
+        ]);
+        if ($validator->fails()) {
+            return redirect()->to($request->fullUrl())
+                ->withErrors($validator)
+                ->withInput($request->only('name', 'rating', 'comment'));
+        }
+        $data = $validator->validated();
+
+        Review::create([
+            'booking_id' => $reservation->no_reservasi,
+            'product_code' => $service->code,
+            'guest_name' => $data['name'],
+            'guest_email' => '',
+            'comments' => $data['comment'],
+            'star_rating' => $data['rating'],
+            'status' => 'active',
+        ]);
+
+        return redirect()->to($request->fullUrl())
+            ->with('tour_review_success', 'Thank you for your review.');
+    }
+
+    private function participantReviewContext($order, $type, $slug): array
+    {
+        $reservation = DB::table('reservations')->where('id', $order)->first();
+        abort_unless($reservation && is_string($reservation->no_reservasi) && trim($reservation->no_reservasi) !== '', 404);
+        $table = $type === 'tour' ? 'tour_packages' : 'products';
+        $service = DB::table($table)->where('slug', $slug)->where('code', $reservation->code_service)->first();
+        abort_unless($service, 404);
+
+        return [$reservation, $service];
+    }
+
+    private function reviewFormResponse(string $serviceName, bool $askName)
+    {
+        return response()->view('pages.review-form', compact('serviceName', 'askName'))
+            ->header('Referrer-Policy', 'no-referrer')
+            ->header('Cache-Control', 'private, no-store');
     }
 
     public function tourReviewLinkForm(Request $request, $slug)
@@ -442,13 +497,16 @@ class bookingController extends Controller
             ->get();
         abort_if($product->isEmpty(), 404);
         $service = $product->first();
+        if ($request->routeIs('product_reviews.form')) {
+            $this->reviewReservation($request->query(), $service->code);
+            app()->setLocale($service->lang ?: app()->getLocale());
+
+            return $this->reviewFormResponse($service->product_name, false);
+        }
         $mixTranslations = DB::table('products')->where('code', $service->code)
             ->whereNotNull('slug')->where('slug', '!=', '')
             ->get(['lang', 'slug'])->keyBy('lang');
         app()->setLocale($service->lang ?: app()->getLocale());
-        $reviewReservation = $request->routeIs('product_reviews.form')
-            ? $this->reviewReservation($request->query(), $service->code)
-            : null;
         $reviews = Review::where('product_code', $service->code)
             ->where('status', 'active')->orderByDesc('created_at')->limit(5)->get();
         $response = response()->view('pages.mix-detail',[
@@ -456,13 +514,8 @@ class bookingController extends Controller
             'mixTranslations' => $mixTranslations,
             'itineraryItems' => ProductItinerary::resolve($service->itinerary),
             'reviews' => $reviews,
-            'reviewReservation' => $reviewReservation,
             'ratings' => Review::ratingSummaries([$service->code]),
             ] );
-        if ($reviewReservation) {
-            $response->headers->set('Referrer-Policy', 'no-referrer');
-            $response->headers->set('Cache-Control', 'private, no-store');
-        }
         return $response;
     }
 

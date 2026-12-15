@@ -137,15 +137,28 @@
             @csrf
             <button type="submit" class="btn btn-primary">Create review link</button>
           </form>
+          <p>Generate a separate 30-day link for other participants. Each person enters their own name and the link can be used more than once.</p>
+          <form method="POST" action="{{ route('pages.orders.participant-review-link', $order->id) }}">
+            @csrf
+            <button type="submit" class="btn btn-primary">Create participant review link</button>
+          </form>
           @isset($reviewLink)
             <label for="review-link">Guest review link</label>
             <textarea id="review-link" class="form-control" rows="3" readonly>{{ $reviewLink }}</textarea>
-            <button type="button" class="btn btn-secondary" id="copy-review-link">Copy link</button>
+            <button type="button" class="btn btn-secondary copy-review-link" id="copy-review-link" data-link="review-link" data-status="copy-review-link-status">Copy link</button>
             <span id="copy-review-link-status" role="status" aria-live="polite"></span>
-            <script>
-              document.getElementById('copy-review-link').addEventListener('click', async function () {
-                var link = document.getElementById('review-link');
-                var status = document.getElementById('copy-review-link-status');
+          @endisset
+          @isset($participantReviewLink)
+            <label for="participant-review-link">Participant review link</label>
+            <textarea id="participant-review-link" class="form-control" rows="3" readonly>{{ $participantReviewLink }}</textarea>
+            <button type="button" class="btn btn-secondary copy-review-link" data-link="participant-review-link" data-status="copy-participant-review-link-status">Copy link</button>
+            <span id="copy-participant-review-link-status" role="status" aria-live="polite"></span>
+          @endisset
+          <script>
+            document.querySelectorAll('.copy-review-link').forEach(function (button) {
+              button.addEventListener('click', async function () {
+                var link = document.getElementById(button.dataset.link);
+                var status = document.getElementById(button.dataset.status);
                 try {
                   if (navigator.clipboard && window.isSecureContext) {
                     await navigator.clipboard.writeText(link.value);
@@ -161,8 +174,8 @@
                   status.textContent = 'Could not copy the link. Please copy the selected text manually.';
                 }
               });
-            </script>
-          @endisset
+            });
+          </script>
         @elseif ($reviewService)
           <p>This service code matches both a tour and a product; a review link cannot be generated until the code is unambiguous.</p>
         @else
