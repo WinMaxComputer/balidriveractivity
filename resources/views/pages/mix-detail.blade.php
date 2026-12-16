@@ -61,6 +61,9 @@
                 $galleryPhotos = ['1.webp', '2.webp', '3.webp', '4.webp', '5.webp'];
             }
             $featuredPhotos = array_slice($galleryPhotos, 0, 5);
+            $galleryPhotoUrls = array_map(function ($photo) {
+                return mediaPhotoUrl('products', $photo);
+            }, $galleryPhotos);
           @endphp
 
           <style>
@@ -216,7 +219,7 @@
                 $showOverlay = $index === 4 && count($galleryPhotos) > 5;
               @endphp
 
-              <div class="gallery-showcase-item {{ $isFeatured ? 'featured' : '' }}" data-image="{{ $photoPath }}" data-index="{{ $index }}" aria-label="Open photo {{ $index + 1 }}">
+              <div class="gallery-showcase-item {{ $isFeatured ? 'featured' : '' }}" data-index="{{ $index }}" aria-label="Open photo {{ $index + 1 }}">
                 <img src="{{ $photoPath }}" alt="Tour photo {{ $index + 1 }}">
                 @if ($showOverlay)
                   <div class="gallery-overlay">+{{ count($galleryPhotos) - 5 }} Foto</div>
@@ -239,13 +242,14 @@
               const closeBtn = document.getElementById('galleryLightboxClose');
               const prevBtn = document.getElementById('galleryPrevBtn');
               const nextBtn = document.getElementById('galleryNextBtn');
+              const photos = @json($galleryPhotoUrls);
               const items = Array.from(document.querySelectorAll('.gallery-showcase-item'));
               let currentIndex = 0;
 
               function openLightbox(index) {
+                if (photos.length === 0) return;
                 currentIndex = index;
-                const imageSrc = items[currentIndex].getAttribute('data-image');
-                modalImage.src = imageSrc;
+                modalImage.src = photos[currentIndex];
                 modal.classList.add('active');
               }
 
@@ -255,20 +259,20 @@
               }
 
               function showNext() {
-                if (items.length === 0) return;
-                currentIndex = (currentIndex + 1) % items.length;
-                modalImage.src = items[currentIndex].getAttribute('data-image');
+                if (photos.length === 0) return;
+                currentIndex = (currentIndex + 1) % photos.length;
+                modalImage.src = photos[currentIndex];
               }
 
               function showPrev() {
-                if (items.length === 0) return;
-                currentIndex = (currentIndex - 1 + items.length) % items.length;
-                modalImage.src = items[currentIndex].getAttribute('data-image');
+                if (photos.length === 0) return;
+                currentIndex = (currentIndex - 1 + photos.length) % photos.length;
+                modalImage.src = photos[currentIndex];
               }
 
-              items.forEach(function (item, index) {
+              items.forEach(function (item) {
                 item.addEventListener('click', function () {
-                  openLightbox(index);
+                  openLightbox(Number(item.getAttribute('data-index')));
                 });
               });
 
