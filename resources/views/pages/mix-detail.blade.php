@@ -4,7 +4,9 @@
         $mixSeoDescription = ($mixDetail[0]->meta_description ?? '') ?: \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode($mixDetail[0]->product_des ?? '')))), 160);
         $mixShareUrl = route('mix_packages.detail', ['locale' => app()->getLocale(), 'slug' => $mixDetail[0]->slug]);
         $mixPhotos = array_values(array_filter(array_map('trim', explode(';', $mixDetail[0]->product_foto ?? '')), 'strlen'));
-        $mixShareImage = $mixPhotos ? mediaPhotoUrl('products', $mixPhotos[0]) : asset('assets/img/android-chrome-512x512.png');
+        $mixShareImage = $mixPhotos
+            ? route('product.share-image', ['id' => $mixDetail[0]->id, 'version' => substr(hash('sha256', $mixPhotos[0]), 0, 16)])
+            : asset('assets/img/social-fallback.jpg');
         $mixIsId = app()->getLocale() === 'id';
     @endphp
     <title>{{ ($mixDetail[0]->meta_title ?? '') ?: $mixDetail[0]->product_name.' | Bali Tour Packages - Bali Scenic' }}</title>
@@ -13,6 +15,9 @@
     <meta property="og:description" content="{{ $mixSeoDescription }}">
     <meta property="og:url" content="{{ $mixShareUrl }}">
     <meta property="og:image" content="{{ $mixShareImage }}">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="{{ $mixPhotos ? 1200 : 512 }}">
+    <meta property="og:image:height" content="{{ $mixPhotos ? 630 : 512 }}">
     <meta property="og:image:alt" content="{{ $mixDetail[0]->product_name }}">
     <meta name="twitter:image" content="{{ $mixShareImage }}">
     <link rel="canonical" href="{{ $mixShareUrl }}">

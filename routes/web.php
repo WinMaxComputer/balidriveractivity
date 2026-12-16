@@ -43,6 +43,8 @@ Route::get('/customer/bookings', [App\Http\Controllers\CustomerBookingController
 Route::put('/customer/password', [App\Http\Controllers\CustomerAuthController::class, 'changePassword'])->middleware([EnsureVerifiedCustomer::class, 'throttle:10,1'])->name('customer.password.change');
 Route::get('/r/{token}', [App\Http\Controllers\PageController::class, 'openReviewLink'])
     ->where('token', '[A-Za-z0-9]{22}')->name('review_links.open');
+Route::get('/share-images/product/{id}/{version}.jpg', App\Http\Controllers\ProductShareImageController::class)
+    ->whereNumber('id')->where('version', '[a-f0-9]{16}')->name('product.share-image');
 
 Route::get('/checkout/confirmation', [App\Http\Controllers\TourCheckoutController::class, 'confirmation'])->name('checkout.confirmation');
 Route::get('/checkout/{type}/{id}', [App\Http\Controllers\TourCheckoutController::class, 'show'])->whereNumber('id')->name('checkout.show');

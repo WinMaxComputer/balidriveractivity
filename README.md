@@ -27,6 +27,8 @@ The tour detail page shows the five most recent active reviews. To create a revi
 
 Ratings on the home page, tour listings, and tour or product details average all active reviews with a valid 1–5 star rating, even though detail pages show only the five most recent reviews.
 
+Product detail sharing uses the first product photo to generate a 1200×630 JPEG preview (at most 256 KiB); a site image is used when no photo is set. The public site and configured media storage must be accessible to social crawlers. PHP requires GD with JPEG, PNG and WebP support, and sufficient memory for the original image (at least 256 MB is recommended for large photos). Source images must be no larger than 10 MiB and 40 megapixels. Social platforms may cache earlier previews after deployment or a photo change.
+
 ## Orders
 
 Users with the `admin` role can open **Booking** in the admin sidebar to search, sort, and page through records from `reservations`. Bookings made through WhatsApp are not automatically stored in this table.

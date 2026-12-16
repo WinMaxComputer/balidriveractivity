@@ -242,11 +242,14 @@ class TourReviewTest extends TestCase
             'product_des' => 'Petualangan di Bali',
         ]);
         $url = route('mix_packages.detail', ['locale' => 'id', 'slug' => 'petualangan']);
-        $image = mediaPhotoUrl('products', 'first.jpg');
+        $image = route('product.share-image', ['id' => 1, 'version' => substr(hash('sha256', 'first.jpg'), 0, 16)]);
 
         $response = $this->get('/id/mix-detail/petualangan?source=search')->assertOk();
         $response->assertSee('<meta property="og:url" content="'.$url.'">', false)
             ->assertSee('<meta property="og:image" content="'.$image.'">', false)
+            ->assertSee('<meta property="og:image:type" content="image/jpeg">', false)
+            ->assertSee('<meta property="og:image:width" content="1200">', false)
+            ->assertSee('<meta property="og:image:height" content="630">', false)
             ->assertSee('<meta name="twitter:image" content="'.$image.'">', false)
             ->assertSee('https://www.facebook.com/sharer/sharer.php?u='.rawurlencode($url), false)
             ->assertSee('https://api.whatsapp.com/send?text='.rawurlencode('Bali & Adventure '.$url), false)
@@ -263,8 +266,13 @@ class TourReviewTest extends TestCase
             'lang' => 'en', 'price' => 25, 'product_foto' => ' ; ',
         ]);
 
+        $fallback = getimagesize(public_path('assets/img/social-fallback.jpg'));
+        $this->assertSame([512, 512, IMAGETYPE_JPEG], array_slice($fallback, 0, 3));
+        $this->assertLessThanOrEqual(256 * 1024, filesize(public_path('assets/img/social-fallback.jpg')));
         $this->get('/en/mix-detail/adventure')->assertOk()
-            ->assertSee('<meta property="og:image" content="'.asset('assets/img/android-chrome-512x512.png').'">', false);
+            ->assertSee('<meta property="og:image" content="'.asset('assets/img/social-fallback.jpg').'">', false)
+            ->assertSee('<meta property="og:image:width" content="512">', false)
+            ->assertSee('<meta property="og:image:height" content="512">', false);
     }
 
     public function test_sitemap_contains_only_available_localized_public_urls(): void
