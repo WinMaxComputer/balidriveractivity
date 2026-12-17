@@ -41,6 +41,7 @@ class TourReviewTest extends TestCase
         });
         Schema::create('products', function (Blueprint $table) {
             $table->id();
+            $table->boolean('is_visible')->default(true);
             $table->string('code');
             $table->string('slug');
             $table->string('product_name');
@@ -51,6 +52,7 @@ class TourReviewTest extends TestCase
             $table->text('dst_type')->nullable();
             $table->text('meta_keyword')->nullable();
             $table->text('meta_description')->nullable();
+            $table->string('meta_title', 70)->nullable();
             $table->string('tour_duration', 100)->nullable();
             $table->string('recommendation_badge', 30)->nullable();
             $table->decimal('price', 10, 2);
@@ -61,6 +63,14 @@ class TourReviewTest extends TestCase
             $table->text('product_included')->nullable();
             $table->text('product_excluded')->nullable();
             $table->timestamps();
+        });
+        Schema::create('wishlist_items', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('user_id');
+            $table->string('item_type', 30);
+            $table->string('item_code', 100);
+            $table->timestamps();
+            $table->unique(['user_id', 'item_type', 'item_code']);
         });
         Schema::create('destinations', function (Blueprint $table) {
             $table->id();
@@ -717,6 +727,34 @@ class TourReviewTest extends TestCase
             ->assertOk()->assertSee('value="5 hours"', false)
             ->assertSee('value="Bali rafting"', false)
             ->assertSee('Top Pick');
+    }
+
+    public function test_product_visibility_can_be_toggled_and_unpublished_products_are_hidden(): void
+    {
+        $admin = new User();
+        $admin->id = 1;
+        $admin->role = 'admin';
+
+        $this->actingAs($admin)->post(route('products.store'), [
+            'code' => '', 'product_name' => 'Hidden Product', 'lang' => 'en', 'price' => 25,
+            'is_visible' => '0',
+        ])->assertRedirect(route('pages.products', 'all'));
+
+        $product = DB::table('products')->where('slug', 'hidden-product')->first();
+        $this->assertSame(0, (int) $product->is_visible);
+        $this->get(route('products.edit', $product->id))->assertOk()
+            ->assertSee('value="0" selected', false);
+        $this->get(route('tour_packages', ['locale' => 'en']))->assertOk()->assertDontSee('Hidden Product');
+        $this->get(route('mix_packages.detail', ['locale' => 'en', 'slug' => 'hidden-product']))->assertNotFound();
+
+        $this->post(route('products.store'), [
+            'id' => $product->id, 'code' => $product->code, 'product_name' => $product->product_name,
+            'lang' => 'en', 'price' => 25, 'is_visible' => '1',
+        ])->assertRedirect(route('pages.products', 'all'));
+
+        $this->assertDatabaseHas('products', ['id' => $product->id, 'is_visible' => 1]);
+        $this->get(route('mix_packages.detail', ['locale' => 'en', 'slug' => 'hidden-product']))
+            ->assertOk()->assertSee('Hidden Product');
     }
 
     public function test_product_translation_rejects_duplicate_language_and_unknown_codes(): void

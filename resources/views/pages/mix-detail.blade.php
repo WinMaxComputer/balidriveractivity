@@ -41,6 +41,12 @@
           @endif
           @include('includes.product-recommendation-badge', ['product' => $mixDetail[0], 'inline' => true])
         </div>
+        @include('includes.wishlist-button', [
+          'itemType' => 'product',
+          'itemCode' => $mixDetail[0]->code,
+          'isSaved' => in_array($mixDetail[0]->code, $wishlistProductCodes ?? [], true),
+          'isId' => $mixIsId,
+        ])
         <nav class="breadcrumbs">
           <ol>
             <li><a href="{{ route('home') }}">Home</a></li>

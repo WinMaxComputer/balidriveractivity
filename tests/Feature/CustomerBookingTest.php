@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\ViewErrorBag;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
 use Mockery;
@@ -60,10 +61,26 @@ class CustomerBookingTest extends TestCase
             $table->string('code');
             $table->string('tour_name');
         });
-        Schema::create('products', function (Blueprint $table) {
+        Schema::create('tour_fotos', function (Blueprint $table) {
             $table->id();
             $table->string('code');
+            $table->text('foto')->nullable();
+        });
+        Schema::create('products', function (Blueprint $table) {
+            $table->id();
+            $table->boolean('is_visible')->default(true);
+            $table->string('code');
             $table->string('product_name');
+            $table->string('lang')->nullable();
+            $table->text('product_foto')->nullable();
+        });
+        Schema::create('wishlist_items', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('user_id');
+            $table->string('item_type', 30);
+            $table->string('item_code', 100);
+            $table->timestamps();
+            $table->unique(['user_id', 'item_type', 'item_code']);
         });
         DB::table('reservations')->insert([
             ['no_reservasi' => 'BOOK-ONE', 'guest_name' => 'First Guest', 'guest_email' => 'guest@example.test',
@@ -83,6 +100,23 @@ class CustomerBookingTest extends TestCase
     {
         $_SERVER = $this->server;
         parent::tearDown();
+    }
+
+    public function test_header_shows_account_link_only_when_signed_in(): void
+    {
+        foreach (['includes.headmenu', 'includes.headmenudetail'] as $view) {
+            $this->view($view, ['errors' => new ViewErrorBag])
+                ->assertSee('<a href="'.route('tracking.form').'">Track Booking</a>', false)
+                ->assertDontSee('<a href="'.route('customer.dashboard').'">My Account</a>', false);
+        }
+
+        $this->actingAs(new User(['name' => 'Customer', 'email' => 'customer@example.test']));
+
+        foreach (['includes.headmenu', 'includes.headmenudetail'] as $view) {
+            $this->view($view, ['errors' => new ViewErrorBag])
+                ->assertSee('<a href="'.route('customer.dashboard').'">My Account</a>', false)
+                ->assertDontSee('<a href="'.route('tracking.form').'">Track Booking</a>', false);
+        }
     }
 
     public function test_tracking_requires_a_matching_booking_number_and_email(): void
@@ -122,6 +156,55 @@ class CustomerBookingTest extends TestCase
         $this->get(route('customer.dashboard'))->assertOk()->assertSee('BOOK-ONE')->assertSee('BOOK-THREE')->assertSee('Bali Tour')
             ->assertDontSee('BOOK-TWO')->assertDontSee('Other Product')->assertDontSee('googletagmanager', false)
             ->assertHeader('Referrer-Policy', 'no-referrer')->assertHeader('Cache-Control', 'no-store, private');
+    }
+
+    public function test_dashboard_booking_details_are_collapsed_without_changing_tracking_details(): void
+    {
+        DB::table('reservations')->insert([
+            'no_reservasi' => 'BOOK-THREE', 'guest_name' => 'First Guest', 'guest_email' => 'guest@example.test',
+            'code_service' => 'TOUR1', 'status' => 'PAID', 'book_status' => 'Confirmed', 'total' => 80, 'guest_paid' => 80,
+        ]);
+        $user = User::create(['name' => 'Guest', 'email' => 'guest@example.test', 'password' => Hash::make('secret123')]);
+        $user->forceFill(['email_verified_at' => now()])->save();
+        $response = $this->actingAs($user)->get(route('customer.dashboard'))->assertOk();
+
+        $document = new \DOMDocument();
+        $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new \DOMXPath($document);
+        $this->assertSame(2, $xpath->query('//details[@class="booking-details" and not(@open)]/summary')->length);
+        $this->assertSame(2, $xpath->query('//details[@class="booking-details" and not(@open)]/dl')->length);
+        $response->assertSee('Show details')->assertSee('Hide details');
+
+        $tracking = $this->post(route('tracking.lookup'), ['booking' => 'BOOK-ONE', 'email' => 'guest@example.test'])
+            ->assertOk()->assertSee('BOOK-ONE');
+        $document->loadHTML($tracking->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new \DOMXPath($document);
+        $this->assertSame(0, $xpath->query('//details[@class="booking-details"]')->length);
+        $this->assertGreaterThan(0, $xpath->query('//dl[dt[text()="Booking number"]]')->length);
+    }
+
+    public function test_booking_history_shows_first_service_photo_or_placeholder(): void
+    {
+        DB::table('tour_fotos')->insert(['code' => 'TOUR1', 'foto' => ' ; tour-first.webp; tour-second.webp']);
+        DB::table('products')->where('code', 'PRODUCT1')->update(['product_foto' => 'product-first.webp;product-second.webp']);
+        DB::table('reservations')->insert([
+            ['no_reservasi' => 'BOOK-PRODUCT', 'guest_name' => 'Guest', 'guest_email' => 'guest@example.test',
+                'code_service' => 'PRODUCT1', 'status' => 'PAID', 'book_status' => 'Confirmed', 'total' => 80, 'guest_paid' => 80],
+            ['no_reservasi' => 'BOOK-MISSING', 'guest_name' => 'Guest', 'guest_email' => 'guest@example.test',
+                'code_service' => 'MISSING', 'status' => 'PAID', 'book_status' => 'Confirmed', 'total' => 80, 'guest_paid' => 80],
+        ]);
+        $user = User::create(['name' => 'Guest', 'email' => 'guest@example.test', 'password' => Hash::make('secret123')]);
+        $user->forceFill(['email_verified_at' => now()])->save();
+        $response = $this->actingAs($user)->get(route('customer.dashboard'))->assertOk()
+            ->assertSee(asset('assets/img/tour/tour-first.webp'))
+            ->assertSee(mediaPhotoUrl('products', 'product-first.webp'))
+            ->assertDontSee('tour-second.webp')->assertDontSee('product-second.webp');
+
+        $document = new \DOMDocument();
+        $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new \DOMXPath($document);
+        $this->assertSame(2, $xpath->query('//div[contains(@class, "booking-thumbnail")]/img')->length);
+        $this->assertSame(1, $xpath->query('//div[contains(@class, "booking-thumbnail")]/i')->length);
     }
 
     public function test_verified_email_setup_and_login_use_a_one_time_link(): void

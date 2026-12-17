@@ -58,6 +58,11 @@ class GoogleAuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
+        $returnTo = $request->session()->pull('customer.login.return_to');
+        if (is_string($returnTo)) {
+            return redirect()->to($returnTo);
+        }
+
         return redirect()->route('customer.dashboard');
     }
 }

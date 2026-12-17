@@ -128,6 +128,14 @@
                     @include('includes.product-photo-slider', ['prd' => $prd, 'isId' => $isId, 'lazy' => true])
                     @include('includes.product-recommendation-badge', ['product' => $prd])
                     @include('includes.product-price', ['prd' => $prd])
+                    @include('includes.wishlist-button', [
+                      'itemType' => 'product',
+                      'itemCode' => $prd->code,
+                      'isSaved' => in_array($prd->code, $wishlistProductCodes ?? [], true),
+                      'isId' => $isId,
+                      'compact' => true,
+                      'overlay' => true,
+                    ])
                   </div>
                   <div class="tour-content">
                     <h5><a href="{{ route('mix_packages.detail', $prd->slug) }}" class="tour-title-link">{{ $prd->product_name }}</a></h5>

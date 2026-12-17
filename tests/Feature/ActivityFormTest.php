@@ -61,6 +61,32 @@ class ActivityFormTest extends TestCase
         ], $overrides);
     }
 
+    public function test_admin_activity_list_groups_translations_and_filters_codes(): void
+    {
+        for ($i = 1; $i <= 11; $i++) {
+            DB::table('activities')->insert([
+                'code' => sprintf('ACT%02d', $i), 'name' => 'Rafting '.$i, 'slug' => 'rafting-'.$i,
+                'lang' => 'en', 'type' => 'water', 'area' => '1;', 'deskripsi' => 'River',
+            ]);
+        }
+        DB::table('activities')->insert([
+            'code' => 'ACT10', 'name' => 'Arung 10', 'slug' => 'arung-10',
+            'lang' => 'id', 'type' => 'water', 'area' => '1;', 'deskripsi' => 'Sungai',
+        ]);
+        DB::table('activity_fotos')->insert(['code' => 'ACT10', 'foto' => 'first.webp;second.webp']);
+
+        $response = $this->get(route('pages.activity', 'all'))->assertOk()
+            ->assertSeeInOrder(['Code: ACT10', 'Rafting 10', 'Arung 10'])
+            ->assertSee(mediaPhotoUrl('activity', 'first.webp'))->assertDontSee('second.webp')
+            ->assertDontSee('Rafting 11');
+        $this->assertSame(11, $response->viewData('pagination')->total());
+        $this->get(route('pages.activity', ['slug' => 'all', 'page' => 2]))->assertOk()->assertSee('Rafting 11');
+        $this->get(route('pages.activity', ['slug' => 'all', 'q' => 'Arung']))->assertOk()
+            ->assertSee('Rafting 10')->assertSee('Arung 10')->assertDontSee('Rafting 11');
+        $this->get(route('pages.activity', ['slug' => 'all', 'q' => 'Arung', 'lang' => 'id']))->assertOk()
+            ->assertSee('Arung 10')->assertDontSee('Rafting 10');
+    }
+
     public function test_create_form_shows_supported_selects_and_saves_multiple_areas(): void
     {
         $this->get(route('pages.activity_add'))->assertOk()
@@ -186,6 +212,7 @@ class ActivityFormTest extends TestCase
     {
         Schema::create('products', function (Blueprint $table) {
             $table->id();
+            $table->boolean('is_visible')->default(true);
             $table->string('code');
             $table->string('product_name');
             $table->string('slug');

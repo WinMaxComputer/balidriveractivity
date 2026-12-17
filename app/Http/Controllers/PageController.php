@@ -399,13 +399,15 @@ class PageController extends Controller
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:255'],
             'lang' => ['nullable', 'string', 'max:2'],
+            'perPage' => ['nullable', 'integer', 'in:10,25,50,100'],
         ]);
         $search = trim($filters['q'] ?? '');
         $language = $filters['lang'] ?? '';
-        $query = DB::table('destinations');
+        $perPage = (int) ($filters['perPage'] ?? 10);
+        $groups = DB::table('destinations')->select('code');
 
         if ($search !== '') {
-            $query->where(function ($query) use ($search) {
+            $groups->where(function ($query) use ($search) {
                 $query->where('code', 'like', '%'.$search.'%')
                     ->orWhere('name', 'like', '%'.$search.'%')
                     ->orWhere('slug', 'like', '%'.$search.'%')
@@ -413,13 +415,28 @@ class PageController extends Controller
             });
         }
         if ($language !== '') {
-            $query->where('lang', $language);
+            $groups->where('lang', $language);
         }
 
-        $destinasi = $query->orderBy('code')->orderBy('lang')->orderBy('name')
-            ->paginate(10)->withQueryString();
+        $groups->groupBy('code')->orderBy('code');
+        $pagination = (clone $groups)->paginate($perPage)->withQueryString();
+        $pageGroups = (clone $groups)->forPage($pagination->currentPage(), $perPage);
+        $query = DB::table('destinations')
+            ->joinSub($pageGroups, 'destination_groups', function ($join) {
+                $join->on('destinations.code', '=', 'destination_groups.code')
+                    ->orWhere(function ($query) {
+                        $query->whereNull('destinations.code')->whereNull('destination_groups.code');
+                    });
+            })
+            ->leftJoin('destination_fotos', 'destination_fotos.code', '=', 'destinations.code')
+            ->select('destinations.*', 'destination_fotos.foto', 'destination_groups.code as group_code');
+        if ($language !== '') {
+            $query->where('destinations.lang', $language);
+        }
+        $destinasi = $query->orderBy('destination_groups.code')->orderBy('destinations.lang')->orderBy('destinations.name')
+            ->get()->groupBy(fn ($destination) => json_encode($destination->group_code));
 
-        return view('admin.pages.destinasi', compact('destinasi', 'search', 'language'));
+        return view('admin.pages.destinasi', compact('destinasi', 'pagination', 'search', 'language', 'perPage'));
     }
     public function destinasiAdd()
     {
@@ -438,10 +455,10 @@ class PageController extends Controller
         $search = trim($filters['q'] ?? '');
         $language = $filters['lang'] ?? '';
         $perPage = (int) ($filters['perPage'] ?? 10);
-        $query = DB::table('activities');
+        $groups = DB::table('activities')->select('code');
 
         if ($search !== '') {
-            $query->where(function ($query) use ($search) {
+            $groups->where(function ($query) use ($search) {
                 $query->where('code', 'like', '%'.$search.'%')
                     ->orWhere('name', 'like', '%'.$search.'%')
                     ->orWhere('slug', 'like', '%'.$search.'%')
@@ -449,13 +466,28 @@ class PageController extends Controller
             });
         }
         if ($language !== '') {
-            $query->where('lang', $language);
+            $groups->where('lang', $language);
         }
 
-        $activity = $query->orderBy('code')->orderBy('lang')->orderBy('name')
-            ->paginate($perPage)->withQueryString();
+        $groups->groupBy('code')->orderBy('code');
+        $pagination = (clone $groups)->paginate($perPage)->withQueryString();
+        $pageGroups = (clone $groups)->forPage($pagination->currentPage(), $perPage);
+        $query = DB::table('activities')
+            ->joinSub($pageGroups, 'activity_groups', function ($join) {
+                $join->on('activities.code', '=', 'activity_groups.code')
+                    ->orWhere(function ($query) {
+                        $query->whereNull('activities.code')->whereNull('activity_groups.code');
+                    });
+            })
+            ->leftJoin('activity_fotos', 'activity_fotos.code', '=', 'activities.code')
+            ->select('activities.*', 'activity_fotos.foto', 'activity_groups.code as group_code');
+        if ($language !== '') {
+            $query->where('activities.lang', $language);
+        }
+        $activity = $query->orderBy('activity_groups.code')->orderBy('activities.lang')->orderBy('activities.name')
+            ->get()->groupBy(fn ($item) => json_encode($item->group_code));
 
-        return view('admin.pages.activity', compact('activity', 'search', 'language', 'perPage'));
+        return view('admin.pages.activity', compact('activity', 'pagination', 'search', 'language', 'perPage'));
     }    public function activityAdd()
     {
         $travelAreas = DB::table('travel_area')->orderBy('id')->get(['id', 'name']);

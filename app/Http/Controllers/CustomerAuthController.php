@@ -16,8 +16,19 @@ use Illuminate\Validation\Rules\Password as PasswordRule;
 
 class CustomerAuthController extends Controller
 {
-    public function loginForm()
+    public function loginForm(Request $request)
     {
+        $returnTo = $request->query('return_to');
+        $returnPath = is_string($returnTo) ? parse_url($returnTo) : false;
+        if (is_array($returnPath) && isset($returnPath['path'])
+            && str_starts_with($returnPath['path'], '/')
+            && !isset($returnPath['host'])
+            && !isset($returnPath['scheme'])
+            && !str_contains($returnTo, '\\')
+            && !preg_match('/[\r\n]/', $returnTo)) {
+            $request->session()->put('customer.login.return_to', $returnTo);
+        }
+
         return $this->privateView('pages.customer-login', ['mailAvailable' => DeliverableMail::configured()]);
     }
 
@@ -42,6 +53,11 @@ class CustomerAuthController extends Controller
         $intended = $request->session()->pull('url.intended');
         if (is_string($intended) && Str::startsWith($intended, route('customer.verify.notice').'/')) {
             return redirect()->to($intended);
+        }
+
+        $returnTo = $request->session()->pull('customer.login.return_to');
+        if (is_string($returnTo)) {
+            return redirect()->to($returnTo);
         }
 
         return redirect()->route('customer.dashboard');

@@ -1,0 +1,390 @@
+.account-hero {
+  position: relative;
+  padding: 165px 0 90px;
+  background-position: center;
+  background-size: cover;
+  color: #fff;
+}
+
+.account-hero::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(10, 48, 51, 0.9), rgba(11, 57, 61, 0.5));
+  content: "";
+}
+
+.account-hero-content {
+  position: relative;
+}
+
+.account-eyebrow,
+.account-section-label {
+  display: block;
+  color: #087c86;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.account-eyebrow {
+  color: #b7e7e2;
+  margin-bottom: 0.8rem;
+}
+
+.account-hero h1 {
+  margin: 0 0 0.5rem;
+  color: #fff;
+  font-size: clamp(2.2rem, 5vw, 3.5rem);
+  font-weight: 700;
+}
+
+.account-hero p {
+  max-width: 38rem;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.account-dashboard {
+  padding: 2.5rem 0 5rem;
+  background: #f5f8f7;
+  color: #243f41;
+}
+
+.account-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.account-welcome h2 {
+  margin: 0.4rem 0 0.25rem;
+  color: #173d3e;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.account-welcome p,
+.account-panel-heading p,
+.account-settings-description {
+  margin: 0;
+  color: #627576;
+  font-size: 0.9rem;
+}
+
+.account-summary {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.account-summary > div {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 135px;
+  padding: 0.9rem 1rem;
+  border: 1px solid #e2ece9;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.account-summary i,
+.account-heading-icon,
+.account-profile-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #e7f5f2;
+  color: #087c86;
+  font-size: 1.15rem;
+}
+
+.account-summary span {
+  color: #627576;
+  font-size: 0.75rem;
+}
+
+.account-summary strong {
+  display: block;
+  color: #173d3e;
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+
+.account-panel {
+  padding: 1.75rem;
+  border: 1px solid #e2ece9;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 30px rgba(30, 70, 65, 0.04);
+}
+
+.account-wishlist {
+  margin-bottom: 1.5rem;
+}
+
+.account-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+}
+
+.account-panel h2 {
+  margin: 0.4rem 0;
+  color: #173d3e;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.account-empty {
+  padding: 1.75rem 1rem;
+  border: 1px dashed #cfe2de;
+  border-radius: 14px;
+  background: #f8fbfa;
+  text-align: center;
+}
+
+.account-empty > i {
+  color: #0a848a;
+  font-size: 1.6rem;
+}
+
+.account-empty p {
+  margin: 0.5rem 0;
+  color: #627576;
+  font-size: 0.9rem;
+}
+
+.account-empty a {
+  color: #087c86;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.account-wishlist .wishlist-card {
+  border-color: #e4efec;
+  background: #f9fbfa;
+}
+
+.account-thumbnail {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #e7f2ef;
+  color: #76a6a1;
+}
+
+.account-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wishlist-thumbnail {
+  width: 60px;
+  height: 60px;
+  font-size: 1.4rem;
+}
+
+.wishlist-card-content,
+.booking-card-content {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.account-wishlist .wishlist-card {
+  justify-content: flex-start;
+  gap: 0.75rem;
+}
+
+.account-bookings .card {
+  border: 1px solid #e4efec;
+  border-radius: 14px;
+  background: #f9fbfa;
+}
+
+.account-bookings .card-body {
+  padding: 1.25rem;
+}
+
+.account-bookings .booking-card-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.booking-thumbnail {
+  width: 96px;
+  height: 96px;
+  font-size: 1.75rem;
+}
+
+.account-bookings .card h3 {
+  margin-bottom: 1rem;
+  color: #173d3e;
+}
+
+.booking-details summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #cde2df;
+  border-radius: 8px;
+  color: #087c86;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.booking-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.booking-details summary:hover,
+.booking-details summary:focus-visible {
+  background: #e7f5f2;
+}
+
+.booking-details .booking-details-hide,
+.booking-details[open] .booking-details-show {
+  display: none;
+}
+
+.booking-details[open] .booking-details-hide {
+  display: inline;
+}
+
+.booking-details[open] summary i {
+  transform: rotate(180deg);
+}
+
+.booking-details dl {
+  margin-top: 1.25rem;
+}
+
+.account-bookings dt,
+.account-bookings dd {
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+}
+
+.account-bookings dt {
+  color: #627576;
+  font-weight: 500;
+}
+
+.account-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #e8efed;
+}
+
+.account-profile > div {
+  min-width: 0;
+}
+
+.account-profile strong,
+.account-profile span:not(.account-profile-icon) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.account-profile span:not(.account-profile-icon) {
+  color: #627576;
+  font-size: 0.8rem;
+}
+
+.account-settings-description {
+  margin-bottom: 1.25rem;
+}
+
+.account-settings .form-label {
+  color: #345253;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.account-settings .form-control {
+  min-height: 44px;
+  border-color: #dce8e5;
+  border-radius: 9px;
+}
+
+.account-settings .form-control:focus {
+  border-color: #087c86;
+  box-shadow: 0 0 0 0.2rem rgba(8, 124, 134, 0.15);
+}
+
+.account-save-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 9px;
+  background: #087c86;
+  color: #fff;
+  font-weight: 600;
+}
+
+.account-save-button:hover,
+.account-save-button:focus-visible {
+  background: #075e65;
+}
+
+.account-signout {
+  margin-top: 1.2rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid #e8efed;
+}
+
+.account-signout button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #627576;
+}
+
+.account-signout button:hover,
+.account-signout button:focus-visible {
+  color: #173d3e;
+}
+
+@media (max-width: 767.98px) {
+  .account-hero {
+    padding: 135px 0 65px;
+  }
+
+  .account-welcome {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .account-summary > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .account-panel {
+    padding: 1.25rem;
+  }
+
+  .booking-thumbnail {
+    width: 68px;
+    height: 68px;
+  }
+}

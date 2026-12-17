@@ -1,0 +1,108 @@
+.travel-guide-article {
+  max-width: 1040px;
+}
+
+.travel-guide-header {
+  max-width: 760px;
+  margin: 0 auto 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #e8e4dc;
+}
+
+.travel-guide-header h2 {
+  margin-bottom: 1rem;
+  color: #23332d;
+  font-family: var(--heading-font);
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.travel-guide-content {
+  max-width: 900px;
+  margin: 0 auto;
+  color: #4b514e;
+  font-size: 1.05rem;
+  line-height: 1.9;
+}
+
+.travel-guide-content::after {
+  display: table;
+  clear: both;
+  content: "";
+}
+
+.travel-guide-content > :first-child {
+  margin-top: 0;
+}
+
+.travel-guide-content > :last-child {
+  margin-bottom: 0;
+}
+
+.travel-guide-photo {
+  width: 42%;
+  margin: 0 2rem 1.25rem 0;
+  float: left;
+}
+
+.travel-guide-photo--right {
+  margin: 0 0 1.25rem 2rem;
+  float: right;
+}
+
+.travel-guide-photo > img,
+.travel-guide-photo-carousel img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.35rem;
+  object-fit: cover;
+}
+
+.travel-guide-photo figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.65rem;
+  color: #777d79;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.travel-guide-photo figcaption span {
+  color: #a77c49;
+  font-variant-numeric: tabular-nums;
+}
+
+.travel-guide-photo-carousel .carousel-control-prev,
+.travel-guide-photo-carousel .carousel-control-next {
+  width: 15%;
+}
+
+.travel-guide-photo-carousel .carousel-control-prev-icon,
+.travel-guide-photo-carousel .carousel-control-next-icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background-color: rgb(0 0 0 / 35%);
+  background-size: 55%;
+}
+
+@media (max-width: 767.98px) {
+  .travel-guide-header {
+    margin-bottom: 1.75rem;
+  }
+
+  .travel-guide-content {
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
+  .travel-guide-photo,
+  .travel-guide-photo--right {
+    width: min(100%, 560px);
+    margin: 0 auto 1.25rem;
+    float: none;
+  }
+}

@@ -22,6 +22,7 @@ class TourCheckoutTest extends TestCase
 
         Schema::create('products', function (Blueprint $table) {
             $table->id();
+            $table->boolean('is_visible')->default(true);
             $table->string('code');
             $table->string('product_name');
             $table->integer('price');

@@ -20,7 +20,7 @@ class PlaceProducts
      */
     public static function forPlace(string $type, object $place, string $locale, int $areaLimit = 10): array
     {
-        $products = DB::table('products')->where('lang', $locale)->get(self::COLUMNS);
+        $products = DB::table('products')->where('lang', $locale)->where('is_visible', true)->get(self::COLUMNS);
         $table = $type === 'activity' ? 'activities' : 'destinations';
         $placeIds = DB::table($table)->where('code', $place->code)->pluck('id')->map(fn ($id) => (int) $id)->all();
         $reference = fn (int $id) => $type.':'.$id;

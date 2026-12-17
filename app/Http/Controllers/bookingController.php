@@ -15,6 +15,7 @@ use App\Models\Review;
 use App\Support\ProductItinerary;
 use App\Support\PlaceProducts;
 use App\Support\DestinationAreas;
+use App\Support\WishlistItems;
 use Stevebauman\Location\Facades\Location;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Session;
@@ -56,11 +57,11 @@ class bookingController extends Controller
             }
         };
 
-        $productQuery = DB::table('products')->where('lang', $defaultLocale);
+        $productQuery = DB::table('products')->where('lang', $defaultLocale)->where('is_visible', true);
 
         $tagIndex = [];
         $tagMap = [];
-        foreach (DB::table('products')->where('lang', $defaultLocale)->get(['id', 'meta_keyword']) as $row) {
+        foreach (DB::table('products')->where('lang', $defaultLocale)->where('is_visible', true)->get(['id', 'meta_keyword']) as $row) {
             foreach (preg_split('/[,;]+/', (string) $row->meta_keyword, -1, PREG_SPLIT_NO_EMPTY) as $rawTag) {
                 $label = trim($rawTag);
                 if ($label === '') {
@@ -116,7 +117,7 @@ class bookingController extends Controller
         $usedAreas = collect($productAreas)->flatten()->unique();
         $areaOptions = array_intersect_key($areaOptions, $usedAreas->flip()->all());
         // $products = DB::table('products')->orderBy('id', 'desc')->get();
-        return view('pages.tour', [
+        return $this->wishlistView('pages.tour', [
             'tour' => $tur,
             'activities' => $activities,
             'product' => $products,
@@ -126,12 +127,13 @@ class bookingController extends Controller
             'activeTag' => $activeTag,
             'areaOptions' => $areaOptions,
             'productAreas' => $productAreas,
+            'wishlistProductCodes' => WishlistItems::codesFor(auth()->id(), 'product', $products->getCollection()->pluck('code')),
         ]);
     }
     public function mix(Request $request){
         $perPage = $request->query('per_page', 6);
         $defaultLocale = app()->getLocale();
-        $products = DB::table('products')->where('lang', $defaultLocale)->orderBy('id', 'desc')->paginate($perPage);
+        $products = DB::table('products')->where('lang', $defaultLocale)->where('is_visible', true)->orderBy('id', 'desc')->paginate($perPage);
         $tur = TourPackage::join('tour_fotos', 'tour_fotos.code', 'tour_packages.code')
                     ->where('tour_packages.lang', $defaultLocale)
                     ->select('tour_packages.*', 'tour_fotos.foto')
@@ -141,7 +143,12 @@ class bookingController extends Controller
                     ->select('activities.*', 'activity_fotos.foto')
                     ->get();
         // $products = DB::table('products')->orderBy('id', 'desc')->get();
-        return view('pages.mix',['tour' => $tur, 'activities' => $activities, 'product' => $products] );
+        return $this->wishlistView('pages.mix', [
+            'tour' => $tur,
+            'activities' => $activities,
+            'product' => $products,
+            'wishlistProductCodes' => WishlistItems::codesFor(auth()->id(), 'product', $products->getCollection()->pluck('code')),
+        ]);
     }
 
     public function hotel(){
@@ -187,7 +194,7 @@ class bookingController extends Controller
         $paket = Package::where('lang', $defaultLocale)->take(3)->get();
         $artikel = Artikel::where('lang', $defaultLocale)->get();
         $galeri = Gallery::where('lang', $defaultLocale)->take(3)->get();
-        $product = DB::table('products')->where('lang', $defaultLocale)->orderBy('id', 'desc')->take(6)->get();
+        $product = DB::table('products')->where('lang', $defaultLocale)->where('is_visible', true)->orderBy('id', 'desc')->take(6)->get();
         $activities = DB::table('activities')
                         ->leftJoin('activity_fotos', 'activity_fotos.code', 'activities.code')
                         ->where('activities.lang', $defaultLocale)
@@ -196,9 +203,15 @@ class bookingController extends Controller
         $travelGuides = DB::table('travel_guides')->where('lang', $defaultLocale)
                         ->orderByDesc('created_at')->take(8)->get();
         $ratings = Review::ratingSummaries($product->pluck('code')->merge($tur->pluck('code')));
+        $wishlistProductCodes = WishlistItems::codesFor(auth()->id(), 'product', $product->pluck('code'));
+        $wishlistDestinationCodes = WishlistItems::codesFor(
+            auth()->id(),
+            'destination',
+            $detinasi->pluck('code')->push($featuredDestination->code ?? null)
+        );
         // var_dump($kamar[0]->foto);
 
-        return view('pages.home',[
+        return $this->wishlistView('pages.home',[
             'transport' => $transport,
             'destination' => $detinasi,
             'featuredDestination' => $featuredDestination,
@@ -211,6 +224,8 @@ class bookingController extends Controller
             'activities' => $activities,
             'travelGuides' => $travelGuides,
             'ratings' => $ratings,
+            'wishlistProductCodes' => $wishlistProductCodes,
+            'wishlistDestinationCodes' => $wishlistDestinationCodes,
             ] );
     }
 
@@ -238,7 +253,12 @@ class bookingController extends Controller
         })->filter(fn ($area) => $area->key)->values();
         $areaNames = $areas->pluck('name', 'key');
 
-        return view('pages.destinations', compact('destination', 'areas', 'areaNames'));
+        return $this->wishlistView('pages.destinations', [
+            'destination' => $destination,
+            'areas' => $areas,
+            'areaNames' => $areaNames,
+            'wishlistDestinationCodes' => WishlistItems::codesFor(auth()->id(), 'destination', $destination->pluck('code')),
+        ]);
     }
 
     public function destinationDetail($slug){
@@ -255,8 +275,14 @@ class bookingController extends Controller
         ['itinerary' => $itineraryProducts, 'area' => $areaProducts] = \App\Support\PlaceProducts::forPlace('destination', $destinationDetail[0], app()->getLocale());
         $ratings = Review::ratingSummaries($itineraryProducts->pluck('code')->merge($areaProducts->pluck('code')));
         $areaNames = collect(\App\Support\DestinationAreas::options());
+        $wishlistDestinationCodes = WishlistItems::codesFor(auth()->id(), 'destination', [$destinationDetail[0]->code]);
+        $wishlistProductCodes = WishlistItems::codesFor(
+            auth()->id(),
+            'product',
+            $itineraryProducts->pluck('code')->merge($areaProducts->pluck('code'))
+        );
 
-        return view('pages.destination-detail', compact('destinationDetail', 'destinationTranslations', 'itineraryProducts', 'areaProducts', 'ratings', 'areaNames'));
+        return $this->wishlistView('pages.destination-detail', compact('destinationDetail', 'destinationTranslations', 'itineraryProducts', 'areaProducts', 'ratings', 'areaNames', 'wishlistDestinationCodes', 'wishlistProductCodes'));
     }
 
     public function activity()
@@ -493,7 +519,9 @@ class bookingController extends Controller
 
         $defaultLocale = app()->getLocale();
         $product = DB::table('products')->where('slug', $slug)
-            ->when($request->routeIs('mix_packages.detail'), fn ($query) => $query->where('lang', app()->getLocale()))
+            ->when($request->routeIs('mix_packages.detail'), fn ($query) => $query
+                ->where('lang', app()->getLocale())
+                ->where('is_visible', true))
             ->get();
         abort_if($product->isEmpty(), 404);
         $service = $product->first();
@@ -509,14 +537,15 @@ class bookingController extends Controller
         app()->setLocale($service->lang ?: app()->getLocale());
         $reviews = Review::where('product_code', $service->code)
             ->where('status', 'active')->orderByDesc('created_at')->limit(5)->get();
-        $response = response()->view('pages.mix-detail',[
+        $wishlistProductCodes = WishlistItems::codesFor(auth()->id(), 'product', [$service->code]);
+        return $this->wishlistView('pages.mix-detail',[
             'mixDetail' => $product,
             'mixTranslations' => $mixTranslations,
             'itineraryItems' => ProductItinerary::resolve($service->itinerary),
             'reviews' => $reviews,
             'ratings' => Review::ratingSummaries([$service->code]),
-            ] );
-        return $response;
+            'wishlistProductCodes' => $wishlistProductCodes,
+        ]);
     }
 
     public function hotelDetail($slug){
@@ -676,6 +705,17 @@ class bookingController extends Controller
         $data = DB::table('products')->where('code', $code)->first();
         
         return response()->json(['data' => $data ]);
+
+    }
+
+    private function wishlistView(string $view, array $data)
+    {
+        $response = response()->view($view, $data);
+        if (auth()->check()) {
+            $response->header('Cache-Control', 'private, no-store');
+        }
+
+        return $response;
     }
 
 }

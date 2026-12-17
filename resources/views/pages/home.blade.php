@@ -44,6 +44,14 @@
                     @include('includes.product-photo-slider', ['prd' => $prd, 'isId' => app()->getLocale() === 'id', 'lazy' => true])
                     @include('includes.product-recommendation-badge', ['product' => $prd])
                     @include('includes.product-price', ['prd' => $prd])
+                    @include('includes.wishlist-button', [
+                      'itemType' => 'product',
+                      'itemCode' => $prd->code,
+                      'isSaved' => in_array($prd->code, $wishlistProductCodes ?? [], true),
+                      'isId' => app()->getLocale() === 'id',
+                      'compact' => true,
+                      'overlay' => true,
+                    ])
                     
                   </div>
                   <div class="tour-content">
@@ -190,6 +198,13 @@
                       <h3>{{ $featuredDestination->name }}</h3>
                       <p class="location"><i class="bi bi-geo-alt-fill"></i> {{ \App\Support\DestinationAreas::labels($featuredDestination->type, \App\Support\DestinationAreas::options()) }}</p>
                       <p class="description">{{ \Illuminate\Support\Str::limit(strip_tags($featuredDestination->deskripsi ?? ''), 220) }}</p>
+                      @include('includes.wishlist-button', [
+                        'itemType' => 'destination',
+                        'itemCode' => $featuredDestination->code,
+                        'isSaved' => in_array($featuredDestination->code, $wishlistDestinationCodes ?? [], true),
+                        'isId' => app()->getLocale() === 'id',
+                        'compact' => true,
+                      ])
                       <a href="{{ route('destinations.detail', ['slug' => $featuredDestination->slug]) }}" class="explore-btn">
                         <span>{{ app()->getLocale() === 'id' ? 'Jelajahi' : ' View details' }}</span>
                         <i class="bi bi-arrow-right"></i>
@@ -223,6 +238,13 @@
                           <a href="{{ route('destinations.detail', ['slug' => $dst->slug]) }}" class="quick-link">
                             {{ app()->getLocale() === 'id' ? 'Lihat detail' : 'View details' }} <i class="bi bi-chevron-right"></i>
                           </a>
+                          @include('includes.wishlist-button', [
+                            'itemType' => 'destination',
+                            'itemCode' => $dst->code,
+                            'isSaved' => in_array($dst->code, $wishlistDestinationCodes ?? [], true),
+                            'isId' => app()->getLocale() === 'id',
+                            'compact' => true,
+                          ])
                         </div>
                       </div>
                     </div>

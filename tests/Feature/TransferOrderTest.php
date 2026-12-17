@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class TransferOrderTest extends TestCase
@@ -194,5 +196,44 @@ class TransferOrderTest extends TestCase
         $this->get(route('pages.transfer-order', ['page' => 2]))->assertOk()
             ->assertSee('&lt;Guest&gt;', false)->assertSee('guest@example.test')->assertSee('Ubud hotel')
             ->assertSee('GA410')->assertSee('09:30')->assertSee('Arrival');
+    }
+
+    public function test_transfer_area_search_and_pagination_preserve_visibility_and_edit_links(): void
+    {
+        Schema::create('travel_area', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('code');
+            $table->decimal('trf_oneway', 10, 2)->default(0);
+            $table->decimal('trf_return', 10, 2)->default(0);
+        });
+        for ($i = 1; $i <= 11; $i++) {
+            DB::table('travel_area')->insert([
+                'name' => sprintf('Area %02d', $i), 'code' => 'area'.$i,
+                'trf_oneway' => $i === 1 ? 15 : 0, 'trf_return' => 0,
+            ]);
+        }
+        $this->actingAs($this->user('admin'))->get(route('pages.transfer-areas', ['perPage' => 10]))
+            ->assertOk()->assertSee('Area 01')->assertDontSee('Area 11')
+            ->assertSee('Shown')->assertSee('Hidden (no price)')
+            ->assertSee(route('pages.transfer-areas.edit', 1));
+        $this->get(route('pages.transfer-areas', ['perPage' => 10, 'page' => 2]))->assertOk()->assertSee('Area 11');
+        $this->get(route('pages.transfer-areas', ['q' => 'area11']))->assertOk()->assertSee('Area 11')->assertDontSee('Area 01');
+    }
+
+    public function test_transfer_order_search_and_page_size_keep_results_private(): void
+    {
+        for ($i = 1; $i <= 11; $i++) {
+            DB::table('transfer_orders')->insert([
+                'request_token' => hash('sha256', (string) $i), 'name' => $i === 1 ? 'Special Guest' : 'Other Guest',
+                'email' => 'guest@example.test', 'mobile' => '12345', 'booking_type' => 'arrival',
+                'destination' => 'Ubud hotel', 'pickup_date' => '2026-12-20', 'passengers' => 2,
+            ]);
+        }
+        $this->actingAs($this->user('admin'))->get(route('pages.transfer-order', ['perPage' => 10]))
+            ->assertOk()->assertDontSee('Special Guest')->assertHeader('Cache-Control', 'no-store, private');
+        $this->get(route('pages.transfer-order', ['perPage' => 25]))->assertOk()->assertSee('Special Guest');
+        $this->get(route('pages.transfer-order', ['q' => 'Special']))->assertOk()
+            ->assertSee('Special Guest')->assertDontSee('Other Guest');
     }
 }

@@ -19,6 +19,7 @@ class ProductShareImageTest extends TestCase
         DB::purge('sqlite');
         Schema::create('products', function (Blueprint $table) {
             $table->id();
+            $table->boolean('is_visible')->default(true);
             $table->text('product_foto')->nullable();
         });
         DB::table('products')->insert(['id' => 1, 'product_foto' => ' ; photo.webp ; second.jpg']);

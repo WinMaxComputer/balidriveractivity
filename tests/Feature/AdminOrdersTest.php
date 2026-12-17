@@ -50,6 +50,7 @@ class AdminOrdersTest extends TestCase
         });
         Schema::create('products', function (Blueprint $table) {
             $table->id();
+            $table->boolean('is_visible')->default(true);
             $table->string('code');
             $table->string('slug');
             $table->string('lang');

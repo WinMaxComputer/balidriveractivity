@@ -13,11 +13,44 @@ use Illuminate\Validation\ValidationException;
 
 class TravelGuideController extends Controller
 {
-    public function adminIndex()
+    public function adminIndex(Request $request)
     {
-        $guides = DB::table('travel_guides')->orderByDesc('updated_at')->paginate(25);
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'lang' => ['nullable', 'string', 'in:en,id'],
+            'perPage' => ['nullable', 'integer', 'in:10,25,50,100'],
+        ]);
+        $search = trim($filters['q'] ?? '');
+        $language = $filters['lang'] ?? '';
+        $perPage = (int) ($filters['perPage'] ?? 25);
+        $groups = DB::table('travel_guides')->select('code');
+        if ($search !== '') {
+            $groups->where(function ($query) use ($search) {
+                $query->where('code', 'like', '%'.$search.'%')
+                    ->orWhere('title', 'like', '%'.$search.'%')
+                    ->orWhere('slug', 'like', '%'.$search.'%');
+            });
+        }
+        if ($language !== '') {
+            $groups->where('lang', $language);
+        }
+        $groups->groupBy('code')->orderBy('code');
+        $pagination = (clone $groups)->paginate($perPage)->withQueryString();
+        $pageGroups = (clone $groups)->forPage($pagination->currentPage(), $perPage);
+        $query = DB::table('travel_guides')
+            ->joinSub($pageGroups, 'guide_groups', function ($join) {
+                $join->on('travel_guides.code', '=', 'guide_groups.code')
+                    ->orWhere(function ($query) {
+                        $query->whereNull('travel_guides.code')->whereNull('guide_groups.code');
+                    });
+            })->select('travel_guides.*', 'guide_groups.code as group_code');
+        if ($language !== '') {
+            $query->where('travel_guides.lang', $language);
+        }
+        $guides = $query->orderBy('guide_groups.code')->orderBy('travel_guides.lang')->orderBy('travel_guides.id')
+            ->get()->groupBy(fn ($guide) => json_encode($guide->group_code));
 
-        return view('admin.pages.travel-guide', compact('guides'));
+        return view('admin.pages.travel-guide', compact('guides', 'pagination', 'search', 'language', 'perPage'));
     }
 
     public function create()

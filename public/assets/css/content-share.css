@@ -1,0 +1,36 @@
+.content-share {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1.25rem;
+}
+
+.content-share-label {
+  margin-right: 0.15rem;
+  color: #68716c;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.content-share a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #e5e3dd;
+  border-radius: 999px;
+  background: #fff;
+  color: #34443d;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.content-share a:hover,
+.content-share a:focus-visible {
+  border-color: #b6c8bd;
+  background: #f3f7f4;
+  color: #1d6848;
+}

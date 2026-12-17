@@ -35,6 +35,7 @@ class DestinationFormTest extends TestCase
         });
         Schema::create('products', function (Blueprint $table) {
             $table->id();
+            $table->boolean('is_visible')->default(true);
             $table->string('code');
             $table->string('product_name');
             $table->string('slug');
@@ -47,6 +48,14 @@ class DestinationFormTest extends TestCase
             $table->string('tour_duration')->nullable();
             $table->string('recommendation_badge')->nullable();
             $table->timestamps();
+        });
+        Schema::create('wishlist_items', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('user_id');
+            $table->string('item_type', 30);
+            $table->string('item_code', 100);
+            $table->timestamps();
+            $table->unique(['user_id', 'item_type', 'item_code']);
         });
         Schema::create('destination_fotos', function (Blueprint $table) {
             $table->string('code')->unique();
@@ -153,11 +162,16 @@ class DestinationFormTest extends TestCase
                 'created_at' => now(), 'updated_at' => now(),
             ]);
         }
+        DB::table('products')->insert([
+            'code' => 'P5', 'product_name' => 'Hidden Tour', 'slug' => 'p5', 'lang' => 'en',
+            'price' => 100, 'product_foto' => 'p.webp;', 'dst_type' => 'DST1;', 'is_visible' => false,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
 
         $response = $this->get(route('destinations.detail', ['locale' => 'en', 'slug' => 'bali-beach']))
             ->assertOk()->assertSee('Featured in these tours')->assertSee('More Tours in')->assertSee('This Area')
             ->assertSee('Beach Tour')->assertSee('Cliff Tour')->assertSee('Category Only Tour')
-            ->assertDontSee('Lake Tour')->assertSee('South Bali')
+            ->assertDontSee('Lake Tour')->assertDontSee('Hidden Tour')->assertSee('South Bali')
             ->assertSee('a.webp')->assertSee('b.webp')->assertSee('1 / 2');
         $html = $response->getContent();
         $this->assertSame(1, substr_count($html, 'class="place-itinerary-products"'));
@@ -253,5 +267,44 @@ class DestinationFormTest extends TestCase
             ->assertOk()->assertSee('Pantai Bali')->assertDontSee('Bali Beach')
             ->assertSee('name="q"', false)->assertSee('value="Pantai"', false)
             ->assertSee('name="lang"', false);
+    }
+
+    public function test_admin_destination_table_groups_translations_and_shows_photos_and_actions(): void
+    {
+        for ($i = 1; $i <= 11; $i++) {
+            DB::table('destinations')->insert([
+                'code' => sprintf('DST%02d', $i), 'name' => 'Beach '.$i, 'slug' => 'beach-'.$i, 'lang' => 'en',
+                'type' => 'south', 'show_on_home' => $i === 10, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+        DB::table('destinations')->insert([
+            'code' => 'DST10', 'name' => 'Pantai 10', 'slug' => 'pantai-10', 'lang' => 'id',
+            'type' => 'south', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('destination_fotos')->insert([
+            'code' => 'DST10', 'foto' => ' ; first.webp;second.webp', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $english = DB::table('destinations')->where('code', 'DST10')->where('lang', 'en')->first();
+
+        $response = $this->get(route('pages.destinasi'))->assertOk()
+            ->assertSeeInOrder(['Code: DST10', 'Beach 10', 'Pantai 10'])
+            ->assertDontSee('Beach 11')
+            ->assertSee(mediaPhotoUrl('destinasi', 'first.webp'))->assertDontSee('second.webp')
+            ->assertSee('Additional')
+            ->assertSee(route('destinasi.edit', ['type' => 'edit', 'id' => $english->id]))
+            ->assertSee(route('destinasi.edit', ['type' => 'copy', 'id' => $english->id]));
+        $this->assertSame(11, $response->viewData('pagination')->total());
+        $this->get(route('pages.destinasi', ['page' => 2]))->assertOk()->assertSee('Beach 11')->assertDontSee('Pantai 10');
+        $this->get(route('pages.destinasi', ['perPage' => 25]))->assertOk()->assertSee('Beach 11')->assertSee('Pantai 10');
+        $this->get(route('pages.destinasi', ['q' => 'Pantai']))->assertOk()
+            ->assertSee('Beach 10')->assertSee('Pantai 10')->assertDontSee('Beach 11');
+        $this->get(route('pages.destinasi', ['q' => 'Pantai', 'lang' => 'id']))->assertOk()
+            ->assertSee('Pantai 10')->assertDontSee('Beach 10');
+
+        $document = new \DOMDocument();
+        $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new \DOMXPath($document);
+        $this->assertSame(2, $xpath->query('//div[@class="products-thumbnail"]/img')->length);
+        $this->assertSame(9, $xpath->query('//div[@class="products-thumbnail"]/i')->length);
     }
 }

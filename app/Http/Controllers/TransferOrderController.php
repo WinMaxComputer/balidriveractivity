@@ -83,11 +83,23 @@ class TransferOrderController extends Controller
             ->header('Referrer-Policy', 'no-referrer');
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $orders = DB::table('transfer_orders')->orderByDesc('id')->paginate(20);
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'perPage' => ['nullable', 'integer', 'in:10,20,25,50,100'],
+        ]);
+        $search = trim($filters['q'] ?? '');
+        $perPage = (int) ($filters['perPage'] ?? 20);
+        $orders = DB::table('transfer_orders')
+            ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search) {
+                foreach (['name', 'email', 'mobile', 'booking_type', 'destination', 'flight_number'] as $column) {
+                    $query->orWhere($column, 'like', '%'.$search.'%');
+                }
+            }))
+            ->orderByDesc('id')->paginate($perPage)->withQueryString();
 
-        return response()->view('admin.pages.transfer-orders', compact('orders'))
+        return response()->view('admin.pages.transfer-orders', compact('orders', 'search', 'perPage'))
             ->header('Cache-Control', 'private, no-store');
     }
 }

@@ -4,6 +4,7 @@
 @extends('layouts.default')
 @section('media')
     <link rel="stylesheet" href="{{ asset('assets/css/place-detail.css') }}?v={{ filemtime(public_path('assets/css/place-detail.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/content-share.css') }}?v={{ filemtime(public_path('assets/css/content-share.css')) }}">
 @endsection
 @section('meta')
     @php
@@ -48,6 +49,7 @@
     @php
         $isId = app()->getLocale() === 'id';
         $areaLabel = \App\Support\DestinationAreas::labels($destinationDetail[0]->type, $areaNames->all());
+        $destinationShareUrl = route('destinations.detail', ['locale' => app()->getLocale(), 'slug' => $destinationDetail[0]->slug]);
     @endphp
 
     <!-- Page Title -->
@@ -106,16 +108,23 @@
                 <article class="place-detail-copy">
                     <span class="place-detail-kicker">{{ $isId ? 'Tentang destinasi' : 'About this destination' }}</span>
                     <h2>{{ $destinationDetail[0]->name }}</h2>
+                    @include('includes.wishlist-button', [
+                        'itemType' => 'destination',
+                        'itemCode' => $destinationDetail[0]->code,
+                        'isSaved' => in_array($destinationDetail[0]->code, $wishlistDestinationCodes ?? [], true),
+                        'isId' => $isId,
+                    ])
                     @if ($areaLabel !== '')
                         <p class="place-detail-location"><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ $areaLabel }}</p>
                     @endif
-                    @include('includes.place-itinerary-products', ['products' => $itineraryProducts, 'isId' => $isId])
+                    @include('includes.content-share', ['shareTitle' => $destinationDetail[0]->name, 'shareUrl' => $destinationShareUrl, 'isId' => $isId])
+                    @include('includes.place-itinerary-products', ['products' => $itineraryProducts, 'isId' => $isId, 'wishlistProductCodes' => $wishlistProductCodes ?? []])
                     <div class="place-detail-content">{!! $des !!}</div>
                 </article>
             </div>
         </div>
     </section>
 
-    @include('includes.place-area-products', ['products' => $areaProducts, 'isId' => $isId, 'ratings' => $ratings])
+    @include('includes.place-area-products', ['products' => $areaProducts, 'isId' => $isId, 'ratings' => $ratings, 'wishlistProductCodes' => $wishlistProductCodes ?? []])
 
 @stop

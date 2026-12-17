@@ -50,6 +50,7 @@
               $areaLabel = \App\Support\DestinationAreas::labels($dst->type, $areaNames->all());
             @endphp
             <div class="col-lg-4 col-md-6 destination-item isotope-item {{ implode(' ', array_map(fn ($key) => 'filter-'.$key, $typeKeys)) }}">
+              <div class="destination-tile-wrapper">
               <a href="{{ route('destinations.detail', ['slug' => $dst->slug]) }}" class="destination-tile">
                 <div class="tile-image">
                   @if ($gmbr)
@@ -68,6 +69,15 @@
                   </div>
                 </div>
               </a>
+              @include('includes.wishlist-button', [
+                'itemType' => 'destination',
+                'itemCode' => $dst->code,
+                'isSaved' => in_array($dst->code, $wishlistDestinationCodes ?? [], true),
+                'isId' => $isId,
+                'compact' => true,
+                'overlay' => true,
+              ])
+              </div>
             </div><!-- End Destination Item -->
           @empty
             <p class="text-center">{{ $isId ? 'Belum ada destinasi.' : 'No destinations yet.' }}</p>

@@ -21,7 +21,11 @@
           <!-- <li><a href="/activities">{{ __('headmenu.tour_activity') }}</a></li>
           <li><a href="/destinations">{{ __('headmenu.destinations') }}</a></li> -->
           <li class="d-none d-xl-block"><a href="{{ route('transfer') }}" class="nav-transfer-cta">Transfer</a></li>
-          <li><a href="{{ route('tracking.form') }}">Track Booking</a></li>
+          @auth
+            <li><a href="{{ route('customer.dashboard') }}">My Account</a></li>
+          @else
+            <li><a href="{{ route('tracking.form') }}">Track Booking</a></li>
+          @endauth
           <li class="dropdown d-none d-xl-block">
             <a href="#"><span>{{ session('currency', 'USD') }}</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>

@@ -482,6 +482,7 @@ class backendController extends Controller
             'code' => [$id ? 'required' : 'nullable', 'string', 'max:100', ...(!$id ? [Rule::exists('products', 'code')] : [])],
             'product_name' => ['required', 'string', 'max:255'],
             'lang' => ['required', 'string', Rule::in($languages)],
+            'is_visible' => ['sometimes', 'boolean'],
             'price' => ['required', 'integer', 'min:0', 'max:2147483647'],
             'discount_percent' => ['nullable', 'integer', 'min:0', 'max:90'],
             'discount_percent_2_3' => ['nullable', 'integer', 'min:0', 'max:90'],
@@ -580,6 +581,9 @@ class backendController extends Controller
             'product_included' => $data['product_included'] ?? '',
             'product_excluded' => $data['product_excluded'] ?? '',
             'product_name' => $data['product_name'],
+            'is_visible' => array_key_exists('is_visible', $data)
+                ? (bool) $data['is_visible']
+                : (bool) ($previous->is_visible ?? true),
             'slug' => Str::slug($data['product_name']),
             'parent_type' => implode(';', array_unique($activityCodes)).';',
             'dst_type' => implode(';', array_unique($destinationCodes)).';',

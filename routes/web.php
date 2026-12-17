@@ -40,6 +40,11 @@ Route::get('/customer/verify-email', [App\Http\Controllers\CustomerAuthControlle
 Route::post('/customer/verify-email', [App\Http\Controllers\CustomerAuthController::class, 'sendVerification'])->middleware([EnsureCustomerSignedIn::class, 'throttle:6,1'])->name('customer.verify.send');
 Route::get('/customer/verify-email/{id}/{hash}', [App\Http\Controllers\CustomerAuthController::class, 'verifyEmail'])->middleware([EnsureCustomerSignedIn::class, 'signed', 'throttle:6,1'])->name('verification.verify');
 Route::get('/customer/bookings', [App\Http\Controllers\CustomerBookingController::class, 'dashboard'])->middleware(EnsureVerifiedCustomer::class)->name('customer.dashboard');
+Route::post('/customer/wishlist', [App\Http\Controllers\WishlistController::class, 'store'])
+    ->middleware([EnsureVerifiedCustomer::class, 'throttle:30,1'])->name('customer.wishlist.store');
+Route::delete('/customer/wishlist/{type}/{code}', [App\Http\Controllers\WishlistController::class, 'destroy'])
+    ->whereIn('type', ['product', 'destination'])->where('code', '[^/]{1,100}')
+    ->middleware([EnsureVerifiedCustomer::class, 'throttle:30,1'])->name('customer.wishlist.destroy');
 Route::put('/customer/password', [App\Http\Controllers\CustomerAuthController::class, 'changePassword'])->middleware([EnsureVerifiedCustomer::class, 'throttle:10,1'])->name('customer.password.change');
 Route::get('/r/{token}', [App\Http\Controllers\PageController::class, 'openReviewLink'])
     ->where('token', '[A-Za-z0-9]{22}')->name('review_links.open');

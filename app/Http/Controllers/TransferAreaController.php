@@ -8,12 +8,22 @@ use Illuminate\Validation\Rule;
 
 class TransferAreaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $this->authorizeAdmin();
-        $areas = DB::table('travel_area')->orderBy('name')->get();
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'perPage' => ['nullable', 'integer', 'in:10,25,50,100'],
+        ]);
+        $search = trim($filters['q'] ?? '');
+        $perPage = (int) ($filters['perPage'] ?? 25);
+        $areas = DB::table('travel_area')
+            ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search) {
+                $query->where('name', 'like', '%'.$search.'%')->orWhere('code', 'like', '%'.$search.'%');
+            }))
+            ->orderBy('name')->orderBy('id')->paginate($perPage)->withQueryString();
 
-        return view('admin.pages.transfer-areas', compact('areas'));
+        return view('admin.pages.transfer-areas', compact('areas', 'search', 'perPage'));
     }
 
     public function create()

@@ -112,6 +112,14 @@
                 <input type="text" name="tour_duration" class="form-control" placeholder="e.g. 5 hours or 2 days" value="{{ old('tour_duration', $productsDetail->tour_duration ?? '') }}">
           </div>
           </div>
+          <div class="form-group">
+            <label for="product-visibility">Frontend visibility</label>
+            <select id="product-visibility" name="is_visible" class="form-control" style="background-color: #000; color: #fff;">
+              <option value="1" @selected((string) old('is_visible', $productsDetail->is_visible ?? 1) === '1')>Visible</option>
+              <option value="0" @selected((string) old('is_visible', $productsDetail->is_visible ?? 1) === '0')>Hidden</option>
+            </select>
+            <small class="text-muted">Hidden products are not shown to visitors.</small>
+          </div>
           <div class="row">
             <div class="form-group col-lg-6">
               <label>Recommendation Badge</label>

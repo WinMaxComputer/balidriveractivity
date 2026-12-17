@@ -18,12 +18,14 @@ class AdminProductListingTest extends TestCase
 
         Schema::create('products', function (Blueprint $table) {
             $table->id();
+            $table->boolean('is_visible')->default(true);
             $table->string('code')->nullable();
             $table->string('product_name');
             $table->string('lang');
             $table->string('parent_type')->nullable();
             $table->integer('price')->default(0);
             $table->text('product_des')->nullable();
+            $table->text('product_foto')->nullable();
         });
         Schema::create('activities', function (Blueprint $table) {
             $table->id();
@@ -81,5 +83,25 @@ class AdminProductListingTest extends TestCase
         $response = $this->get(route('pages.products', 'all'))->assertOk()
             ->assertSee('Missing code')->assertSee('Empty code')->assertSee('No code');
         $this->assertSame(2, $response->viewData('pagination')->total());
+    }
+
+    public function test_product_list_shows_visibility_and_first_photo_with_a_fallback(): void
+    {
+        DB::table('products')->insert([
+            ['code' => 'P1', 'product_name' => 'Visible tour', 'lang' => 'en', 'is_visible' => true, 'product_foto' => 'first.webp;second.webp'],
+            ['code' => 'P2', 'product_name' => 'Hidden tour', 'lang' => 'en', 'is_visible' => false, 'product_foto' => null],
+        ]);
+
+        $response = $this->get(route('pages.products', 'all'))->assertOk()
+            ->assertSee(mediaPhotoUrl('products', 'first.webp'))
+            ->assertDontSee('second.webp')
+            ->assertSee('Visible')->assertSee('Hidden')
+            ->assertSee('Edit Visible tour (EN)');
+
+        $document = new \DOMDocument();
+        $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new \DOMXPath($document);
+        $this->assertSame(1, $xpath->query('//div[@class="products-thumbnail"]/img')->length);
+        $this->assertSame(1, $xpath->query('//div[@class="products-thumbnail"]/i')->length);
     }
 }

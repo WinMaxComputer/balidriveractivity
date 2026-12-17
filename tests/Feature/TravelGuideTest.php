@@ -40,6 +40,31 @@ class TravelGuideTest extends TestCase
         $this->actingAs($admin);
     }
 
+    public function test_admin_list_groups_translations_and_filters_articles(): void
+    {
+        for ($i = 1; $i <= 11; $i++) {
+            DB::table('travel_guides')->insert([
+                'code' => sprintf('GUIDE%02d', $i), 'title' => 'Guide '.$i, 'slug' => 'guide-'.$i,
+                'lang' => 'en', 'content' => 'Content', 'photos' => $i === 10 ? 'first.webp;second.webp' : null,
+            ]);
+        }
+        DB::table('travel_guides')->insert([
+            'code' => 'GUIDE10', 'title' => 'Panduan 10', 'slug' => 'panduan-10',
+            'lang' => 'id', 'content' => 'Content',
+        ]);
+
+        $response = $this->get(route('pages.travel-guide', ['perPage' => 10]))->assertOk()
+            ->assertSeeInOrder(['Code: GUIDE10', 'Guide 10', 'Panduan 10'])
+            ->assertSee(mediaPhotoUrl('travel-guide', 'first.webp'))->assertDontSee('second.webp')
+            ->assertDontSee('Guide 11');
+        $this->assertSame(11, $response->viewData('pagination')->total());
+        $this->get(route('pages.travel-guide', ['perPage' => 10, 'page' => 2]))->assertOk()->assertSee('Guide 11');
+        $this->get(route('pages.travel-guide', ['q' => 'Panduan']))->assertOk()
+            ->assertSee('Guide 10')->assertSee('Panduan 10')->assertDontSee('Guide 11');
+        $this->get(route('pages.travel-guide', ['q' => 'Panduan', 'lang' => 'id']))->assertOk()
+            ->assertSee('Panduan 10')->assertDontSee('Guide 10');
+    }
+
     public function test_admin_can_create_two_language_articles_under_one_code_and_public_pages_use_seo_fields(): void
     {
         $this->get(route('pages.travel-guide_add'))->assertOk()

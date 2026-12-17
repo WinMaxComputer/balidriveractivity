@@ -2,16 +2,20 @@
 
 @push('styles')
   @vite('resources/js/admin-orders.js')
+  <link href="{{ asset('black/css/admin-products.css') }}?v={{ filemtime(public_path('black/css/admin-products.css')) }}" rel="stylesheet">
 @endpush
 
 @section('content')
-<div class="row">
-  <div class="col-md-12">
-    <div class="card">
-      <div class="card-header">
-        <h4 class="card-title">Orders</h4>
+<div class="products-page">
+  <div class="products-page-heading">
+    <div><span class="products-eyebrow">BOOKING MANAGEMENT</span><h1>Orders</h1><p>Search and manage customer bookings.</p></div>
+  </div>
+  <div class="products-panel">
+      <div class="products-list-heading">
+        <div><h2>Booking orders</h2><p>View booking details or manage an order.</p></div>
+        <span class="products-count">{{ $orders->total() }} {{ $orders->total() === 1 ? 'order' : 'orders' }}</span>
       </div>
-      <div class="card-body">
+      <div class="products-orders-content">
         @if (session('order_message'))
           <div class="alert alert-success" role="status">{{ session('order_message') }}</div>
         @endif
@@ -19,7 +23,7 @@
           Unable to load orders. Please refresh the page.
         </div>
         <div class="table-responsive">
-          <table id="orders-table" class="table" data-source="{{ route('pages.orders.data') }}" data-detail-url="{{ route('pages.orders.detail', ['order' => 999999999]) }}" data-delete-url="{{ route('pages.orders.delete', ['order' => 999999999]) }}">
+          <table id="orders-table" class="table products-table" data-source="{{ route('pages.orders.data') }}" data-detail-url="{{ route('pages.orders.detail', ['order' => 999999999]) }}" data-delete-url="{{ route('pages.orders.delete', ['order' => 999999999]) }}">
             <thead class="text-primary">
               <tr>
                 <th>Booking number</th>
@@ -65,9 +69,8 @@
             </tbody>
           </table>
         </div>
-        <div id="orders-fallback-pagination">{{ $orders->links('pagination::bootstrap-5') }}</div>
+        <div id="orders-fallback-pagination" class="products-pagination">{{ $orders->links('pagination::bootstrap-5') }}</div>
       </div>
-    </div>
   </div>
 </div>
 @endsection
