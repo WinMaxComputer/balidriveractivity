@@ -180,6 +180,34 @@ class TourReviewTest extends TestCase
         ], $overrides));
     }
 
+    public function test_public_pages_receive_their_banner_and_title_defaults(): void
+    {
+        $this->get(route('activities', ['locale' => 'en']))->assertOk()
+            ->assertSee('/assets/img/banner/5.webp', false)
+            ->assertSee('<title>Bali Activities - Bali Scenic</title>', false);
+
+        $this->view('pages.activity', [
+            'activity' => collect(),
+            'banner' => 'custom.webp',
+            'judul' => 'Custom Activities',
+        ])->assertSee('/assets/img/banner/custom.webp', false)
+            ->assertSee('<title>Custom Activities - Bali Scenic</title>', false);
+
+        Schema::create('travel_area', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+        });
+        $this->get(route('destinations', ['locale' => 'en']))->assertOk()
+            ->assertSee('/assets/img/banner/1.webp', false);
+
+        DB::table('tour_packages')->delete();
+        $this->get(route('tour_packages', ['locale' => 'en']))->assertOk()
+            ->assertSee('/assets/img/banner/1.webp', false);
+
+        $this->get(route('transfer', ['locale' => 'en']))->assertOk()
+            ->assertSee('/assets/img/banner/5.webp', false);
+    }
+
     public function test_localized_urls_redirect_legacy_paths_and_keep_the_selected_language(): void
     {
         $this->get('/?destination=Ubud')->assertRedirect(route('home', ['locale' => 'en']).'?destination=Ubud');

@@ -1,6 +1,6 @@
 @extends('layouts.default')
 @section('meta')
-    <title>Best Bali Activities & Tours - Bali Scenic</title>
+    <title>{{ $judul ?? 'Bali Activities' }} - Bali Scenic</title>
     <meta content="Explore the best activities in Bali, from adventure to culture, and book them with a private driver." name="description">
     <meta content="bali good tour, car rental bali, ubud tour, bali tour" name="keywords">
 @endsection

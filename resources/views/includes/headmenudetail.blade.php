@@ -3,8 +3,8 @@
 
       <a href="{{ route('home') }}" class="logo d-flex align-items-center me-auto me-xl-0">
         <!-- Uncomment the line below if you also wish to use an image logo -->
-        <img src="{{ asset('assets/img/logo.webp') }}" alt="Bali Scenic" width="61" height="52" fetchpriority="high">
-        <span class="sitename">BALI SCENIC</span>
+        <img src="{{ asset('assets/img/logo.webp') }}" alt="Bali Scenic" height="52" fetchpriority="high">
+        <!-- <span class="sitename">BALI SCENIC</span> -->
       </a>
 
       <a href="{{ route('transfer') }}" class="header-transfer-btn d-xl-none"><i class="bi bi-airplane-fill" aria-hidden="true"></i> Transfer</a>
