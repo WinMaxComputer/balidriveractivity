@@ -1,6 +1,22 @@
 @extends('layouts.app', ['page' => __('Add Products'), 'pageSlug' => 'products_add'])
 
+@push('styles')
+<style>
+  #document-dropzone .dz-preview[draggable="true"] { cursor: grab; }
+  #document-dropzone .product-photo-dragging { opacity: 0.45; }
+  #document-dropzone .dz-image img { width: 100%; height: 100%; object-fit: cover; }
+  #document-dropzone .product-photo-controls { position: relative; z-index: 31; display: flex; align-items: center; justify-content: center; gap: 0.35rem; margin-top: 0.4rem; }
+  #document-dropzone .product-photo-position { color: #fff; font-size: 0.75rem; }
+  #document-dropzone .product-photo-controls button { min-width: 36px; min-height: 36px; border: 1px solid #777; border-radius: 4px; background: #272b42; color: #fff; cursor: pointer; }
+  #document-dropzone .product-photo-controls button:disabled { opacity: 0.45; cursor: default; }
+</style>
+@endpush
+
 @section('content')
+@php
+  $storedProductPhotos = array_values(array_filter(explode(';', $productsDetail->product_foto ?? ''), 'strlen'));
+  $productPhotos = old('documents_present') ? old('document', []) : $storedProductPhotos;
+@endphp
 <div class="row">
   <div class="col-md-12">
     <div class="card ">
@@ -18,7 +34,7 @@
         @endif
 
 
-      <form action="{{ route('products.store') }}" method="POST" enctype="multipart/form-data">
+      <form id="product-form" action="{{ route('products.store') }}" method="POST" enctype="multipart/form-data">
       @csrf
         @if ($errors->any())
           <div class="alert alert-danger" role="alert">
@@ -51,7 +67,7 @@
         </div>
         <div class="row">
           <div class="form-group col-lg-3">
-            <label>Price</label>
+            <label>Fallback price per traveler (USD)</label>
             <input type="number" name="price" id="prodPrice" class="form-control" placeholder="Price" value="{{ old('price', $productsDetail->price ?? '') }}" required>
           </div>
           <div class="form-group col-lg-3">
@@ -89,6 +105,57 @@
             });
           </script>
         </div>
+        @php
+          $priceTiers = old('price_tiers', isset($productsDetail) ? \App\Support\ProductPricing::tiers($productsDetail) : []);
+          $priceTiers = is_array($priceTiers) ? $priceTiers : [];
+        @endphp
+        <div class="card card-body">
+          <h4>Custom traveler prices</h4>
+          <p>Set a price per person and discount for each range. Ranges must not overlap. Leave the maximum empty for an unlimited final range. Other traveler counts use the fallback price and discounts above. Ranges are shared across translations; a new translation inherits the existing ranges if none are entered.</p>
+          <input type="hidden" name="price_tiers_present" value="1">
+          <div id="price-tiers">
+            @foreach ($priceTiers as $index => $tier)
+              <div class="row price-tier-row">
+                <div class="form-group col-md-2"><label>Min travelers</label><input type="number" class="form-control" aria-label="Minimum travelers" data-tier-field="min_travelers" name="price_tiers[{{ $index }}][min_travelers]" min="1" max="99999" value="{{ $tier['min_travelers'] ?? '' }}" required></div>
+                <div class="form-group col-md-2"><label>Max travelers</label><input type="number" class="form-control" aria-label="Maximum travelers" data-tier-field="max_travelers" name="price_tiers[{{ $index }}][max_travelers]" min="1" max="99999" value="{{ $tier['max_travelers'] ?? '' }}" placeholder="No limit"></div>
+                <div class="form-group col-md-3"><label>Price per person (USD)</label><input type="number" class="form-control" aria-label="Price per person in USD" data-tier-field="price" name="price_tiers[{{ $index }}][price]" min="0.01" max="2147483647" step="0.01" value="{{ $tier['price'] ?? '' }}" required></div>
+                <div class="form-group col-md-3"><label>Discount (%)</label><input type="number" class="form-control" aria-label="Discount percentage" data-tier-field="discount" name="price_tiers[{{ $index }}][discount]" min="0" max="90" value="{{ $tier['discount'] ?? 0 }}" required></div>
+                <div class="form-group col-md-2"><label>&nbsp;</label><button type="button" class="btn btn-danger btn-sm d-block remove-price-tier">Remove</button></div>
+              </div>
+            @endforeach
+          </div>
+          <template id="price-tier-template">
+            <div class="row price-tier-row">
+              <div class="form-group col-md-2"><label>Min travelers</label><input type="number" class="form-control" aria-label="Minimum travelers" data-tier-field="min_travelers" min="1" max="99999" required></div>
+              <div class="form-group col-md-2"><label>Max travelers</label><input type="number" class="form-control" aria-label="Maximum travelers" data-tier-field="max_travelers" min="1" max="99999" placeholder="No limit"></div>
+              <div class="form-group col-md-3"><label>Price per person (USD)</label><input type="number" class="form-control" aria-label="Price per person in USD" data-tier-field="price" min="0.01" max="2147483647" step="0.01" required></div>
+              <div class="form-group col-md-3"><label>Discount (%)</label><input type="number" class="form-control" aria-label="Discount percentage" data-tier-field="discount" min="0" max="90" value="0" required></div>
+              <div class="form-group col-md-2"><label>&nbsp;</label><button type="button" class="btn btn-danger btn-sm d-block remove-price-tier">Remove</button></div>
+            </div>
+          </template>
+          <button type="button" id="add-price-tier" class="btn btn-info btn-sm">Add traveler range</button>
+        </div>
+        <script>
+          document.addEventListener('DOMContentLoaded', function () {
+            const list = document.getElementById('price-tiers');
+            const reindex = () => list.querySelectorAll('.price-tier-row').forEach((row, index) => {
+              row.querySelectorAll('[data-tier-field]').forEach(input => {
+                input.name = 'price_tiers[' + index + '][' + input.dataset.tierField + ']';
+              });
+            });
+            document.getElementById('add-price-tier').addEventListener('click', () => {
+              list.appendChild(document.getElementById('price-tier-template').content.cloneNode(true));
+              reindex();
+            });
+            list.addEventListener('click', event => {
+              const remove = event.target.closest('.remove-price-tier');
+              if (remove) {
+                remove.closest('.price-tier-row').remove();
+                reindex();
+              }
+            });
+          });
+        </script>
         <div class="row">
           <div class="form-group col-lg-12">
               <label>Lang</label>
@@ -333,9 +400,13 @@
             </div>
         </div>
         <div class="form-group">
+            <label for="document-dropzone">Product photos</label>
+            <p class="text-muted">Drag photos to reorder them, or use the arrow buttons. The first photo is the cover.</p>
             <div class="needsclick dropzone" id="document-dropzone"></div>
+            <small id="product-photo-order-status" class="text-muted" role="status" aria-live="polite"></small>
+            <small id="product-upload-status" class="text-warning d-block" role="status" aria-live="polite"></small>
         </div>
-        <button type="submit" class="btn btn-fill btn-primary">Simpan</button>
+        <button type="submit" id="product-save" class="btn btn-fill btn-primary">Simpan</button>
       </form>
 
       </div>
@@ -347,6 +418,7 @@
           
   @push('js')
   <script src="//cdn.ckeditor.com/4.6.2/standard/ckeditor.js"></script>
+  <script src="{{ asset('black/js/product-photo-order.js') }}?v={{ filemtime(public_path('black/js/product-photo-order.js')) }}"></script>
   <script>
     var options = {
       filebrowserImageBrowseUrl: '/laravel-filemanager?type=Images',
@@ -411,15 +483,20 @@
 
     Dropzone.options.documentDropzone = {
       url: '{{ route('products.storeMedia') }}',
-      maxFilesize: 10, // MB
+      maxFilesize: 10,
       acceptedFiles: '.png, .jpg, .jpeg, .webp',
       addRemoveLinks: true,
       headers: {
         'X-CSRF-TOKEN': "{{ csrf_token() }}"
       },
       success: function (file, response) {
+        if (!response || typeof response.name !== 'string' || !response.name) {
+          file.status = Dropzone.ERROR;
+          this.emit('error', file, 'The uploaded photo could not be saved. Remove it and try again.');
+          return;
+        }
         file.productPhotoName = response.name;
-        $('form').append('<input type="hidden" name="document[]" value="' + response.name + '">')
+        this.productPhotoOrder.setName(file, response.name);
       },
       removedfile: function (file) {
         var name = file.productPhotoName;
@@ -430,40 +507,57 @@
             data : {"filetodelete" : name},
             error: function () { alert('Could not delete the product photo. Please try again.'); }
         });
-        file.previewElement.remove()
-        $('form').find('input[name="document[]"]').filter(function () { return this.value === name; }).remove()
+        if (file.previewElement) file.previewElement.remove();
+        this.productPhotoOrder.update();
       },
       init: function () {
-        // console.log('onload dropzone');
+        var dropzone = this;
+        var form = $('#product-form');
+        var saveButton = $('#product-save');
+        var uploadStatus = $('#product-upload-status');
+        var storedPhotos = @json($storedProductPhotos);
+        var photos = @json($productPhotos);
+        if (!Array.isArray(photos)) photos = [];
 
-          var filesa = @json(old('documents_present') ? old('document', []) : array_values(array_filter(explode(';', $productsDetail->product_foto ?? ''))));
-          const files = filesa.map(function (name) { return { file_name: name }; });
+        this.productPhotoOrder = window.setupProductPhotoOrder(this.element, document.getElementById('product-photo-order-status'));
+        this.on('addedfile', function (file) {
+          dropzone.productPhotoOrder.attach(file);
+          updateUploadState();
+        });
+        this.on('complete', updateUploadState);
+        this.on('removedfile', updateUploadState);
+        form.on('submit', function (event) {
+          if (!updateUploadState()) event.preventDefault();
+        });
 
-          // console.log(files);
-          for (var i in files) {
-            var file = files[i]
-            // console.log(this)
-            // this.files.push(file);
+        photos.forEach(function (name) {
+          var mockFile = {
+            name: name, size: 12345, type: 'image/jpeg', accepted: true,
+            status: Dropzone.SUCCESS, productPhotoName: name, existingPhoto: storedPhotos.indexOf(name) !== -1
+          };
+          dropzone.emit('addedfile', mockFile);
+          dropzone.emit('thumbnail', mockFile, @json(mediaPhotoUrl('products', '')) + encodeURIComponent(name));
+          dropzone.emit('complete', mockFile);
+          dropzone.files.push(mockFile);
+          dropzone.productPhotoOrder.setName(mockFile, name);
+        });
 
-            // this.options.addedfile.call(this, file)
-            // file.previewElement.classList.add('dz-complete')
-
-            // var principal = '@Model.Article.Image'; 
-            let mockFile = { name: file.file_name, size: 12345, type: 'image/jpg', accepted: true, productPhotoName: file.file_name, existingPhoto: true };
-            this.emit("addedfile", mockFile);
-            this.emit("thumbnail", mockFile, @json(mediaPhotoUrl('products', '')) + encodeURIComponent(file.file_name))
-            {
-                $('[data-dz-thumbnail]').css('height', '120');
-                $('[data-dz-thumbnail]').css('width', '120');
-                $('[data-dz-thumbnail]').css('object-fit', 'cover');
-            };              
-            this.emit('complete', mockFile);
-            this.files.push(mockFile);
-
-            $('form').append('<input type="hidden" name="document[]" value="' + file.file_name + '">')
+        function updateUploadState() {
+          var hasFailed = dropzone.files.some(function (file) {
+            return file.status === Dropzone.ERROR || file.status === Dropzone.CANCELED;
+          });
+          var isUploading = dropzone.files.some(function (file) {
+            return file.status !== Dropzone.SUCCESS && file.status !== Dropzone.ERROR && file.status !== Dropzone.CANCELED;
+          });
+          saveButton.prop('disabled', isUploading || hasFailed);
+          uploadStatus.text(isUploading
+            ? 'Please wait until all photos finish uploading.'
+            : (hasFailed ? 'Remove failed photos and upload them again before saving.' : ''));
+          return !isUploading && !hasFailed;
           }
+        updateUploadState();
       }
-    }
+    };
     
   </script>
  

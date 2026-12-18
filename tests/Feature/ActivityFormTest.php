@@ -222,6 +222,10 @@ class ActivityFormTest extends TestCase
             $table->text('parent_type')->nullable();
             $table->text('itinerary')->nullable();
             $table->decimal('price');
+            $table->unsignedTinyInteger('discount_percent')->default(0);
+            $table->unsignedTinyInteger('discount_percent_2_3')->default(0);
+            $table->unsignedTinyInteger('discount_percent_4_plus')->default(0);
+            $table->json('price_tiers')->nullable();
             $table->string('tour_duration')->nullable();
             $table->string('recommendation_badge')->nullable();
         });

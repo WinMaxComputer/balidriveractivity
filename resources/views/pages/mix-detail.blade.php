@@ -378,8 +378,9 @@
                   <div class="booking-card-compact">
                     <div class="booking-card-heading">
                       <div>
-                        <span class="booking-eyebrow">Plan your trip</span>
-                        <h4>Quick Booking</h4>
+                        <span class="booking-eyebrow">{{ $mixIsId ? 'Rencanakan perjalanan' : 'Plan your trip' }}</span>
+                        <h4>{{ $mixIsId ? 'Pesan Tur' : 'Book your tour' }}</h4>
+                        <p class="booking-intro">{{ $mixIsId ? 'Pilih tanggal dan jumlah peserta untuk memulai.' : 'Choose your date and travelers to get started.' }}</p>
                       </div>
                       <i class="bi bi-calendar2-check-fill booking-card-icon" aria-hidden="true"></i>
                     </div>
@@ -387,16 +388,19 @@
                     @php
                       $bookingIsId = app()->getLocale() === 'id';
                       $bookingCurrency = session('currency', 'USD');
-                      $bookingPercent = max(0, min(100, (int) ($mixDetail[0]->discount_percent ?? 0)));
-                      $bookingOriginalPrice = convertPrice($mixDetail[0]->price, $bookingCurrency);
-                      $bookingUnitPrice = convertPrice(discountedPrice($mixDetail[0]->price, $bookingPercent), $bookingCurrency);
-                      $bookingPercent2 = max(0, min(100, (int) ($mixDetail[0]->discount_percent_2_3 ?? 0)));
-                      $bookingPercent4 = max(0, min(100, (int) ($mixDetail[0]->discount_percent_4_plus ?? 0)));
-                      $bookingUnitPrice2 = convertPrice(discountedPrice($mixDetail[0]->price, $bookingPercent2), $bookingCurrency);
-                      $bookingUnitPrice4 = convertPrice(discountedPrice($mixDetail[0]->price, $bookingPercent4), $bookingCurrency);
+                      $bookingPrice = \App\Support\ProductPricing::forTravelers($mixDetail[0], 1);
+                      $bookingPercent = $bookingPrice['discount'];
+                      $bookingOriginalPrice = convertPrice($bookingPrice['base'], $bookingCurrency);
+                      $bookingUnitPrice = convertPrice($bookingPrice['unit'], $bookingCurrency);
+                      $bookingSegments = array_map(fn ($segment) => [
+                        'min' => $segment['min'], 'max' => $segment['max'],
+                        'base' => convertPrice($segment['base'], $bookingCurrency),
+                        'unit' => convertPrice($segment['unit'], $bookingCurrency),
+                        'discount' => $segment['discount'],
+                      ], \App\Support\ProductPricing::segments($mixDetail[0]));
                     @endphp
                     <div class="mobile-booking-price">
-                      <span>Starting from</span>
+                      <span>{{ $bookingIsId ? 'Harga per orang' : 'Price per person' }}</span>
                       <strong id="mix-mobile-price">@if ($bookingPercent > 0)<s class="price-old">{{ number_format($bookingOriginalPrice, 0) }}</s> @endif{{ $bookingCurrency }} {{ number_format($bookingUnitPrice, 0) }}</strong>
                     </div>
                     <form class="booking-form-compact" id="mixBookingForm" method="GET" action="{{ route('checkout.show', ['type' => 'product', 'id' => $mixDetail[0]->id]) }}">
@@ -415,7 +419,7 @@
                         <label class="form-label small" for="mix-travelers">{{ $bookingIsId ? 'Jumlah Peserta' : 'Travelers' }}</label>
                         <div class="traveler-stepper">
                           <button type="button" class="traveler-step" data-step="-1" aria-label="{{ $bookingIsId ? 'Kurangi peserta' : 'Decrease travelers' }}">&minus;</button>
-                          <input type="number" id="mix-travelers" name="travelers" class="form-control form-control-sm" min="1" max="99" value="1" inputmode="numeric" required>
+                          <input type="number" id="mix-travelers" name="travelers" class="form-control form-control-sm" min="1" max="99999" value="1" inputmode="numeric" required>
                           <button type="button" class="traveler-step" data-step="1" aria-label="{{ $bookingIsId ? 'Tambah peserta' : 'Increase travelers' }}">+</button>
                         </div>
                       </div>
@@ -436,31 +440,31 @@
 
                     <button type="button" class="booking-mobile-toggle" id="bookingMobileToggle" aria-controls="mixBookingForm" aria-expanded="false">
                       <i class="bi bi-calendar-check me-2" aria-hidden="true"></i>
-                      Check Availability · From <span id="mix-mobile-cta-price">{{ $bookingCurrency }} {{ number_format($bookingUnitPrice, 0) }}</span>
+                      {{ $bookingIsId ? 'Cek Ketersediaan' : 'Check Availability' }} · <span id="mix-mobile-cta-price">{{ $bookingCurrency }} {{ number_format($bookingUnitPrice, 0) }}</span>
                     </button>
 
                     <a href="https://api.whatsapp.com/send?phone={{ config('contact.whatsapp') }}&amp;text=Hello%20Bali%20Driver%20Activity" class="booking-whatsapp-btn" target="_blank" rel="noopener">
                       <i class="bi bi-whatsapp me-2" aria-hidden="true"></i>
-                      Chat via WhatsApp
+                      {{ $bookingIsId ? 'Tanya via WhatsApp' : 'Chat via WhatsApp' }}
                     </a>
                   </div>
                 </div>
-                <div class="booking-card-heading">
-                  <div>
-                    <span class="booking-eyebrow">Explore</span>
-                    <h4>Things to do in Bali</h4>
+                @if (count($availableTags))
+                  <div class="tour-category-card">
+                    <div class="booking-card-heading">
+                      <div>
+                        <span class="booking-eyebrow">{{ $mixIsId ? 'Jelajahi' : 'Explore' }}</span>
+                        <h4>{{ $mixIsId ? 'Kategori Tur' : 'Tour Categories' }}</h4>
+                      </div>
+                      <i class="bi bi-compass-fill booking-card-icon" aria-hidden="true"></i>
+                    </div>
+                    <div class="tour-keyword-tags" aria-label="{{ $mixIsId ? 'Kategori Tur' : 'Tour Categories' }}">
+                      @foreach ($availableTags as $tag)
+                        <a href="{{ route('tour_packages', ['tag' => $tag]) }}"><i class="bi bi-tag-fill" aria-hidden="true"></i> {{ $tag }}</a>
+                      @endforeach
+                    </div>
                   </div>
-                  <i class="bi bi-compass-fill booking-card-icon" aria-hidden="true"></i>
-                </div>
-                <!-- <h3 class="tour-keyword-title">Things to do in Bali</h3> -->
-                <div class="tour-keyword-tags" aria-label="Things to do in Bali">
-                  <span><i class="bi bi-speedometer2" aria-hidden="true"></i> ATV rides</span>
-                  <span><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Ubud</span>
-                  <span><i class="bi bi-person-hiking" aria-hidden="true"></i> Trekking</span>
-                  <span><i class="bi bi-sunrise-fill" aria-hidden="true"></i> Sunrise tours</span>
-                  <span><i class="bi bi-water" aria-hidden="true"></i> Canggu</span>
-                  <span><i class="bi bi-droplet-half" aria-hidden="true"></i> Waterfalls</span>
-                </div>
+                @endif
               </div>
 
             </div>
@@ -540,62 +544,11 @@
           </div>
         </div>
 
-        <script>
-          document.addEventListener('DOMContentLoaded', function () {
-            const bookingSidebar = document.querySelector('.booking-sidebar');
-            const bookingCard = bookingSidebar ? bookingSidebar.querySelector('.tour-highlights') : null;
-            const detailSection = document.getElementById('travel-tour-details');
-            const desktopBreakpoint = 992;
-            const headerOffset = 96;
-
-            if (!bookingSidebar || !bookingCard || !detailSection) return;
-
-            function updateBookingPosition() {
-              if (window.innerWidth < desktopBreakpoint) {
-                bookingSidebar.classList.remove('booking-is-fixed', 'booking-is-bottom');
-                bookingCard.style.width = '';
-                bookingCard.style.left = '';
-                return;
-              }
-
-              bookingSidebar.classList.remove('booking-is-fixed', 'booking-is-bottom');
-              bookingCard.style.width = '';
-              bookingCard.style.left = '';
-
-              const sidebarRect = bookingSidebar.getBoundingClientRect();
-              const sectionRect = detailSection.getBoundingClientRect();
-              const cardHeight = bookingCard.offsetHeight;
-              const shouldFix = sectionRect.top <= headerOffset && sectionRect.bottom > headerOffset + cardHeight;
-
-              if (shouldFix) {
-                bookingSidebar.classList.add('booking-is-fixed');
-                bookingCard.style.width = `${sidebarRect.width}px`;
-                bookingCard.style.left = `${sidebarRect.left}px`;
-              } else if (sectionRect.bottom <= headerOffset + cardHeight) {
-                bookingSidebar.classList.add('booking-is-bottom');
-              }
-            }
-
-            window.addEventListener('scroll', updateBookingPosition, { passive: true });
-            window.addEventListener('resize', updateBookingPosition);
-            updateBookingPosition();
-          });
-        </script>
-
         <style>
           .mix-share{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
           .mix-share>a,.mix-share>button{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #e5d9cf;border-radius:8px;background:#fff;color:#444;font:inherit;font-size:14px;text-decoration:none;cursor:pointer}
           .mix-share>a:hover,.mix-share>button:hover{background:#fff3ea;color:#a64812}
           .mix-share-hint,.mix-share-status{flex-basis:100%;margin:0;color:#555;font-size:13px}
-          .traveler-stepper{display:flex;align-items:stretch;gap:6px}
-          .traveler-stepper input{text-align:center;flex:1;min-width:0;-moz-appearance:textfield}
-          .traveler-stepper input::-webkit-outer-spin-button,.traveler-stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-          .traveler-step{width:38px;border:1px solid #e5d9cf;background:#fff;border-radius:8px;font-size:18px;line-height:1;color:#e8742a;cursor:pointer}
-          .traveler-step:hover{background:#fff3ea}
-          .price-breakdown{display:block}
-          .price-breakdown>div{display:flex;justify-content:space-between;align-items:center;gap:8px}
-          .price-breakdown .price-total{margin-top:6px;padding-top:6px;border-top:1px dashed #f0d9c6}
-          .price-breakdown b{font-size:13px;font-weight:600;color:#555}
         </style>
         <script>
           document.addEventListener('DOMContentLoaded', function () {
@@ -634,19 +587,15 @@
             const mobilePrice = document.getElementById('mix-mobile-price');
             const mobileCtaPrice = document.getElementById('mix-mobile-cta-price');
             const currency = @json($bookingCurrency);
-            const originalPrice = @json($bookingOriginalPrice);
-            const prices = {
-              1: { price: @json($bookingUnitPrice), discount: @json($bookingPercent) },
-              2: { price: @json($bookingUnitPrice2), discount: @json($bookingPercent2) },
-              4: { price: @json($bookingUnitPrice4), discount: @json($bookingPercent4) }
-            };
+            const prices = @json($bookingSegments);
             const render = () => {
               let n = parseInt(input.value, 10);
               if (isNaN(n) || n < 1) n = 1;
-              if (n > 99) n = 99;
-              const tier = n >= 4 ? 4 : n >= 2 ? 2 : 1;
-              const unit = Number(prices[tier].price) || 0;
-              const discount = Number(prices[tier].discount) || 0;
+              if (n > 99999) n = 99999;
+              const tier = prices.find(segment => n >= segment.min && n <= segment.max);
+              const unit = Number(tier.unit);
+              const discount = Number(tier.discount);
+              const originalPrice = Number(tier.base);
               unitPrice.innerHTML = (discount > 0
                 ? '<s class="price-old">' + Math.round(originalPrice).toLocaleString('en-US') + '</s> <span class="discount-badge">-' + discount + '%</span> '
                 : '') + currency + ' ' + Math.round(unit).toLocaleString('en-US');
@@ -658,7 +607,7 @@
             };
             form.querySelectorAll('.traveler-step').forEach(function (b) {
               b.addEventListener('click', function () {
-                const n = Math.min(99, Math.max(1, (parseInt(input.value, 10) || 1) + parseInt(b.dataset.step, 10)));
+                const n = Math.min(99999, Math.max(1, (parseInt(input.value, 10) || 1) + parseInt(b.dataset.step, 10)));
                 input.value = n;
                 render();
               });

@@ -487,6 +487,13 @@ class backendController extends Controller
             'discount_percent' => ['nullable', 'integer', 'min:0', 'max:90'],
             'discount_percent_2_3' => ['nullable', 'integer', 'min:0', 'max:90'],
             'discount_percent_4_plus' => ['nullable', 'integer', 'min:0', 'max:90'],
+            'price_tiers_present' => ['sometimes', 'in:1'],
+            'price_tiers' => ['nullable', 'array', 'max:100'],
+            'price_tiers.*' => ['required', 'array'],
+            'price_tiers.*.min_travelers' => ['required', 'integer', 'min:1', 'max:99999'],
+            'price_tiers.*.max_travelers' => ['nullable', 'integer', 'min:1', 'max:99999'],
+            'price_tiers.*.price' => ['required', 'numeric', 'gt:0', 'max:2147483647', 'regex:/^\d+(?:\.\d{1,2})?$/'],
+            'price_tiers.*.discount' => ['required', 'integer', 'min:0', 'max:90'],
             'product_des' => ['nullable', 'string'],
             'product_included' => ['nullable', 'string'],
             'product_excluded' => ['nullable', 'string'],
@@ -525,6 +532,34 @@ class backendController extends Controller
             if (DB::table('products')->where('code', $code)->exists()) {
                 throw ValidationException::withMessages(['code' => 'Could not generate a product code. Please try again.']);
             }
+        }
+
+        $tiers = null;
+        if (isset($data['price_tiers_present']) || array_key_exists('price_tiers', $data)) {
+            $tiers = array_values($data['price_tiers'] ?? []);
+            usort($tiers, fn ($a, $b) => (int) $a['min_travelers'] <=> (int) $b['min_travelers']);
+            foreach ($tiers as $index => &$tier) {
+                $tier['min_travelers'] = (int) $tier['min_travelers'];
+                $tier['max_travelers'] = isset($tier['max_travelers']) && $tier['max_travelers'] !== ''
+                    ? (int) $tier['max_travelers'] : null;
+                $tier['price'] = number_format((float) $tier['price'], 2, '.', '');
+                $tier['discount'] = (int) $tier['discount'];
+                if (discountedPrice($tier['price'], $tier['discount']) <= 0) {
+                    throw ValidationException::withMessages(['price_tiers' => 'The discounted price must be greater than zero.']);
+                }
+                if ($tier['max_travelers'] !== null && $tier['max_travelers'] < $tier['min_travelers']) {
+                    throw ValidationException::withMessages(['price_tiers' => 'The maximum travelers must be at least the minimum.']);
+                }
+                if ($index > 0 && ($tiers[$index - 1]['max_travelers'] === null
+                    || $tier['min_travelers'] <= $tiers[$index - 1]['max_travelers'])) {
+                    throw ValidationException::withMessages(['price_tiers' => 'Traveler ranges cannot overlap; an unlimited range must be last.']);
+                }
+            }
+            unset($tier);
+        }
+        if (!$previous && ($tiers === null || $tiers === []) && !empty($data['code'])) {
+            $existingTiers = DB::table('products')->where('code', $code)->value('price_tiers');
+            $tiers = $existingTiers ? json_decode($existingTiers, true, 512, JSON_THROW_ON_ERROR) : [];
         }
 
         $items = $data['itinerary'] ?? [];
@@ -601,12 +636,20 @@ class backendController extends Controller
             'updated_at' => now(),
         ];
 
-        if ($previous) {
-            DB::table('products')->where('id', $previous->id)->update($attributes);
-        } else {
-            $attributes['created_at'] = now();
-            DB::table('products')->insert($attributes);
-        }
+        DB::transaction(function () use ($previous, $attributes, $code, $tiers) {
+            if ($tiers !== null) {
+                $attributes['price_tiers'] = json_encode($tiers, JSON_THROW_ON_ERROR);
+            }
+            if ($previous) {
+                DB::table('products')->where('id', $previous->id)->update($attributes);
+            } else {
+                $attributes['created_at'] = now();
+                DB::table('products')->insert($attributes);
+            }
+            if ($tiers !== null) {
+                DB::table('products')->where('code', $code)->update(['price_tiers' => $attributes['price_tiers']]);
+            }
+        });
         return redirect()->route('pages.products', 'all');
     }
 

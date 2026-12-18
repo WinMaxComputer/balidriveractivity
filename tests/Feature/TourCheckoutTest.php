@@ -29,6 +29,7 @@ class TourCheckoutTest extends TestCase
             $table->unsignedTinyInteger('discount_percent')->default(0);
             $table->unsignedTinyInteger('discount_percent_2_3')->default(0);
             $table->unsignedTinyInteger('discount_percent_4_plus')->default(0);
+            $table->json('price_tiers')->nullable();
         });
         Schema::create('tour_packages', function (Blueprint $table) {
             $table->id();
@@ -135,6 +136,19 @@ class TourCheckoutTest extends TestCase
         $this->assertSame(1, DB::table('reservations')->count());
     }
 
+    public function test_indonesian_checkout_and_confirmation_show_localized_booking_details(): void
+    {
+        $this->withSession(['locale' => 'id'])
+            ->get(route('checkout.show', ['type' => 'product', 'id' => 1]))
+            ->assertOk()->assertSee('Detail perjalanan')->assertSee('USD 25.00 per orang')
+            ->assertSee('belum dibayar');
+
+        $this->withSession(['locale' => 'id', 'checkout_number' => 'BOOK-12345678'])
+            ->get(route('checkout.confirmation'))
+            ->assertOk()->assertSee('Pemesanan diterima')->assertSee('BOOK-12345678')
+            ->assertSee('belum dibayar')->assertSee(route('tracking.form'), false);
+    }
+
     public function test_product_checkout_applies_discount_for_traveler_count(): void
     {
         DB::table('products')->where('id', 1)->update([
@@ -166,6 +180,43 @@ class TourCheckoutTest extends TestCase
         ])->assertRedirect(route('checkout.confirmation'));
 
         $this->assertDatabaseHas('reservations', ['code_service' => 'MIX1', 'total' => 80.00, 'adult' => '4']);
+    }
+
+    public function test_custom_price_ranges_apply_discount_and_fall_back_between_ranges(): void
+    {
+        DB::table('products')->where('id', 1)->update([
+            'discount_percent' => 5, 'discount_percent_2_3' => 10, 'discount_percent_4_plus' => 20,
+            'price_tiers' => json_encode([
+                ['min_travelers' => 2, 'max_travelers' => 3, 'price' => '89.00', 'discount' => 10],
+                ['min_travelers' => 5, 'max_travelers' => null, 'price' => '50.00', 'discount' => 30],
+            ]),
+        ]);
+        foreach ([1 => '23.75', 2 => '80.10', 3 => '80.10', 4 => '20.00', 5 => '35.00', 99 => '35.00'] as $travelers => $price) {
+            $this->get(route('checkout.show', ['type' => 'product', 'id' => 1, 'travelers' => $travelers]))
+                ->assertOk()->assertSee("USD $price per person")->assertSee('name="unit_price" value="'.$price.'"', false);
+        }
+
+        $response = $this->get(route('checkout.show', ['type' => 'product', 'id' => 1, 'travelers' => 5]))
+            ->assertOk()->assertSee('USD 175.00');
+        preg_match('/name="token" value="([^"]+)"/', $response->getContent(), $matches);
+        $data = [
+            'token' => $matches[1], 'name' => 'Guest', 'email' => 'guest@example.test',
+            'phone' => '081234567890', 'travel_date' => now()->addDay()->toDateString(),
+            'travelers' => 5, 'unit_price' => '35.00',
+        ];
+        $this->post(route('checkout.store', ['type' => 'product', 'id' => 1]), $data)
+            ->assertRedirect(route('checkout.confirmation'));
+        $this->assertDatabaseHas('reservations', ['code_service' => 'MIX1', 'total' => 175, 'adult' => '5']);
+
+        $response = $this->get(route('checkout.show', ['type' => 'product', 'id' => 1, 'travelers' => 2]));
+        preg_match('/name="token" value="([^"]+)"/', $response->getContent(), $matches);
+        $data['token'] = $matches[1];
+        $data['travelers'] = 2;
+        $data['unit_price'] = '22.50';
+        $this->from(route('checkout.show', ['type' => 'product', 'id' => 1]))
+            ->post(route('checkout.store', ['type' => 'product', 'id' => 1]), $data)
+            ->assertSessionHasErrors('unit_price');
+        $this->assertDatabaseCount('reservations', 1);
     }
 
     public function test_checkout_retries_a_duplicate_booking_number(): void

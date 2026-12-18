@@ -119,10 +119,11 @@
           <div class="row gy-6 row-cols-2 row-cols-md-3 row-cols-lg-5 tour-grid" id="tourGrid">
               @foreach ($product as $prd)
               @php
-                $discountPercent = max(0, min(100, (int) ($prd->discount_percent ?? 0)), min(100, (int) ($prd->discount_percent_2_3 ?? 0)), min(100, (int) ($prd->discount_percent_4_plus ?? 0)));
+                $lowestPrice = \App\Support\ProductPricing::lowest($prd);
+                $hasOffer = collect(\App\Support\ProductPricing::segments($prd))->contains(fn ($segment) => $segment['discount'] > 0);
                 $badge = $prd->recommendation_badge ?? '';
               @endphp
-              <div class="col tour-item" data-order="{{ $loop->index }}" data-badge="{{ $badge }}" data-offer="{{ $discountPercent > 0 ? 1 : 0 }}" data-price="{{ discountedPrice($prd->price, $discountPercent) }}" data-areas="{{ implode(' ', $productAreas[$prd->id] ?? []) }}">
+              <div class="col tour-item" data-order="{{ $loop->index }}" data-badge="{{ $badge }}" data-offer="{{ $hasOffer ? 1 : 0 }}" data-price="{{ $lowestPrice['unit'] }}" data-areas="{{ implode(' ', $productAreas[$prd->id] ?? []) }}">
                 <div class="tour-card">
                   <div class="tour-image">
                     @include('includes.product-photo-slider', ['prd' => $prd, 'isId' => $isId, 'lazy' => true])

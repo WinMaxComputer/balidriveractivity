@@ -59,6 +59,7 @@ class TourReviewTest extends TestCase
             $table->unsignedTinyInteger('discount_percent')->default(0);
             $table->unsignedTinyInteger('discount_percent_2_3')->default(0);
             $table->unsignedTinyInteger('discount_percent_4_plus')->default(0);
+            $table->json('price_tiers')->nullable();
             $table->text('itinerary')->nullable();
             $table->text('product_included')->nullable();
             $table->text('product_excluded')->nullable();
@@ -727,6 +728,124 @@ class TourReviewTest extends TestCase
             ->assertOk()->assertSee('value="5 hours"', false)
             ->assertSee('value="Bali rafting"', false)
             ->assertSee('Top Pick');
+    }
+
+    public function test_product_photo_order_is_saved_and_retained_after_validation_error(): void
+    {
+        DB::table('products')->insert([
+            'id' => 1, 'code' => 'PRD1', 'slug' => 'bali-tour', 'product_name' => 'Bali Tour',
+            'lang' => 'en', 'price' => 100, 'product_foto' => 'first.webp;second.webp;third.webp;',
+        ]);
+        $admin = new User();
+        $admin->id = 1;
+        $admin->role = 'admin';
+        $this->actingAs($admin);
+        $data = [
+            'id' => 1, 'code' => 'PRD1', 'product_name' => 'Bali Tour', 'lang' => 'en',
+            'price' => 100, 'documents_present' => '1',
+            'document' => ['third.webp', 'first.webp', 'second.webp'],
+        ];
+        $this->post(route('products.store'), $data)->assertRedirect(route('pages.products', 'all'))->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('products', ['id' => 1, 'product_foto' => 'third.webp;first.webp;second.webp;']);
+        $this->get(route('mix_packages.detail', ['locale' => 'en', 'slug' => 'bali-tour']))
+            ->assertOk()->assertSeeInOrder([
+                mediaPhotoUrl('products', 'third.webp'),
+                mediaPhotoUrl('products', 'first.webp'),
+                mediaPhotoUrl('products', 'second.webp'),
+            ]);
+
+        $data['price'] = -1;
+        $data['document'] = ['second.webp', 'third.webp', 'first.webp'];
+        $this->from(route('products.edit', 1))->post(route('products.store'), $data)
+            ->assertRedirect(route('products.edit', 1))->assertSessionHasErrors('price');
+        $this->get(route('products.edit', 1))->assertOk()
+            ->assertSee('["second.webp","third.webp","first.webp"]', false);
+        $this->assertDatabaseHas('products', ['id' => 1, 'product_foto' => 'third.webp;first.webp;second.webp;']);
+    }
+
+    public function test_custom_price_ranges_are_shared_and_overlaps_are_rejected(): void
+    {
+        DB::table('products')->insert([
+            ['code' => 'PRD1', 'slug' => 'bali-tour', 'product_name' => 'Bali Tour', 'lang' => 'en', 'price' => 100],
+            ['code' => 'PRD1', 'slug' => 'tur-bali', 'product_name' => 'Tur Bali', 'lang' => 'id', 'price' => 100],
+        ]);
+        $admin = new User();
+        $admin->id = 1;
+        $admin->role = 'admin';
+        $this->actingAs($admin);
+        $data = [
+            'id' => 1, 'code' => 'PRD1', 'product_name' => 'Bali Tour', 'lang' => 'en', 'price' => 100,
+            'price_tiers_present' => '1',
+            'price_tiers' => [
+                ['min_travelers' => 5, 'max_travelers' => '', 'price' => '60.00', 'discount' => 25],
+                ['min_travelers' => 2, 'max_travelers' => 3, 'price' => '80.00', 'discount' => 10],
+            ],
+        ];
+        $this->post(route('products.store'), $data)->assertRedirect(route('pages.products', 'all'))->assertSessionHasNoErrors();
+        $products = DB::table('products')->where('code', 'PRD1')->orderBy('id')->get();
+        $this->assertSame($products[0]->price_tiers, $products[1]->price_tiers);
+        $tiers = json_decode($products[0]->price_tiers, true);
+        $this->assertSame(2, $tiers[0]['min_travelers']);
+        $this->assertNull($tiers[1]['max_travelers']);
+        $this->get(route('products.edit', 1))->assertOk()->assertSee('value="80.00"', false);
+        $this->get(route('mix_packages.detail', ['locale' => 'en', 'slug' => 'bali-tour']))
+            ->assertOk()->assertSee('"min":5,"max":99999', false)->assertSee('"unit":45', false);
+        $this->get(route('tour_packages', ['locale' => 'en']))->assertOk()
+            ->assertSee('data-price="45"', false);
+
+        $data['price_tiers'][0]['min_travelers'] = 3;
+        $this->from(route('products.edit', 1))->post(route('products.store'), $data)
+            ->assertSessionHasErrors('price_tiers');
+        $this->assertSame($products[0]->price_tiers, DB::table('products')->where('id', 1)->value('price_tiers'));
+
+        DB::table('products')->where('id', 2)->delete();
+        $this->post(route('products.store'), [
+            'code' => 'PRD1', 'product_name' => 'Tur Bali', 'lang' => 'id', 'price' => 100,
+            'price_tiers_present' => '1',
+        ])->assertRedirect(route('pages.products', 'all'))->assertSessionHasNoErrors();
+        $this->assertSame($products[0]->price_tiers, DB::table('products')->where('code', 'PRD1')->where('lang', 'id')->value('price_tiers'));
+
+        $data['price_tiers'] = [];
+        $this->post(route('products.store'), $data)->assertRedirect(route('pages.products', 'all'));
+        $this->assertSame(['[]'], DB::table('products')->where('code', 'PRD1')->pluck('price_tiers')->unique()->values()->all());
+    }
+
+    public function test_product_detail_displays_localized_visible_tour_category_links(): void
+    {
+        DB::table('products')->insert([
+            ['code' => 'P1', 'slug' => 'sunny-trip', 'product_name' => 'Sunny Trip', 'lang' => 'en', 'price' => 25, 'is_visible' => true, 'meta_keyword' => 'Beach & Sea; Ubud'],
+            ['code' => 'P2', 'slug' => 'jungle-trip', 'product_name' => 'Jungle Trip', 'lang' => 'en', 'price' => 30, 'is_visible' => true, 'meta_keyword' => 'ubud, Jungle'],
+            ['code' => 'P3', 'slug' => 'hidden-trip', 'product_name' => 'Hidden Trip', 'lang' => 'en', 'price' => 30, 'is_visible' => false, 'meta_keyword' => 'Secret Tag'],
+            ['code' => 'P4', 'slug' => 'wisata-lokal', 'product_name' => 'Wisata Lokal', 'lang' => 'id', 'price' => 30, 'is_visible' => true, 'meta_keyword' => 'Budaya'],
+        ]);
+
+        $response = $this->get(route('mix_packages.detail', ['locale' => 'en', 'slug' => 'sunny-trip']))
+            ->assertOk()
+            ->assertSee('Tour Categories')
+            ->assertSee('bi bi-tag-fill', false)
+            ->assertSee('href="'.e(route('tour_packages', ['locale' => 'en', 'tag' => 'Beach & Sea'])).'"', false)
+            ->assertSee('Jungle')
+            ->assertDontSee('Secret Tag')
+            ->assertDontSee('Budaya')
+            ->assertDontSee('Things to do in Bali');
+        $this->assertSame(1, substr_count($response->getContent(), '> Ubud</a>'));
+
+        $this->get(route('tour_packages', ['locale' => 'en', 'tag' => 'Beach & Sea']))
+            ->assertOk()->assertSee('Sunny Trip')->assertDontSee('Jungle Trip');
+
+        $this->get(route('mix_packages.detail', ['locale' => 'id', 'slug' => 'wisata-lokal']))
+            ->assertOk()->assertSee('Kategori Tur')->assertSee('Budaya')->assertDontSee('Secret Tag');
+    }
+
+    public function test_product_detail_omits_tour_categories_when_no_tags_exist(): void
+    {
+        DB::table('products')->insert([
+            'code' => 'P1', 'slug' => 'no-tags', 'product_name' => 'No Tags',
+            'lang' => 'en', 'price' => 25,
+        ]);
+
+        $this->get(route('mix_packages.detail', ['locale' => 'en', 'slug' => 'no-tags']))
+            ->assertOk()->assertDontSee('Tour Categories');
     }
 
     public function test_product_visibility_can_be_toggled_and_unpublished_products_are_hidden(): void

@@ -41,6 +41,10 @@ class DestinationFormTest extends TestCase
             $table->string('slug');
             $table->string('lang');
             $table->decimal('price', 12, 2)->default(0);
+            $table->unsignedTinyInteger('discount_percent')->default(0);
+            $table->unsignedTinyInteger('discount_percent_2_3')->default(0);
+            $table->unsignedTinyInteger('discount_percent_4_plus')->default(0);
+            $table->json('price_tiers')->nullable();
             $table->text('product_foto')->nullable();
             $table->text('dst_type')->nullable();
             $table->text('parent_type')->nullable();

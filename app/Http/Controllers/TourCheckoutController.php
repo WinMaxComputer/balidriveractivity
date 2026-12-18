@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\ProductPricing;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,8 +20,7 @@ class TourCheckoutController extends Controller
         abort_unless($service, 404);
 
         $basePrice = $type === 'tour' ? $service->price_usd : $service->price;
-        $discountPercent = $type === 'tour' ? 0 : travelerDiscountPercent($service, $travelers);
-        $price = $type === 'tour' ? $basePrice : discountedPrice($basePrice, $discountPercent);
+        $price = $type === 'tour' ? $basePrice : ProductPricing::forTravelers($service, $travelers)['unit'];
         if ($price === null || !is_numeric($price) || $price <= 0 || strlen($service->code) > 50 || trim($service->code) === '') {
             throw ValidationException::withMessages([
                 'service' => 'This service is not currently available for online booking. Please contact us.',
@@ -32,11 +32,9 @@ class TourCheckoutController extends Controller
             'code' => $service->code,
             'base_price' => number_format((float) $basePrice, 2, '.', ''),
             'price' => number_format((float) $price, 2, '.', ''),
-            'discount_percents' => [
-                1 => $type === 'tour' ? 0 : travelerDiscountPercent($service, 1),
-                2 => $type === 'tour' ? 0 : travelerDiscountPercent($service, 2),
-                4 => $type === 'tour' ? 0 : travelerDiscountPercent($service, 4),
-            ],
+            'price_segments' => $type === 'tour'
+                ? [['min' => 1, 'max' => 99999, 'unit' => (float) $price]]
+                : ProductPricing::segments($service),
         ];
     }
 
@@ -61,14 +59,16 @@ class TourCheckoutController extends Controller
             $currency = 'USD';
         }
         $displayPrice = convertPrice((float) $service->price, $currency);
-        $unitPrices = collect($service->discount_percents)->mapWithKeys(fn ($percent, $tier) => [
-            $tier => number_format(discountedPrice((float) $service->base_price, $percent), 2, '.', ''),
-        ]);
-        $displayUnitPrices = $unitPrices->map(fn ($price) => convertPrice((float) $price, $currency));
+        $priceSegments = collect($service->price_segments)->map(fn ($segment) => [
+            'min' => $segment['min'],
+            'max' => $segment['max'],
+            'unit' => number_format($segment['unit'], 2, '.', ''),
+            'display' => convertPrice($segment['unit'], $currency),
+        ])->all();
         $token = Str::random(64);
         $request->session()->put('checkout_tokens.'.$token, true);
 
-        return response()->view('pages.tour-checkout', compact('service', 'type', 'id', 'initial', 'token', 'currency', 'currencyUnavailable', 'displayPrice', 'unitPrices', 'displayUnitPrices'))
+        return response()->view('pages.tour-checkout', compact('service', 'type', 'id', 'initial', 'token', 'currency', 'currencyUnavailable', 'displayPrice', 'priceSegments'))
             ->header('Cache-Control', 'private, no-store');
     }
 

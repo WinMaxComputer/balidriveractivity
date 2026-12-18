@@ -686,6 +686,208 @@
     }
 }
 
+.travel-tour-details .booking-sidebar > .tour-highlights {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.booking-sidebar .booking-card-compact,
+.booking-sidebar .tour-category-card {
+    padding: 1.5rem;
+    border: 1px solid #f1e7de;
+    border-radius: 1.25rem;
+    background: #fff;
+    box-shadow: 0 12px 35px rgba(48, 36, 24, 0.08);
+}
+
+.booking-sidebar .booking-card-compact {
+    border-top: 4px solid #e87524;
+}
+
+.booking-sidebar .booking-card-heading {
+    align-items: flex-start;
+    margin-bottom: 1.25rem;
+}
+
+.booking-sidebar .booking-card-heading h4 {
+    color: #252b36;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.travel-tour-details .booking-sidebar .booking-intro {
+    margin: 0.4rem 0 0;
+    color: #64748b;
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+.booking-sidebar .booking-card-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 1rem;
+    background: #fff3e8;
+    font-size: 1.3rem;
+}
+
+.booking-sidebar .booking-form-compact .form-label {
+    color: #374151;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.booking-sidebar .date-picker-field .form-control,
+.booking-sidebar .traveler-stepper {
+    min-height: 3rem;
+    border: 1px solid #e7e3df;
+    border-radius: 0.75rem;
+    background: #faf9f7;
+}
+
+.booking-sidebar .date-picker-field .form-control:focus,
+.booking-sidebar .traveler-stepper:focus-within {
+    border-color: #e87524;
+    box-shadow: 0 0 0 0.2rem rgba(232, 117, 36, 0.18);
+}
+
+.booking-sidebar .traveler-stepper {
+    display: flex;
+    align-items: center;
+    padding: 0.3rem;
+}
+
+.booking-sidebar .traveler-stepper input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    text-align: center;
+    -moz-appearance: textfield;
+}
+
+.booking-sidebar .traveler-stepper input::-webkit-outer-spin-button,
+.booking-sidebar .traveler-stepper input::-webkit-inner-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+}
+
+.booking-sidebar .traveler-step {
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 1px solid #f1dfd0;
+    border-radius: 0.6rem;
+    background: #fff;
+    color: #c65a15;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.booking-sidebar .traveler-step:hover {
+    background: #fff0e3;
+}
+
+.booking-sidebar .booking-form-compact .price-breakdown {
+    display: grid;
+    gap: 0.7rem;
+    padding: 1rem;
+    border: 1px solid #f7e6d7;
+    background: #fff8f2;
+}
+
+.booking-sidebar .price-breakdown > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+}
+
+.booking-sidebar .price-breakdown b {
+    color: #374151;
+    font-size: 0.85rem;
+}
+
+.booking-sidebar .price-breakdown .price-total {
+    padding-top: 0.75rem;
+    border-top: 1px dashed #eacdb8;
+}
+
+.booking-sidebar .price-breakdown .discount-badge {
+    display: inline-block;
+    width: auto;
+    height: auto;
+    padding: 0.2rem 0.45rem;
+    color: #fff;
+    font-size: 0.7rem;
+}
+
+.booking-sidebar .booking-check-btn {
+    min-height: 3rem;
+    border-radius: 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.booking-sidebar .booking-whatsapp-btn {
+    min-height: 2.8rem;
+    border-color: #b7e5c7;
+    background: #effbf3;
+    color: #137b3a;
+}
+
+.booking-sidebar .booking-whatsapp-btn:hover,
+.booking-sidebar .booking-whatsapp-btn:focus {
+    border-color: #1da851;
+    background: #1da851;
+    color: #fff;
+}
+
+.booking-sidebar .tour-category-card {
+    margin-top: 1rem;
+}
+
+.booking-sidebar .tour-category-card .booking-card-heading {
+    margin-bottom: 1rem;
+}
+
+.booking-sidebar .tour-keyword-tags {
+    max-height: 13rem;
+    overflow-y: auto;
+}
+
+.booking-sidebar .tour-keyword-tags a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid #f1e3d8;
+    border-radius: 999px;
+    background: #fff9f4;
+    color: #644d3d;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.booking-sidebar .tour-keyword-tags a i {
+    color: #d66a20;
+}
+
+.booking-sidebar .tour-keyword-tags a:hover,
+.booking-sidebar .tour-keyword-tags a:focus-visible {
+    border-color: #e87524;
+    background: #fff0e3;
+    color: #a64b13;
+}
+
 @media (min-width: 992px) {
     .tour-overview > .row {
         display: grid;
@@ -714,19 +916,18 @@
 
     .booking-sidebar > .tour-highlights {
         width: 100%;
+        height: 100%;
     }
 
-    .booking-sidebar.booking-is-fixed > .tour-highlights {
-        position: fixed;
+    .booking-sidebar .booking-widget {
+        position: sticky;
         top: 6rem;
-        z-index: 20;
+        z-index: 1;
     }
 
-    .booking-sidebar.booking-is-bottom > .tour-highlights {
-        position: absolute;
-        right: 0;
-        bottom: 0;
-        left: 0;
+    .booking-sidebar .booking-card-compact {
+        max-height: calc(100vh - 7rem);
+        overflow-y: auto;
     }
 }
 

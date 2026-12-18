@@ -10,7 +10,7 @@ use UnexpectedValueException;
 
 class PlaceProducts
 {
-    private const COLUMNS = ['id', 'code', 'product_name', 'slug', 'price', 'discount_percent', 'discount_percent_2_3', 'discount_percent_4_plus', 'product_foto', 'tour_duration', 'recommendation_badge', 'dst_type', 'parent_type', 'itinerary'];
+    private const COLUMNS = ['id', 'code', 'product_name', 'slug', 'price', 'discount_percent', 'discount_percent_2_3', 'discount_percent_4_plus', 'price_tiers', 'product_foto', 'tour_duration', 'recommendation_badge', 'dst_type', 'parent_type', 'itinerary'];
 
     /**
      * Products whose itinerary really contains the place, and products sharing its area.

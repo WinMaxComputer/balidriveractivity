@@ -8,12 +8,8 @@
     <title>{{ app()->getLocale() === 'id' ? 'Tulis Review' : 'Write a Review' }} | Bali Scenic</title>
     <link rel="icon" href="{{ asset('assets/img/favicon.png') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/checkout.css') }}?v={{ filemtime(public_path('assets/css/checkout.css')) }}">
     <style>
-        body { background: #f7f4ef; }
-        .review-card { max-width: 620px; margin: 8vh auto; border: 0; border-radius: 16px; box-shadow: 0 8px 30px rgba(0, 0, 0, .08); }
-        .review-product { background: #fff7ed; border-left: 4px solid #e8742a; border-radius: 8px; padding: 12px 16px; }
-        .review-product span { color: #705442; display: block; font-size: .85rem; }
-        .review-product strong { color: #34251d; overflow-wrap: anywhere; }
         .review-stars { display: inline-flex; direction: rtl; gap: 4px; }
         .review-stars input { position: absolute; opacity: 0; }
         .review-stars label { color: #adb5bd; cursor: pointer; font-size: 2.5rem; line-height: 1.2; transition: color .15s ease; }
@@ -23,16 +19,17 @@
         .review-stars input:focus-visible + label { outline: 2px solid #a34a10; outline-offset: 3px; border-radius: 3px; }
     </style>
 </head>
-<body>
-<main class="container">
-    <div class="card review-card">
-        <div class="card-body p-4 p-md-5">
+<body class="checkout-review-body">
+<main class="container checkout-review-main">
+    <div class="checkout-panel checkout-review-card">
             @php $isId = app()->getLocale() === 'id'; @endphp
-            <h1 class="h3">{{ $isId ? 'Tulis Review' : 'Write a Review' }}</h1>
-            <p class="review-product">
+            <span class="checkout-eyebrow">{{ $isId ? 'CERITAKAN PENGALAMAN ANDA' : 'SHARE YOUR EXPERIENCE' }}</span>
+            <h1>{{ $isId ? 'Tulis Review' : 'Write a Review' }}</h1>
+            <p class="checkout-review-intro">{{ $isId ? 'Review Anda membantu wisatawan lain merencanakan perjalanan.' : 'Your review helps other travelers plan their next adventure.' }}</p>
+            <div class="review-product">
                 <span>{{ $isId ? 'Produk yang dipesan' : 'Booked product' }}</span>
                 <strong>{{ $serviceName }}</strong>
-            </p>
+            </div>
             @if (session('tour_review_success'))
                 <div class="alert alert-success" role="status">{{ $isId ? 'Terima kasih atas review Anda.' : session('tour_review_success') }}</div>
             @endif
@@ -66,9 +63,8 @@
                     <label for="review-comment" class="form-label">{{ $isId ? 'Review Anda' : 'Your review' }}</label>
                     <textarea id="review-comment" name="comment" class="form-control" rows="4" maxlength="2000" required>{{ old('comment') }}</textarea>
                 </div>
-                <button type="submit" class="btn btn-primary">{{ $isId ? 'Kirim Review' : 'Submit Review' }}</button>
+                <button type="submit" class="checkout-primary">{{ $isId ? 'Kirim Review' : 'Submit Review' }}</button>
             </form>
-        </div>
     </div>
 </main>
 </body>

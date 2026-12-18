@@ -32,6 +32,25 @@ class bookingController extends Controller
 {
     //
 
+    private function tourCategoryIndex(string $locale): array
+    {
+        $tagIndex = [];
+        $tagMap = [];
+        foreach (DB::table('products')->where('lang', $locale)->where('is_visible', true)->get(['id', 'meta_keyword']) as $row) {
+            foreach (preg_split('/[,;]+/', (string) $row->meta_keyword, -1, PREG_SPLIT_NO_EMPTY) as $rawTag) {
+                $label = trim($rawTag);
+                if ($label === '') {
+                    continue;
+                }
+                $key = mb_strtolower($label);
+                $tagIndex[$key] ??= $label;
+                $tagMap[$key][] = $row->id;
+            }
+        }
+
+        return [collect($tagIndex)->sort()->values()->all(), $tagMap];
+    }
+
     public function tour(Request $request){
         $perPage = $request->query('per_page', 500);
         $defaultLocale = app()->getLocale();
@@ -59,20 +78,7 @@ class bookingController extends Controller
 
         $productQuery = DB::table('products')->where('lang', $defaultLocale)->where('is_visible', true);
 
-        $tagIndex = [];
-        $tagMap = [];
-        foreach (DB::table('products')->where('lang', $defaultLocale)->where('is_visible', true)->get(['id', 'meta_keyword']) as $row) {
-            foreach (preg_split('/[,;]+/', (string) $row->meta_keyword, -1, PREG_SPLIT_NO_EMPTY) as $rawTag) {
-                $label = trim($rawTag);
-                if ($label === '') {
-                    continue;
-                }
-                $key = mb_strtolower($label);
-                $tagIndex[$key] ??= $label;
-                $tagMap[$key][] = $row->id;
-            }
-        }
-        $availableTags = collect($tagIndex)->sort()->values()->all();
+        [$availableTags, $tagMap] = $this->tourCategoryIndex($defaultLocale);
         $activeTag = trim((string) $request->query('tag', ''));
         if ($activeTag !== '') {
             $productQuery->whereIn('id', $tagMap[mb_strtolower($activeTag)] ?? [0]);
@@ -535,6 +541,7 @@ class bookingController extends Controller
             ->whereNotNull('slug')->where('slug', '!=', '')
             ->get(['lang', 'slug'])->keyBy('lang');
         app()->setLocale($service->lang ?: app()->getLocale());
+        [$availableTags] = $this->tourCategoryIndex(app()->getLocale());
         $reviews = Review::where('product_code', $service->code)
             ->where('status', 'active')->orderByDesc('created_at')->limit(5)->get();
         $wishlistProductCodes = WishlistItems::codesFor(auth()->id(), 'product', [$service->code]);
@@ -545,6 +552,7 @@ class bookingController extends Controller
             'reviews' => $reviews,
             'ratings' => Review::ratingSummaries([$service->code]),
             'wishlistProductCodes' => $wishlistProductCodes,
+            'availableTags' => $availableTags,
         ]);
     }
 
