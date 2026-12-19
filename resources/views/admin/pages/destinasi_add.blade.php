@@ -1,5 +1,7 @@
 @extends('layouts.app', ['page' => __('Add Destinations'), 'pageSlug' => 'destinasi_add'])
 
+@include('admin.includes.photo-order-assets')
+
 @section('content')
 @php
   $isEditing = isset($destinasiDetail) && ($type ?? '') !== 'copy';
@@ -93,7 +95,14 @@
 
           <div class="form-group">
             <label for="destination-photos">Photos</label>
-            <div class="needsclick dropzone" id="destination-photos"></div>
+            <p class="text-muted">Drag photos to reorder them, or use the arrow buttons. The first photo in the shared gallery is the cover.</p>
+            @if ($isCopying)
+              <p class="text-muted">Translations share this gallery. Existing photos removed here will be kept; edit a destination to remove them.</p>
+            @elseif (!$isEditing)
+              <p class="text-muted">When adding a translation, existing photos stay before new uploads. Edit an existing destination to reorder them.</p>
+            @endif
+            <div class="needsclick dropzone photo-order-dropzone" id="destination-photos"></div>
+            <small id="destination-photo-order-status" class="text-muted" role="status" aria-live="polite"></small>
             <small>Upload JPG, PNG, GIF, or WebP images (maximum 10 MB per image).</small>
           </div>
 
@@ -194,15 +203,11 @@
       addRemoveLinks: true,
       headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
       success: function (file, response) {
-        file.destinationPhotoName = response.name;
-        $('<input>', { type: 'hidden', name: 'document[]', value: response.name }).appendTo('#destination-form');
+        this.photoOrder.acceptUpload(file, response);
       },
       removedfile: function (file) {
-        var photoName = file.destinationPhotoName;
+        var photoName = file.adminPhotoName;
         if (photoName) {
-          $('#destination-form input[name="document[]"]').filter(function () {
-            return this.value === photoName;
-          }).remove();
           if (!file.existingPhoto) {
             $.ajax({
               headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
@@ -216,8 +221,27 @@
         if (file.previewElement) file.previewElement.remove();
       },
       init: function () {
+        var dropzone = this;
         var photos = @json($photoNames);
         var savedPhotos = @json($storedPhotos);
+        var isEditing = @json($isEditing);
+        var isCopying = @json($isCopying);
+        var copiedCode = @json($destinasiDetail->code ?? null);
+        var codeInput = document.getElementById('destination-code');
+        this.photoOrder = window.setupAdminPhotoOrder(this, {
+          form: document.getElementById('destination-form'),
+          saveButton: document.getElementById('destination-save'),
+          uploadStatus: document.getElementById('destination-upload-status'),
+          orderStatus: document.getElementById('destination-photo-order-status'),
+          isCover: function () {
+            if (isEditing || !codeInput.value) return true;
+            return isCopying && codeInput.value === copiedCode
+              && Array.from(dropzone.element.querySelectorAll('input[name="document[]"]')).some(function (input) {
+                return savedPhotos.indexOf(input.value) !== -1;
+              });
+          }
+        });
+        codeInput.addEventListener('change', function () { dropzone.photoOrder.update(); });
         photos.forEach(function (photoName) {
           var mockFile = {
             name: photoName,
@@ -225,41 +249,15 @@
             type: 'image/jpeg',
             accepted: true,
             status: Dropzone.SUCCESS,
-            destinationPhotoName: photoName,
+            adminPhotoName: photoName,
             existingPhoto: savedPhotos.indexOf(photoName) !== -1
           };
           this.emit('addedfile', mockFile);
           this.emit('thumbnail', mockFile, @json(mediaPhotoUrl('destinasi', '')) + encodeURIComponent(photoName));
           this.emit('complete', mockFile);
           this.files.push(mockFile);
-          $('<input>', { type: 'hidden', name: 'document[]', value: photoName }).appendTo('#destination-form');
+          this.photoOrder.setName(mockFile, photoName);
         }, this);
-
-        var dropzone = this;
-        var saveButton = $('#destination-save');
-        var uploadStatus = $('#destination-upload-status');
-
-        function updateUploadState() {
-          var hasFailed = dropzone.files.some(function (file) {
-            return file.status === Dropzone.ERROR || file.status === Dropzone.CANCELED;
-          });
-          var isUploading = dropzone.files.some(function (file) {
-            return file.status !== Dropzone.SUCCESS && file.status !== Dropzone.ERROR && file.status !== Dropzone.CANCELED;
-          });
-          saveButton.prop('disabled', isUploading || hasFailed);
-          uploadStatus.text(isUploading
-            ? 'Please wait until all photos finish uploading.'
-            : (hasFailed ? 'Remove failed photos and upload them again before saving.' : ''));
-          return !isUploading && !hasFailed;
-        }
-
-        this.on('addedfile', updateUploadState);
-        this.on('complete', updateUploadState);
-        this.on('removedfile', updateUploadState);
-        $('#destination-form').on('submit', function (event) {
-          if (!updateUploadState()) event.preventDefault();
-        });
-        updateUploadState();
       }
     };
   })(jQuery);

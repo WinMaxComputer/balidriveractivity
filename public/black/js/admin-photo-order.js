@@ -1,5 +1,11 @@
 (function () {
-  window.setupProductPhotoOrder = function (zone, status) {
+  window.setupAdminPhotoOrder = function (dropzone, options) {
+    const zone = dropzone.element;
+    const status = options.orderStatus;
+    const form = options.form;
+    const saveButton = options.saveButton;
+    const uploadStatus = options.uploadStatus;
+    const inputName = options.inputName || 'document[]';
     let dragged = null;
 
     function previews() {
@@ -9,7 +15,8 @@
     function update(message) {
       const items = previews();
       items.forEach(function (item, index) {
-        item.querySelector('.product-photo-position').textContent = index === 0 ? 'Cover' : 'Photo ' + (index + 1);
+        item.querySelector('.product-photo-position').textContent = index === 0 && (!options.isCover || options.isCover())
+          ? 'Cover' : 'Photo ' + (index + 1);
         item.querySelector('[data-photo-move="earlier"]').disabled = index === 0;
         item.querySelector('[data-photo-move="later"]').disabled = index === items.length - 1;
       });
@@ -39,10 +46,49 @@
     function setName(file, name) {
       const input = document.createElement('input');
       input.type = 'hidden';
-      input.name = 'document[]';
+      input.name = inputName;
       input.value = name;
       file.previewElement.appendChild(input);
+      update();
     }
+
+    function acceptUpload(file, response) {
+      if (!response || typeof response.name !== 'string' || !response.name) {
+        file.status = Dropzone.ERROR;
+        dropzone.emit('error', file, 'The uploaded photo could not be saved. Remove it and try again.');
+        updateUploadState();
+        return;
+      }
+      file.adminPhotoName = response.name;
+      setName(file, response.name);
+    }
+
+    function updateUploadState() {
+      const failed = dropzone.files.some(function (file) {
+        return file.status === Dropzone.ERROR || file.status === Dropzone.CANCELED;
+      });
+      const uploading = dropzone.files.some(function (file) {
+        return file.status !== Dropzone.SUCCESS && file.status !== Dropzone.ERROR && file.status !== Dropzone.CANCELED;
+      });
+      saveButton.disabled = uploading || failed;
+      uploadStatus.textContent = uploading
+        ? 'Please wait until all photos finish uploading.'
+        : (failed ? 'Remove failed photos and upload them again before saving.' : '');
+      return !uploading && !failed;
+    }
+
+    dropzone.on('addedfile', function (file) {
+      attach(file);
+      updateUploadState();
+    });
+    dropzone.on('complete', updateUploadState);
+    dropzone.on('removedfile', function () {
+      update();
+      updateUploadState();
+    });
+    form.addEventListener('submit', function (event) {
+      if (!updateUploadState()) event.preventDefault();
+    });
 
     zone.addEventListener('click', function (event) {
       const button = event.target.closest('[data-photo-move]');
@@ -101,6 +147,7 @@
       dragged = null;
     });
 
-    return { attach: attach, setName: setName, update: update };
+    updateUploadState();
+    return { setName: setName, acceptUpload: acceptUpload, update: update };
   };
 })();

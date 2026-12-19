@@ -1155,7 +1155,7 @@ section,
 }
 
 .why-us .content p {
-  font-size: 1.1rem;
+  font-size: 1rem;
   line-height: 1.8;
   margin-bottom: 1.5rem;
   color: color-mix(in srgb, var(--default-color), transparent 20%);
@@ -1269,7 +1269,7 @@ section,
 }
 
 .why-us .why-description p {
-  font-size: 1.1rem;
+  font-size: 1rem;
   line-height: 1.8;
   color: color-mix(in srgb, var(--default-color), transparent 20%);
 }
@@ -4785,7 +4785,7 @@ section,
 }
 
 .travel-tour-details .tour-overview p {
-  font-size: 1.1rem;
+  font-size: 1rem;
   line-height: 1.7;
   margin-bottom: 20px;
   color: var(--default-color);
@@ -4857,7 +4857,7 @@ section,
 .travel-tour-details .tour-itinerary .itinerary-item {
   position: relative;
   padding-left: 50px;
-  margin-bottom: 5px;
+  margin-bottom: -13px;
 }
 
 @media (max-width: 768px) {

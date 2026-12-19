@@ -231,7 +231,9 @@ class backendController extends Controller
             : [];
         $preserveSharedGallery = !$id && $photoRow;
         if ($preserveSharedGallery) {
-            $photos = array_values(array_unique(array_merge($previousPhotos, $photos)));
+            $photos = array_intersect($photos, $previousPhotos)
+                ? array_values(array_unique(array_merge($photos, $previousPhotos)))
+                : array_values(array_unique(array_merge($previousPhotos, $photos)));
         }
         $shouldUpdateGallery = !$preserveSharedGallery || $photos !== $previousPhotos;
 

@@ -1,6 +1,13 @@
 @extends('layouts.app', ['page' => __('Add Room'), 'pageSlug' => 'room_add'])
 
+@include('admin.includes.photo-order-assets')
+
 @section('content')
+@php
+  $storedPhotos = array_values(array_filter(explode(';', $roomDetail->foto ?? ''), 'strlen'));
+  $photoNames = old('documents_present') ? old('document', []) : $storedPhotos;
+  $photoNames = is_array($photoNames) ? array_values(array_filter($photoNames, 'is_string')) : [];
+@endphp
 <div class="row">
   <div class="col-md-12">
     <div class="card ">
@@ -10,8 +17,9 @@
       </div>
       <div class="card-body">
 
-      <form action="{{ route('room.store') }}" method="POST" enctype="multipart/form-data">
+      <form id="room-form" action="{{ route('room.store') }}" method="POST" enctype="multipart/form-data">
       @csrf
+        <input type="hidden" name="documents_present" value="1">
         <div class="row">
             <div class="form-group col-lg-6">
               <label>Code</label>
@@ -78,9 +86,12 @@
             <textarea class="form-control" id="desc" name="desc" >{{ $roomDetail->desc ?? '' }}</textarea>
         </div>
         <div class="form-group">
-            <div class="needsclick dropzone" id="document-dropzone"></div>
+            <p class="text-muted">Drag photos to reorder them, or use the arrow buttons. The first photo is the cover.</p>
+            <div class="needsclick dropzone photo-order-dropzone" id="document-dropzone"></div>
+            <small id="room-photo-order-status" class="text-muted" role="status" aria-live="polite"></small>
         </div>
-        <button type="submit" class="btn btn-fill btn-primary">Simpan</button>
+        <button type="submit" id="room-save" class="btn btn-fill btn-primary">Simpan</button>
+        <span id="room-upload-status" role="status" aria-live="polite"></span>
       </form>
 
       </div>
@@ -102,12 +113,6 @@
     CKEDITOR.replace('desc', options);
 
 
-    var uploadedDocumentMap = {
-      resizeWidth: 1000, resizeHeight: 1000,
-      resizeMethod: 'contain', resizeQuality: 1.0,
-      draggable: '.dz-preview',
-      cursor: 'move',
-    }
     Dropzone.options.documentDropzone = {
       url: '{{ route('room.storeMedia') }}',
       
@@ -118,78 +123,38 @@
         'X-CSRF-TOKEN': "{{ csrf_token() }}"
       },
       success: function (file, response) {
-        // console.log(file);
-        $('form').append('<input type="hidden" name="document[]" value="' + response.name + '">')
-        uploadedDocumentMap[file.name] = response.name
+        this.photoOrder.acceptUpload(file, response);
       },
       removedfile: function (file) {
-        // console.log(file.xhr);
-        if(file.xhr === undefined){
-          nama = file.name ;
-        }else{
-          var response = JSON.parse(file.xhr.response);
-          nama = response.name ;
-          // console.log(response.name);
-        }
-        $.ajax({
+        var name = file.adminPhotoName;
+        if (name) $.ajax({
             headers: { 'X-CSRF-TOKEN': "{{ csrf_token() }}" },
             type:'POST',
             url:'/room/media/delete',
-            data : { "filetodelete" : nama },
-            success : function (data) {
-              // console.log(data)
-              
-            }
-        }); 
-        file.previewElement.remove()
-        var name = ''
-        if (typeof nama !== 'undefined') {
-          name = nama
-        } else {
-          name = uploadedDocumentMap[nama]
-        }
-        $('form').find('input[name="document[]"][value="' + name + '"]').remove()     
-      
+            data : { "filetodelete" : name },
+            error: function () { alert('Could not delete the room photo. Please try again.'); }
+        });
+        if (file.previewElement) file.previewElement.remove();
       },
       init: function () {
-        // console.log('onload dropzone');
-
-        @if(isset($roomDetail) && $roomDetail->foto)
-          var filess = {!! json_encode($roomDetail->foto) !!}
-          var filesa = filess.split(';');
-
-          const files = [];
-          for (let a = 0; a < filesa.length -1; a++) {
-              files.push ({
-                  'file_name': filesa[a],
-              });
-              // console.log(filesa[a])
-          }
-
-          // console.log(files);
-          for (var i in files) {
-            var file = files[i]
-            // console.log(this)
-            // this.files.push(file);
-
-            // this.options.addedfile.call(this, file)
-            // file.previewElement.classList.add('dz-complete')
-
-            // var principal = '@Model.Article.Image'; 
-            let mockFile = { name: file.file_name, size: 100000, type: 'image/jpg, image/png, image/jpeg', accepted: true };
-            this.emit("addedfile", mockFile);
-            this.emit("thumbnail", mockFile, "/assets/img/rooms/" + file.file_name)
-            {
-                $('[data-dz-thumbnail]').css('height', '120');
-                $('[data-dz-thumbnail]').css('width', '120');
-                $('[data-dz-thumbnail]').css('object-fit', 'cover');
-            };              
-            this.emit('complete', mockFile);
-            this.files.push(mockFile);
-
-            $('form').append('<input type="hidden" name="document[]" value="' + file.file_name + '">')
-          }
-        @endif
+        var photos = @json($photoNames);
+        this.photoOrder = window.setupAdminPhotoOrder(this, {
+          form: document.getElementById('room-form'),
+          saveButton: document.getElementById('room-save'),
+          uploadStatus: document.getElementById('room-upload-status'),
+          orderStatus: document.getElementById('room-photo-order-status')
+        });
+        photos.forEach(function (name) {
+          var mockFile = {
+            name: name, size: 12345, type: 'image/jpeg', accepted: true,
+            status: Dropzone.SUCCESS, adminPhotoName: name
+          };
+          this.emit('addedfile', mockFile);
+          this.emit('thumbnail', mockFile, '/assets/img/rooms/' + encodeURIComponent(name));
+          this.emit('complete', mockFile);
+          this.files.push(mockFile);
+          this.photoOrder.setName(mockFile, name);
+        }, this);
       }
     }
     

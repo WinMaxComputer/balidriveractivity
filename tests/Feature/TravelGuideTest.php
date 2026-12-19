@@ -6,10 +6,39 @@ use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class TravelGuideTest extends TestCase
 {
+    public function test_guide_photo_order_is_saved_and_restored_after_validation_errors(): void
+    {
+        config(['filesystems.media_disk' => 'media-local']);
+        $disk = \Mockery::mock();
+        $disk->shouldReceive('fileExists')->andReturn(true);
+        Storage::shouldReceive('disk')->with('media-local')->andReturn($disk);
+
+        $id = DB::table('travel_guides')->insertGetId([
+            'code' => 'GUIDE1', 'title' => 'Bali Tips', 'slug' => 'bali-tips', 'lang' => 'en',
+            'content' => 'Tips', 'photos' => 'first.webp;second.webp;third.webp;',
+        ]);
+        $data = [
+            'id' => $id, 'code' => 'GUIDE1', 'title' => 'Bali Tips', 'slug' => 'bali-tips',
+            'lang' => 'en', 'content' => 'Tips', 'photos_present' => '1',
+            'photos' => ['third.webp', 'first.webp', 'second.webp'],
+        ];
+        $this->post(route('travel-guide.store'), $data)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('travel_guides', ['id' => $id, 'photos' => 'third.webp;first.webp;second.webp;']);
+
+        $data['title'] = '';
+        $data['photos'] = ['second.webp', 'third.webp', 'first.webp'];
+        $edit = route('travel-guide.edit', $id);
+        $this->from($edit)->post(route('travel-guide.store'), $data)->assertSessionHasErrors('title');
+        $this->get($edit)->assertOk()->assertSee('["second.webp","third.webp","first.webp"]', false)
+            ->assertSeeInOrder(['black/js/admin-photo-order.js', 'setupAdminPhotoOrder']);
+        $this->assertDatabaseHas('travel_guides', ['id' => $id, 'photos' => 'third.webp;first.webp;second.webp;']);
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

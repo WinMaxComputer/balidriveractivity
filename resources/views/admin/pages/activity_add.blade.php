@@ -1,5 +1,7 @@
 @extends('layouts.app', ['page' => __('Add Activities'), 'pageSlug' => 'activity_add'])
 
+@include('admin.includes.photo-order-assets')
+
 @section('content')
 @php
   $selectedAreas = old('area', array_values(array_filter(explode(';', $activityDetail->area ?? ''), 'strlen')));
@@ -8,7 +10,8 @@
   $knownAreas = $travelAreas->pluck('id')->map(fn ($id) => (string) $id)->all();
   $types = ['land' => 'Land Activity', 'air' => 'Air Activity', 'water' => 'Water Activity'];
   $languages = ['en' => 'English', 'id' => 'Indonesian'];
-  $documents = old('documents_present') ? old('document', []) : array_values(array_filter(explode(';', $activityDetail->foto ?? ''), 'strlen'));
+  $storedPhotos = array_values(array_filter(explode(';', $activityDetail->foto ?? ''), 'strlen'));
+  $documents = old('documents_present') ? old('document', []) : $storedPhotos;
   $documents = is_array($documents) ? array_values(array_filter($documents, 'is_string')) : [];
 @endphp
 <div class="row">
@@ -100,7 +103,9 @@
           </div>
           <div class="form-group">
             <label>Activity photos</label>
-            <div class="needsclick dropzone" id="document-dropzone"></div>
+            <p class="text-muted">Drag photos to reorder them, or use the arrow buttons. The first photo is the cover.</p>
+            <div class="needsclick dropzone photo-order-dropzone" id="document-dropzone"></div>
+            <small id="activity-photo-order-status" class="text-muted" role="status" aria-live="polite"></small>
             <small>Photos are shared by activities with the same code. Uploading photos replaces the shared gallery.</small>
           </div>
           <div class="card">
@@ -126,7 +131,8 @@
               </div>
             </div>
           </div>
-          <button type="submit" class="btn btn-fill btn-primary">Save</button>
+          <button type="submit" id="activity-save" class="btn btn-fill btn-primary">Save</button>
+          <span id="activity-upload-status" role="status" aria-live="polite"></span>
           <a href="{{ route('pages.activity', 'all') }}" class="btn btn-secondary">Cancel</a>
         </form>
       </div>
@@ -209,11 +215,10 @@
         'X-CSRF-TOKEN': "{{ csrf_token() }}"
       },
       success: function (file, response) {
-        file.activityPhotoName = response.name;
-        $('<input>', { type: 'hidden', name: 'document[]', value: response.name }).appendTo('#activity-form');
+        this.photoOrder.acceptUpload(file, response);
       },
       removedfile: function (file) {
-        var nama = file.activityPhotoName;
+        var nama = file.adminPhotoName;
         if (nama && !file.existingPhoto) $.ajax({
             headers: { 'X-CSRF-TOKEN': "{{ csrf_token() }}" },
             type:'POST',
@@ -223,21 +228,25 @@
               alert('Could not delete the activity photo. Please try again.');
             }
         }); 
-        file.previewElement.remove()
-        $('#activity-form').find('input[name="document[]"]').filter(function () {
-          return this.value === nama;
-        }).remove();
+        if (file.previewElement) file.previewElement.remove();
       
       },
       init: function () {
         var files = @json($documents);
+        var savedPhotos = @json($storedPhotos);
+        this.photoOrder = window.setupAdminPhotoOrder(this, {
+          form: document.getElementById('activity-form'),
+          saveButton: document.getElementById('activity-save'),
+          uploadStatus: document.getElementById('activity-upload-status'),
+          orderStatus: document.getElementById('activity-photo-order-status')
+        });
         for (var i = 0; i < files.length; i++) {
-          var mockFile = { name: files[i], size: 12345, type: 'image/jpg', accepted: true, activityPhotoName: files[i], existingPhoto: true };
+          var mockFile = { name: files[i], size: 12345, type: 'image/jpg', accepted: true, status: Dropzone.SUCCESS, adminPhotoName: files[i], existingPhoto: savedPhotos.indexOf(files[i]) !== -1 };
           this.emit('addedfile', mockFile);
           this.emit('thumbnail', mockFile, @json(mediaPhotoUrl('activity', '')) + encodeURIComponent(files[i]));
           this.emit('complete', mockFile);
           this.files.push(mockFile);
-          $('<input>', { type: 'hidden', name: 'document[]', value: files[i] }).appendTo('#activity-form');
+          this.photoOrder.setName(mockFile, files[i]);
         }
       }
     }

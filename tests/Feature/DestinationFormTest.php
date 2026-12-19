@@ -6,10 +6,47 @@ use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class DestinationFormTest extends TestCase
 {
+    public function test_destination_photo_order_is_saved_restored_and_shared_with_translations(): void
+    {
+        config(['filesystems.media_disk' => 'media-local']);
+        $disk = \Mockery::mock();
+        $disk->shouldReceive('fileExists')->andReturn(true);
+        Storage::shouldReceive('disk')->with('media-local')->andReturn($disk);
+
+        $id = DB::table('destinations')->insertGetId([
+            'code' => 'DST1', 'name' => 'Beach', 'slug' => 'beach', 'lang' => 'en',
+            'type' => 'south', 'deskripsi' => '',
+        ]);
+        DB::table('destination_fotos')->insert(['code' => 'DST1', 'foto' => 'first.webp;second.webp;third.webp;']);
+        $data = [
+            'id' => $id, 'code' => 'DST1', 'name' => 'Beach', 'slug' => 'beach',
+            'lang' => 'en', 'type' => ['south'], 'documents_present' => '1',
+            'document' => ['third.webp', 'first.webp', 'second.webp'],
+        ];
+        $this->post(route('destinasi.store'), $data)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('destination_fotos', ['code' => 'DST1', 'foto' => 'third.webp;first.webp;second.webp;']);
+
+        $translation = array_merge($data, [
+            'id' => '', 'name' => 'Pantai', 'slug' => 'pantai', 'lang' => 'id',
+            'document' => ['second.webp', 'third.webp'],
+        ]);
+        $this->post(route('destinasi.store'), $translation)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('destination_fotos', ['code' => 'DST1', 'foto' => 'second.webp;third.webp;first.webp;']);
+
+        $data['type'] = ['invalid'];
+        $data['document'] = ['first.webp', 'third.webp', 'second.webp'];
+        $edit = route('destinasi.edit', ['id' => $id]);
+        $this->from($edit)->post(route('destinasi.store'), $data)->assertSessionHasErrors('type.0');
+        $this->get($edit)->assertOk()->assertSee('["first.webp","third.webp","second.webp"]', false)
+            ->assertSeeInOrder(['black/js/admin-photo-order.js', 'setupAdminPhotoOrder']);
+        $this->assertDatabaseHas('destination_fotos', ['code' => 'DST1', 'foto' => 'second.webp;third.webp;first.webp;']);
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

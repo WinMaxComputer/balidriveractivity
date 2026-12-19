@@ -11,6 +11,26 @@ use Tests\TestCase;
 
 class ActivityFormTest extends TestCase
 {
+    public function test_activity_photo_order_is_saved_and_restored_after_validation_errors(): void
+    {
+        $id = DB::table('activities')->insertGetId([
+            'code' => 'ACT1', 'name' => 'Rafting', 'slug' => 'rafting', 'lang' => 'en',
+            'type' => 'water', 'area' => '1;', 'deskripsi' => '',
+        ]);
+        DB::table('activity_fotos')->insert(['code' => 'ACT1', 'foto' => 'first.webp;second.webp;third.webp;']);
+        $data = $this->data(['id' => $id, 'code' => 'ACT1', 'document' => ['third.webp', 'first.webp', 'second.webp']]);
+        $this->post(route('activity.store'), $data)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('activity_fotos', ['code' => 'ACT1', 'foto' => 'third.webp;first.webp;second.webp;']);
+
+        $data['type'] = 'invalid';
+        $data['document'] = ['second.webp', 'third.webp', 'first.webp'];
+        $edit = route('activity.edit', $id);
+        $this->from($edit)->post(route('activity.store'), $data)->assertSessionHasErrors('type');
+        $this->get($edit)->assertOk()->assertSee('["second.webp","third.webp","first.webp"]', false)
+            ->assertSeeInOrder(['black/js/admin-photo-order.js', 'setupAdminPhotoOrder']);
+        $this->assertDatabaseHas('activity_fotos', ['code' => 'ACT1', 'foto' => 'third.webp;first.webp;second.webp;']);
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

@@ -35,8 +35,8 @@
           <h4>Follow Us</h4>
           <p>{{ app()->getLocale() === 'id' ? 'Ikuti kami di media sosial' : 'Follow us on social media' }}</p>
           <div class="social-links d-flex">
-            <a href=""><i class="bi bi-facebook"></i></a>
-            <a href=""><i class="bi bi-instagram"></i></a>
+            <a href="https://www.facebook.com/profile.php?id=61597695292257"><i class="bi bi-facebook"></i></a>
+            <a href="https://www.instagram.com/tour.baliscenic/"><i class="bi bi-instagram"></i></a>
             <a href=""><i class="bi bi-tiktok"></i></a>
           </div>
         </div>

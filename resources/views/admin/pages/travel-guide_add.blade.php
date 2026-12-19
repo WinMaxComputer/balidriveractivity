@@ -1,5 +1,7 @@
 @extends('layouts.app', ['page' => __('Travel Guide & Tips'), 'pageSlug' => 'travel-guide-add'])
 
+@include('admin.includes.photo-order-assets')
+
 @section('content')
 @php
   $storedPhotos = array_values(array_filter(explode(';', $guide->photos ?? ''), 'strlen'));
@@ -61,7 +63,9 @@
 
           <div class="form-group">
             <label for="travel-guide-dropzone">Article photos</label>
-            <div class="needsclick dropzone" id="travel-guide-dropzone"></div>
+            <p class="text-muted">Drag photos to reorder them, or use the arrow buttons. The first photo is the cover.</p>
+            <div class="needsclick dropzone photo-order-dropzone" id="travel-guide-dropzone"></div>
+            <small id="guide-photo-order-status" class="text-muted" role="status" aria-live="polite"></small>
             <small>Upload JPG, PNG, or WebP photos (maximum 10 MB per image).</small>
           </div>
 
@@ -101,7 +105,8 @@
             </div>
           </div>
 
-          <button type="submit" class="btn btn-primary">Save Article</button>
+          <button type="submit" id="guide-save" class="btn btn-primary">Save Article</button>
+          <span id="guide-upload-status" role="status" aria-live="polite"></span>
           <a href="{{ route('pages.travel-guide') }}" class="btn btn-secondary">Cancel</a>
         </form>
       </div>
@@ -167,15 +172,11 @@
       addRemoveLinks: true,
       headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
       success: function (file, response) {
-        file.travelGuideName = response.name;
-        $('<input>', { type: 'hidden', name: 'photos[]', value: response.name }).appendTo('#travel-guide-form');
+        this.photoOrder.acceptUpload(file, response);
       },
       removedfile: function (file) {
-        var name = file.travelGuideName;
+        var name = file.adminPhotoName;
         if (name) {
-          $('#travel-guide-form input[name="photos[]"]').filter(function () {
-            return this.value === name;
-          }).remove();
           if (!file.existingPhoto) {
             $.ajax({
               headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
@@ -188,26 +189,31 @@
         }
         if (file.previewElement) file.previewElement.remove();
       },
-      error: function (file) {
-        file.travelGuideUploadFailed = true;
-      },
       init: function () {
         var photos = @json($photoNames);
         var savedPhotos = @json($storedPhotos);
+        this.photoOrder = window.setupAdminPhotoOrder(this, {
+          form: document.getElementById('travel-guide-form'),
+          saveButton: document.getElementById('guide-save'),
+          uploadStatus: document.getElementById('guide-upload-status'),
+          orderStatus: document.getElementById('guide-photo-order-status'),
+          inputName: 'photos[]'
+        });
         photos.forEach(function (name) {
           var mockFile = {
             name: name,
             size: 12345,
             type: 'image/jpeg',
             accepted: true,
-            travelGuideName: name,
+            status: Dropzone.SUCCESS,
+            adminPhotoName: name,
             existingPhoto: savedPhotos.indexOf(name) !== -1
           };
           this.emit('addedfile', mockFile);
           this.emit('thumbnail', mockFile, @json(mediaPhotoUrl('travel-guide', '')) + encodeURIComponent(name));
           this.emit('complete', mockFile);
           this.files.push(mockFile);
-          $('<input>', { type: 'hidden', name: 'photos[]', value: name }).appendTo('#travel-guide-form');
+          this.photoOrder.setName(mockFile, name);
         }, this);
       }
     };

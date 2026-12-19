@@ -1,16 +1,6 @@
 @extends('layouts.app', ['page' => __('Add Products'), 'pageSlug' => 'products_add'])
 
-@push('styles')
-<style>
-  #document-dropzone .dz-preview[draggable="true"] { cursor: grab; }
-  #document-dropzone .product-photo-dragging { opacity: 0.45; }
-  #document-dropzone .dz-image img { width: 100%; height: 100%; object-fit: cover; }
-  #document-dropzone .product-photo-controls { position: relative; z-index: 31; display: flex; align-items: center; justify-content: center; gap: 0.35rem; margin-top: 0.4rem; }
-  #document-dropzone .product-photo-position { color: #fff; font-size: 0.75rem; }
-  #document-dropzone .product-photo-controls button { min-width: 36px; min-height: 36px; border: 1px solid #777; border-radius: 4px; background: #272b42; color: #fff; cursor: pointer; }
-  #document-dropzone .product-photo-controls button:disabled { opacity: 0.45; cursor: default; }
-</style>
-@endpush
+@include('admin.includes.photo-order-assets')
 
 @section('content')
 @php
@@ -402,7 +392,7 @@
         <div class="form-group">
             <label for="document-dropzone">Product photos</label>
             <p class="text-muted">Drag photos to reorder them, or use the arrow buttons. The first photo is the cover.</p>
-            <div class="needsclick dropzone" id="document-dropzone"></div>
+            <div class="needsclick dropzone photo-order-dropzone" id="document-dropzone"></div>
             <small id="product-photo-order-status" class="text-muted" role="status" aria-live="polite"></small>
             <small id="product-upload-status" class="text-warning d-block" role="status" aria-live="polite"></small>
         </div>
@@ -418,7 +408,6 @@
           
   @push('js')
   <script src="//cdn.ckeditor.com/4.6.2/standard/ckeditor.js"></script>
-  <script src="{{ asset('black/js/product-photo-order.js') }}?v={{ filemtime(public_path('black/js/product-photo-order.js')) }}"></script>
   <script>
     var options = {
       filebrowserImageBrowseUrl: '/laravel-filemanager?type=Images',
@@ -490,16 +479,10 @@
         'X-CSRF-TOKEN': "{{ csrf_token() }}"
       },
       success: function (file, response) {
-        if (!response || typeof response.name !== 'string' || !response.name) {
-          file.status = Dropzone.ERROR;
-          this.emit('error', file, 'The uploaded photo could not be saved. Remove it and try again.');
-          return;
-        }
-        file.productPhotoName = response.name;
-        this.productPhotoOrder.setName(file, response.name);
+        this.photoOrder.acceptUpload(file, response);
       },
       removedfile: function (file) {
-        var name = file.productPhotoName;
+        var name = file.adminPhotoName;
         if (name && !file.existingPhoto) $.ajax({
             headers: { 'X-CSRF-TOKEN': "{{ csrf_token() }}" },
             type:'POST',
@@ -508,54 +491,31 @@
             error: function () { alert('Could not delete the product photo. Please try again.'); }
         });
         if (file.previewElement) file.previewElement.remove();
-        this.productPhotoOrder.update();
       },
       init: function () {
         var dropzone = this;
-        var form = $('#product-form');
-        var saveButton = $('#product-save');
-        var uploadStatus = $('#product-upload-status');
         var storedPhotos = @json($storedProductPhotos);
         var photos = @json($productPhotos);
         if (!Array.isArray(photos)) photos = [];
 
-        this.productPhotoOrder = window.setupProductPhotoOrder(this.element, document.getElementById('product-photo-order-status'));
-        this.on('addedfile', function (file) {
-          dropzone.productPhotoOrder.attach(file);
-          updateUploadState();
-        });
-        this.on('complete', updateUploadState);
-        this.on('removedfile', updateUploadState);
-        form.on('submit', function (event) {
-          if (!updateUploadState()) event.preventDefault();
+        this.photoOrder = window.setupAdminPhotoOrder(this, {
+          form: document.getElementById('product-form'),
+          saveButton: document.getElementById('product-save'),
+          uploadStatus: document.getElementById('product-upload-status'),
+          orderStatus: document.getElementById('product-photo-order-status')
         });
 
         photos.forEach(function (name) {
           var mockFile = {
             name: name, size: 12345, type: 'image/jpeg', accepted: true,
-            status: Dropzone.SUCCESS, productPhotoName: name, existingPhoto: storedPhotos.indexOf(name) !== -1
+            status: Dropzone.SUCCESS, adminPhotoName: name, existingPhoto: storedPhotos.indexOf(name) !== -1
           };
           dropzone.emit('addedfile', mockFile);
           dropzone.emit('thumbnail', mockFile, @json(mediaPhotoUrl('products', '')) + encodeURIComponent(name));
           dropzone.emit('complete', mockFile);
           dropzone.files.push(mockFile);
-          dropzone.productPhotoOrder.setName(mockFile, name);
+          dropzone.photoOrder.setName(mockFile, name);
         });
-
-        function updateUploadState() {
-          var hasFailed = dropzone.files.some(function (file) {
-            return file.status === Dropzone.ERROR || file.status === Dropzone.CANCELED;
-          });
-          var isUploading = dropzone.files.some(function (file) {
-            return file.status !== Dropzone.SUCCESS && file.status !== Dropzone.ERROR && file.status !== Dropzone.CANCELED;
-          });
-          saveButton.prop('disabled', isUploading || hasFailed);
-          uploadStatus.text(isUploading
-            ? 'Please wait until all photos finish uploading.'
-            : (hasFailed ? 'Remove failed photos and upload them again before saving.' : ''));
-          return !isUploading && !hasFailed;
-          }
-        updateUploadState();
       }
     };
     

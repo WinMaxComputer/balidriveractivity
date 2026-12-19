@@ -537,10 +537,6 @@
               
               
             </div>
-            <div class="col-lg-4">
-              <!-- Tour Facts -->
-              
-            </div>
           </div>
         </div>
 
