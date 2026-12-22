@@ -21,7 +21,7 @@ class Localization
     {
         $locale = $request->route('locale');
         $locale = in_array($locale, LocalizedRoutes::LOCALES, true)
-            ? $locale : $request->session()->get('locale', config('app.locale'));
+            ? $locale : $request->session()->get('locale', 'en');
         if (!in_array($locale, LocalizedRoutes::LOCALES, true)) {
             $locale = 'en';
         }

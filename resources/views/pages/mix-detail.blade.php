@@ -1,4 +1,7 @@
 @extends('layouts.default')
+@section('media')
+    <link rel="stylesheet" href="{{ asset('assets/css/place-detail.css') }}?v={{ filemtime(public_path('assets/css/place-detail.css')) }}">
+@endsection
 @section('meta')
     @php
         $mixSeoDescription = ($mixDetail[0]->meta_description ?? '') ?: \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode($mixDetail[0]->product_des ?? '')))), 160);
@@ -663,6 +666,44 @@
 
     @include('includes.service-reviews')
 
-    
+    @if ($recommendedProducts->isNotEmpty())
+      <section class="featured-tours section mix-recommendations" aria-labelledby="mix-recommendations-title">
+        <div class="container">
+          <div class="mix-recommendations-heading">
+            <div>
+              <span class="mix-recommendations-eyebrow">{{ $mixIsId ? 'Jelajahi lebih banyak' : 'Keep exploring' }}</span>
+              <h2 id="mix-recommendations-title">{{ $mixIsId ? 'Tour Lainnya untuk Anda' : 'More Tours for You' }}</h2>
+              <p>{{ $mixIsId ? 'Temukan pengalaman Bali berikutnya untuk perjalanan Anda.' : 'Find your next unforgettable Bali experience.' }}</p>
+            </div>
+            <a class="mix-recommendations-all" href="{{ route('tour_packages') }}">{{ $mixIsId ? 'Lihat semua tour' : 'View all tours' }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+          </div>
+          <div class="mix-recommendations-grid" tabindex="0" aria-label="{{ $mixIsId ? 'Rekomendasi tour' : 'Recommended tours' }}">
+            @foreach ($recommendedProducts as $prd)
+              <article class="tour-card mix-recommendation-card">
+                <div class="tour-image">
+                  @include('includes.product-photo-slider', ['prd' => $prd, 'isId' => $mixIsId, 'lazy' => true])
+                  @include('includes.product-recommendation-badge', ['product' => $prd])
+                  @include('includes.product-price', ['prd' => $prd])
+                  @include('includes.wishlist-button', [
+                    'itemType' => 'product', 'itemCode' => $prd->code,
+                    'isSaved' => in_array($prd->code, $wishlistProductCodes, true),
+                    'isId' => $mixIsId, 'compact' => true, 'overlay' => true,
+                  ])
+                </div>
+                <div class="tour-content">
+                  <h3><a href="{{ route('mix_packages.detail', $prd->slug) }}" class="tour-title-link">{{ $prd->product_name }}</a></h3>
+                  @if (!empty($prd->tour_duration))
+                    <div class="tour-meta"><span><i class="bi bi-clock" aria-hidden="true"></i> {{ $prd->tour_duration }}</span></div>
+                  @endif
+                  <div class="tour-action">
+                    @include('includes.rating-summary', ['rating' => $ratings->get($prd->code)])
+                  </div>
+                </div>
+              </article>
+            @endforeach
+          </div>
+        </div>
+      </section>
+    @endif
 
 @stop

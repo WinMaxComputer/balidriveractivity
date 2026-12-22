@@ -12,6 +12,38 @@ class PlaceProducts
 {
     private const COLUMNS = ['id', 'code', 'product_name', 'slug', 'price', 'discount_percent', 'discount_percent_2_3', 'discount_percent_4_plus', 'price_tiers', 'product_foto', 'tour_duration', 'recommendation_badge', 'dst_type', 'parent_type', 'itinerary'];
 
+    public static function forProduct(object $product, string $locale, int $limit = 4): Collection
+    {
+        $products = DB::table('products')->where('lang', $locale)->where('is_visible', true)
+            ->where('code', '!=', $product->code)->whereNotNull('slug')->where('slug', '!=', '')
+            ->get(self::COLUMNS);
+
+        if ($products->isEmpty()) {
+            return $products;
+        }
+
+        $areas = self::areaKeysByProduct($products->concat([$product]));
+        $destinationCodes = self::codes($product->dst_type);
+        $activityCodes = self::codes($product->parent_type);
+        $productAreas = $areas[$product->id] ?? [];
+
+        return $products->sort(function ($a, $b) use ($areas, $destinationCodes, $activityCodes, $productAreas) {
+            $rank = function ($candidate) use ($areas, $destinationCodes, $activityCodes, $productAreas) {
+                if (array_intersect($destinationCodes, self::codes($candidate->dst_type))
+                    || array_intersect($activityCodes, self::codes($candidate->parent_type))) {
+                    return 0;
+                }
+                if (array_intersect($productAreas, $areas[$candidate->id] ?? [])) {
+                    return 1;
+                }
+
+                return in_array($candidate->recommendation_badge, ['popular', 'top_pick'], true) ? 2 : 3;
+            };
+
+            return $rank($a) <=> $rank($b) ?: $b->id <=> $a->id;
+        })->take($limit)->values();
+    }
+
     /**
      * Products whose itinerary really contains the place, and products sharing its area.
      *

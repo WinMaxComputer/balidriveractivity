@@ -544,15 +544,18 @@ class bookingController extends Controller
         [$availableTags] = $this->tourCategoryIndex(app()->getLocale());
         $reviews = Review::where('product_code', $service->code)
             ->where('status', 'active')->orderByDesc('created_at')->limit(5)->get();
-        $wishlistProductCodes = WishlistItems::codesFor(auth()->id(), 'product', [$service->code]);
+        $recommendedProducts = PlaceProducts::forProduct($service, app()->getLocale());
+        $productCodes = $recommendedProducts->pluck('code')->prepend($service->code);
+        $wishlistProductCodes = WishlistItems::codesFor(auth()->id(), 'product', $productCodes);
         return $this->wishlistView('pages.mix-detail',[
             'mixDetail' => $product,
             'mixTranslations' => $mixTranslations,
             'itineraryItems' => ProductItinerary::resolve($service->itinerary),
             'reviews' => $reviews,
-            'ratings' => Review::ratingSummaries([$service->code]),
+            'ratings' => Review::ratingSummaries($productCodes),
             'wishlistProductCodes' => $wishlistProductCodes,
             'availableTags' => $availableTags,
+            'recommendedProducts' => $recommendedProducts,
         ]);
     }
 

@@ -210,14 +210,27 @@ class TourReviewTest extends TestCase
 
     public function test_localized_urls_redirect_legacy_paths_and_keep_the_selected_language(): void
     {
-        $this->get('/?destination=Ubud')->assertRedirect(route('home', ['locale' => 'en']).'?destination=Ubud');
+        $this->withHeaders(['Accept-Language' => 'id-ID,id;q=0.9'])
+            ->get('/?destination=Ubud')->assertRedirect(route('home', ['locale' => 'en']).'?destination=Ubud');
         $this->get('/id/tour_packages?destination=Ubud')->assertOk()
             ->assertSee(route('tour_packages', ['locale' => 'en']).'?destination=Ubud', false)
             ->assertSee(route('tour_packages', ['locale' => 'id']).'?destination=Ubud', false);
         $this->get('/tour_packages?destination=Ubud')
             ->assertRedirect(route('tour_packages', ['locale' => 'id']).'?destination=Ubud');
+        $this->get('/en/tour_packages?destination=Ubud')->assertOk();
+        $this->get('/tour_packages?destination=Ubud')
+            ->assertRedirect(route('tour_packages', ['locale' => 'en']).'?destination=Ubud');
         $this->get('/fr/tour_packages')->assertNotFound();
         $this->get('/customer/bookings')->assertRedirect(route('customer.login'));
+    }
+
+    public function test_default_language_is_english_even_if_application_locale_has_changed(): void
+    {
+        config(['app.locale' => 'id']);
+
+        $this->withHeaders(['Accept-Language' => 'id-ID,id;q=0.9'])
+            ->get('/')
+            ->assertRedirect(route('home', ['locale' => 'en']));
     }
 
     public function test_detail_language_switch_uses_translated_slug_or_returns_to_original(): void
@@ -789,6 +802,54 @@ class TourReviewTest extends TestCase
         $this->get(route('products.edit', 1))->assertOk()
             ->assertSee('["second.webp","third.webp","first.webp"]', false);
         $this->assertDatabaseHas('products', ['id' => 1, 'product_foto' => 'third.webp;first.webp;second.webp;']);
+    }
+
+    public function test_product_detail_recommends_related_then_area_and_popular_tours(): void
+    {
+        DB::table('destinations')->insert([
+            ['code' => 'DST1', 'lang' => 'en', 'name' => 'First place', 'type' => 'ubud'],
+            ['code' => 'DST2', 'lang' => 'en', 'name' => 'Second place', 'type' => 'ubud'],
+        ]);
+        $addProduct = function (string $code, string $name, array $attributes = []) {
+            DB::table('products')->insert(array_merge([
+                'code' => $code, 'slug' => strtolower($code), 'product_name' => $name,
+                'lang' => 'en', 'price' => 100,
+            ], $attributes));
+        };
+        $addProduct('CURRENT', 'Current Tour', ['dst_type' => 'DST1;']);
+        $addProduct('CURRENT', 'Tur Saat Ini', ['slug' => 'saat-ini', 'lang' => 'id', 'dst_type' => 'DST1;']);
+        $addProduct('OTHER', 'Other Tour');
+        $addProduct('POPULAR', 'Popular Tour', ['recommendation_badge' => 'popular']);
+        $addProduct('AREA', 'Area Tour', ['dst_type' => 'DST2;']);
+        $addProduct('MATCH', 'Matching Tour', ['dst_type' => 'DST1;', 'tour_duration' => '5 hours']);
+        $addProduct('HIDDEN', 'Hidden Tour', ['dst_type' => 'DST1;', 'is_visible' => false]);
+        $addProduct('FOREIGN', 'Foreign Tour', ['dst_type' => 'DST1;', 'lang' => 'id']);
+        $addProduct('NOSLUG', 'No Slug Tour', ['dst_type' => 'DST1;', 'slug' => '']);
+
+        $this->get('/en/mix-detail/current')->assertOk()
+            ->assertViewHas('recommendedProducts', fn ($products) => $products->pluck('code')->all() === ['MATCH', 'AREA', 'POPULAR', 'OTHER'])
+            ->assertSeeInOrder(['Guest Reviews', 'More Tours for You', 'Matching Tour', 'Area Tour', 'Popular Tour', 'Other Tour'])
+            ->assertSee('5 hours')
+            ->assertDontSee('Hidden Tour')
+            ->assertDontSee('Foreign Tour')
+            ->assertDontSee('No Slug Tour');
+
+        $this->get('/id/mix-detail/saat-ini')->assertOk()
+            ->assertViewHas('recommendedProducts', fn ($products) => $products->pluck('code')->all() === ['FOREIGN'])
+            ->assertSee('Tour Lainnya untuk Anda')
+            ->assertSee('Foreign Tour')
+            ->assertDontSee('Matching Tour');
+    }
+
+    public function test_product_recommendations_hide_when_no_other_visible_tours_exist(): void
+    {
+        DB::table('products')->insert([
+            ['code' => 'CURRENT', 'slug' => 'current', 'product_name' => 'Current Tour', 'lang' => 'en', 'price' => 100],
+            ['code' => 'CURRENT', 'slug' => 'sekarang', 'product_name' => 'Tur Saat Ini', 'lang' => 'id', 'price' => 100],
+        ]);
+
+        $this->get('/en/mix-detail/current')->assertOk()->assertDontSee('More Tours for You');
+        $this->get('/id/mix-detail/sekarang')->assertOk()->assertDontSee('Tour Lainnya untuk Anda');
     }
 
     public function test_custom_price_ranges_are_shared_and_overlaps_are_rejected(): void
