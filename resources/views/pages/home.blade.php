@@ -305,11 +305,12 @@
 
     <section id="home-travel-guides" class="home-travel-guides section">
       <div class="container">
-        <div class="section-title" data-aos="fade-up">
+        <div class="activities-heading" data-aos="fade-up">
           <div>
-            <span>{{ app()->getLocale() === 'id' ? 'Jelajahi' : 'Explore' }}</span>
-            <span class="description-title">{{ app()->getLocale() === 'id' ? 'Panduan Perjalanan' : 'Travel Guides' }}</span>
+            <span class="activities-eyebrow">{{ app()->getLocale() === 'id' ? 'PERJALANAN BALI YANG LEBIH BERARTI' : 'MADE FOR YOUR BALI STORY' }}</span>
+            <h2>{{ app()->getLocale() === 'id' ? 'Temukan' : 'Find Your' }} <span>{{ app()->getLocale() === 'id' ? 'Panduan Perjalanan' : 'Travel Guide' }}</span></h2>
           </div>
+          <p>{{ app()->getLocale() === 'id' ? 'Dapatkan tips praktis dan wawasan lokal untuk liburan Bali yang lebih berkesan.' : 'Get practical tips and local insights for a more memorable Bali trip.' }}</p>
         </div>
 
         <div class="special-offers">
